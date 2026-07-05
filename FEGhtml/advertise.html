@@ -1,0 +1,218 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>게임형 재활 플랫폼 | 무료 체험</title>
+  <style>
+    body {
+      margin: 0;
+      font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+      color: #222;
+      line-height: 1.6;
+      background: #f9fafb;
+    }
+    section {
+      padding: 60px 20px;
+      max-width: 960px;
+      margin: 0 auto;
+    }
+    h1, h2, h3 {
+      margin-bottom: 16px;
+    }
+    h1 {
+      font-size: 2.2rem;
+    }
+    h2 {
+      font-size: 1.6rem;
+    }
+    p {
+      margin-bottom: 16px;
+      color: #444;
+    }
+    .hero {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 30px;
+      text-align: center;
+    }
+    .hero video {
+      width: 100%;
+      max-width: 420px;
+      margin: 0 auto;
+      border-radius: 16px;
+      background: #ddd;
+    }
+    .cta-btn {
+      display: inline-block;
+      margin-top: 20px;
+      padding: 14px 28px;
+      background: #2563eb;
+      color: white;
+      text-decoration: none;
+      border-radius: 10px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.3s ease;
+    }
+    .cta-btn:hover {
+      background: #1d4ed8;
+      transform: translateY(-2px);
+      box-shadow: 0 4px 12px rgba(37, 99, 235, 0.4);
+    }
+    .cta-btn:active {
+      transform: translateY(0);
+      box-shadow: 0 2px 6px rgba(37, 99, 235, 0.3);
+    }
+    .box {
+      background: white;
+      border-radius: 16px;
+      padding: 30px;
+      box-shadow: 0 10px 30px rgba(0,0,0,0.05);
+    }
+    ul {
+      padding-left: 20px;
+    }
+    li {
+      margin-bottom: 10px;
+    }
+    .features {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 20px;
+    }
+    .feature {
+      background: #f1f5f9;
+      padding: 20px;
+      border-radius: 12px;
+    }
+    .form input {
+      width: 100%;
+      padding: 14px;
+      margin-bottom: 12px;
+      border-radius: 8px;
+      border: 1px solid #ccc;
+    }
+    .form button {
+      width: 100%;
+      padding: 14px;
+      background: #2563eb;
+      color: white;
+      border: none;
+      border-radius: 10px;
+      font-size: 1rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.3s ease;
+    }
+    .form button:hover {
+      background: #1d4ed8;
+      transform: translateY(-2px);
+      box-shadow: 0 4px 12px rgba(37, 99, 235, 0.4);
+    }
+    .form button:active {
+      transform: translateY(0);
+      box-shadow: 0 2px 6px rgba(37, 99, 235, 0.3);
+    }
+    .form button:focus {
+      outline: 2px solid #2563eb;
+      outline-offset: 2px;
+    }
+    footer {
+      text-align: center;
+      font-size: 0.85rem;
+      color: #666;
+      padding: 40px 20px;
+    }
+    @media (min-width: 768px) {
+      .hero {
+        grid-template-columns: 1fr 1fr;
+        text-align: left;
+        align-items: center;
+      }
+      .features {
+        grid-template-columns: repeat(3, 1fr);
+      }
+    }
+  </style>
+
+  <!-- Google tag (gtag.js) -->
+<script async src="https://www.googletagmanager.com/gtag/js?id=G-90D8F9KCEC"></script>
+<script>
+  window.dataLayer = window.dataLayer || [];
+  function gtag(){dataLayer.push(arguments);}
+  gtag('js', new Date());
+
+  gtag('config', 'G-90D8F9KCEC');
+</script>
+
+</head>
+<body>
+
+  <!-- Hero -->
+  <section class="hero">
+    <div>
+      <h1>카메라 하나로<br>집에서 하는 게임형 재활</h1>
+      <p>
+        지겨운 재활운동을 게임처럼.<br>
+        고가 장비 없이, 집에서도 안전하게 시작하세요.
+      </p>
+      <a href="#apply" class="cta-btn">재활 시작하기
+      </a>
+    </div>
+    <video autoplay muted loop playsinline>
+      <!-- 실제 데모 영상으로 교체 -->
+    </video>
+  </section>
+
+  <!-- Problem -->
+  <section>
+    <div class="box">
+      <h2>이런 고민, 해보신 적 있나요?</h2>
+      <ul>
+        <li>병원 재활은 횟수가 제한적이다</li>
+        <li>집에서는 운동을 잘 안 하신다</li>
+        <li>동작이 제대로 되는지 알기 어렵다</li>
+        <li>항상 보호자가 옆에 있어야 한다</li>
+      </ul>
+    </div>
+  </section>
+
+  <!-- Solution -->
+  <section>
+    <h2>그래서 이렇게 만들었습니다</h2>
+    <div class="features">
+      <div class="feature">
+        <h3>📷 카메라 기반 인식</h3>
+        <p>별도 센서 없이 웹캠만 있으면 바로 시작할 수 있어요</p>
+      </div>
+      <div class="feature">
+        <h3>🎮 게임화 재활</h3>
+        <p>점수와 미션으로 재미있는 재활 경험을 제공해 드릴거에요</p>
+      </div>
+      <div class="feature">
+        <h3>📊 실시간 피드백</h3>
+        <p>동작이 맞는지 실시간으로 확인이 가능해요</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- CTA Form -->
+  <section id="apply">
+    <div class="box">
+      <h2>무료로 체험해보세요</h2>
+      <p>별도의 가입이나 설치 없이 바로 체험해보세요.</p>
+      <form class="form" action="fotal.html" method="get">
+        <button type="submit">EFG 방문하기</button>
+      </form>
+    </div>
+  </section>
+
+  <!-- Footer -->
+  <footer>
+    <p>본 서비스는 의료행위가 아니며, 재활 운동을 보조하기 위한 콘텐츠입니다.</p>
+    <p>© EFG </p>
+  </footer>
+
+</body>
+</html>

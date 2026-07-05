@@ -1,0 +1,288 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>파킨슨병 환자를 위한 스트레칭</title>
+
+    <!-- ✅ 공통 CSS -->
+    <link rel="stylesheet" href="../FEGcss/header.css" />
+    <link rel="stylesheet" href="../FEGcss/hero.css">
+    <link rel="stylesheet" href="../FEGcss/buttons.css">
+    <link rel="stylesheet" href="../FEGcss/cards.css">
+    <link rel="stylesheet" href="../FEGcss/images.css">
+    <link rel="stylesheet" href="../FEGcss/transitions.css">
+    <link rel="stylesheet" href="../FEGcss/footer.css">
+    <link rel="stylesheet" href="../FEGcss/search.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
+    <script src="../FEGjs/search.js"></script>
+
+    <!-- ✅ 전용 CSS (overview 전용 스타일) -->
+    <style>
+        html {
+          scroll-behavior: smooth;
+        }
+
+         body {
+          font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+          margin: 0;
+          padding: 0;
+          background-color: #fff;
+          color: #333;
+          overflow-x: hidden;
+        }
+
+        .hero-banner {
+          background-image: url('../image/Stretching.png');
+          background-size: cover;
+          background-position: center;
+          padding: 80px 10% 80px;
+          color: #fff;
+          text-align: center;
+        }
+
+        .hero-banner h1 {
+          font-size: 48px;
+          margin-bottom: 20px;
+        }
+
+        .content {
+          padding: 0px 5%;
+          line-height: 1.8;
+          background-color: #fff;
+          margin-top:50px;
+        }
+
+        .content h1 {
+          font-size:1.0em;
+        }
+
+        .content h2 {
+          color: #0056d6;
+          margin-top: 40px;
+          
+        }
+
+         .content h3 {
+          font-size:1.2em;
+          
+        }
+
+        .content ul {
+          margin-left: 20px;
+        }
+
+               /* ✅ 본문이 고정 헤더 아래로 밀리도록 보정 */
+        /* PC: 헤더와 딱 붙이기 */
+        header + section.hero-banner {
+          margin-top: 0;
+        }
+
+
+           @media (max-width: 768px) {
+          header + section.hero-banner {
+            margin-top: 65px;
+          }
+          .hero-banner{
+            padding: 110px 10% 80px;
+          }
+                    .hero-banner h1 .hero-title-line {
+                        display: block;
+                    }
+          .content h2 {
+            font-size: 1.0em;
+          }
+          .content h3 {
+            font-size: 1.1em;
+          }  
+          
+          .hero-banner h1 {
+            font-size: 32px;
+          }
+
+          
+        }
+    </style>
+</head>
+
+<body>
+<!-- ✅ 상단 헤더 -->
+<header>
+    <div id="header-placeholder"></div>
+    <script>
+        // 캐시 방지를 위한 타임스탬프 추가
+        const timestamp = new Date().getTime();
+        fetch(`header.html?v=${timestamp}`, {
+            cache: 'no-store',
+            headers: {
+                'Cache-Control': 'no-cache',
+                'Pragma': 'no-cache'
+            }
+        })
+          .then(res => res.text())
+          .then(data => {
+            document.getElementById("header-placeholder").innerHTML = data;
+            
+            // header 로드 후 이벤트 발생
+            window.dispatchEvent(new Event('headerLoaded'));
+        });
+    </script>
+    
+    <script src="../FEGjs/search.js" defer></script>
+    <script src="../FEGjs/header2.js" defer></script>
+</header>
+
+<!-- ✅ 히어로 배너 -->
+<section class="hero-banner">
+        <h1>
+            <span class="hero-title-line">파킨슨병 환자를 위한</span>
+            <span class="hero-title-line">스트레칭</span>
+        </h1>
+    <p>부드러운 움직임으로 시작하는 건강한 내일</p>
+</section>
+
+<!-- ✅ 본문 콘텐츠 -->
+<section class="content">
+    <h3 style="font-size:1.5em">뻣뻣한 몸을 풀어주는 즐거운 스트레칭 시간!</h2>
+    <p>
+        스트레칭은 굳어있는 우리 몸을 부드럽게 만들고, 자세를 바르게 펴주는 아주 좋은 친구랍니다. 기분 좋게 몸을 쭉쭉 늘려주면 넘어질 위험도 줄고, 하루를 더 가뿐하게 보낼 수 있어요. 모든 동작은 천천히, 아프지 않은 만큼만 따라 해 주세요!
+    </p>
+
+    <div class="stretching-box">
+        <h3>🤸‍♂️ 운동 시작 전, 이것만은 꼭 준비해요!</h3>
+        <ul>
+            <li><strong>가장 좋은 시간:</strong> 약을 먹고 몸이 가장 가볍고 부드러울 때 하세요. 보통 식사하고 1시간쯤 지난 후가 좋아요.</li>
+        </ul>
+    </div>
+
+    <div class="exercise-grid">
+        <div class="exercise-item">
+            <h3>목과 어깨: 가볍게 빙글빙글</h3>
+            <ul>
+                <li><strong>도리도리 목 운동:</strong> 고개를 천천히 오른쪽, 왼쪽으로 돌려주세요. (5번씩)</li>
+                <li><strong>끄덕끄덕 목 운동:</strong> 턱을 가슴 쪽으로 당겼다가, 하늘을 보듯 천천히 들어주세요. (5번씩)</li>
+                <li><strong>으쓱으쓱 어깨 운동:</strong> 어깨를 귀까지 쭉 올렸다가 '툭' 하고 힘을 빼며 내려보세요.</li>
+                <li><strong>빙글빙글 어깨 돌리기:</strong> 비행기 날개처럼 어깨를 앞으로, 뒤로 천천히 돌려주세요.</li>
+            </ul>
+        </div>
+        <div class="exercise-item">
+            <h3>몸통과 허리: 유연하게 쭉쭉</h3>
+            <ul>
+                <li><strong>옆구리 쭉 늘리기:</strong> 의자에 앉아 만세 하듯 팔을 들고, 무지개처럼 몸을 옆으로 기울여 주세요. (10초씩)</li>
+                <li><strong>고양이 등 만들기:</strong> 네 발로 엎드려 고양이처럼 등을 동그랗게 말았다가, 반대로 허리를 쏙 내려주세요.</li>
+                <li><strong>무릎 가슴으로 당기기:</strong> 편안하게 누워서 한쪽 무릎을 가슴 쪽으로 꼭 안아주세요.</li>
+            </ul>
+        </div>
+        <div class="exercise-item">
+            <h3>팔과 다리: 시원하게 쭉쭉</h3>
+            <ul>
+                <li><strong>만세 팔 들기:</strong> 두 팔을 앞으로, 옆으로 천천히 들어 올려 기지개를 켜보세요.</li>
+                <li><strong>손가락 잼잼:</strong> 주먹을 쥐었다 폈다, 손목을 부드럽게 돌리며 손을 풀어주세요.</li>
+                <li><strong>허벅지 앞쪽 늘리기:</strong> 의자를 잡고 서서 한쪽 발을 뒤로 구부려 손으로 잡고 쭉 늘려주세요.</li>
+                <li><strong>다리 뒤쪽 늘리기:</strong> 의자에 앉아 한쪽 다리를 앞으로 펴고, 허리를 숙여 다리 뒤가 당기는 느낌을 받으세요.</li>
+            </ul>
+        </div>
+        <div class="exercise-item">
+            <h3>균형 잡기: 넘어지지 않게 중심 꽉!</h3>
+            <ul>
+                <li><strong>한 줄 기차 서기:</strong> 기찻길을 걷는 것처럼 두 발을 앞뒤로 나란히 붙이고 서 보세요. (의자 잡고)</li>
+                <li><strong>한 발로 서기:</strong> 의자나 벽을 잡고 학처럼 한 발로 서서 10초를 버텨보세요.</li>
+                <li><strong>옆으로 걷는 게걸음:</strong> 게처럼 옆으로 천천히 걸으며 균형 감각을 키워보세요.</li>
+            </ul>
+        </div>
+    </div>
+
+    <div class="precaution-box">
+        <h2>💡 근육 강화 운동을 위한 주의사항</h2>
+        <ul>
+            <li><strong>아프면 쉬어가기:</strong> 운동 중에 아프거나, 숨이 차거나, 너무 어지러우면 바로 멈추고 쉬어야 해요.</li>
+            <li><strong>무리하지 않기:</strong> "조금만 더" 욕심내지 말고, 내가 할 수 있는 만큼만 즐겁게 하는 것이 최고예요.</li>
+            <li><strong>매일매일 꾸준히:</strong> 한 번에 많이 하는 것보다, 매일 조금씩이라도 꾸준히 하는 것이 훨씬 효과가 좋아요!</li>
+            <li><strong>운동 일기 쓰기:</strong> 오늘 어떤 운동을 했는지, 몸은 어땠는지 간단히 기록하면 큰 도움이 된답니다.</li>
+        </ul>
+    </div>
+</section>
+
+<style>
+    .pathophysiology-box, .clinical-box, .diagnostic-box, .differential-box, .staging-box, .stretching-box, .neck-shoulder-box, .trunk-box, .limb-box, .balance-box, .precaution-box {
+        background-color: #f8f9fa;
+        border-radius: 8px;
+        padding: 20px;
+        margin: 20px 0;
+        box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+    }
+
+    .content h2 {
+        color: #2c5282;
+        font-size: 2em;
+        border-bottom: 2px solid #4299e1;
+        padding-bottom: 10px;
+        margin-top: 40px;
+        font-size:1.3em;
+    }
+
+    .content h3 {
+        color: #2b6cb0;
+        margin-top: 20px;
+        font-size: 1.5em;
+    }
+
+    .content ul {
+        list-style-type: none;
+        margin-left: 0;
+    }
+
+    .content ul li {
+        margin: 10px 0;
+        padding-left: 20px;
+        position: relative;
+    }
+
+    .content ul li:before {
+        content: "•";
+        color: #4299e1;
+        font-weight: bold;
+        position: absolute;
+        left: 0;
+    }
+
+    .content ul ul {
+        margin-left: 20px;
+        margin-top: 5px;
+    }
+
+    .content ul ul li:before {
+        content: "◦";
+    }
+
+    .hero-banner {
+        background-image: url('../image/Stretching.png');
+        position: relative;
+    }
+
+    .hero-banner::before {
+        content: '';
+        position: absolute;
+        top: 0;
+        left: 0;
+        right: 0;
+        bottom: 0;
+        background: rgba(0,0,0,0.5);
+        z-index: 1;
+    }
+
+    .hero-banner h1, .hero-banner p {
+        position: relative;
+        z-index: 2;
+    }
+</style>
+    <div id="footer-placeholder"></div>
+    <script>
+        fetch("../FEGhtml/footer.html") 
+          .then(res => res.text())
+          .then(data => {
+            document.getElementById("footer-placeholder").innerHTML = data;
+          });
+    </script>
+</body>
+</html>

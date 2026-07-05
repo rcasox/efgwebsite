@@ -1,0 +1,298 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>파킨슨병 환자의 일상생활 관리</title>
+
+    <!-- ✅ 공통 CSS -->
+    <link rel="stylesheet" href="../FEGcss/hero.css?v=1.0.2">
+    <link rel="stylesheet" href="../FEGcss/buttons.css?v=1.0.2">
+    <link rel="stylesheet" href="../FEGcss/cards.css?v=1.0.2">
+    <link rel="stylesheet" href="../FEGcss/images.css?v=1.0.2">
+    <link rel="stylesheet" href="../FEGcss/transitions.css?v=1.0.2">
+    <link rel="stylesheet" href="../FEGcss/footer.css?v=1.0.2">
+    <link rel="stylesheet" href="../FEGcss/search.css?v=1.0.2">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
+    <script src="../FEGjs/search.js"></script>
+
+    <!-- ✅ 전용 CSS (overview 전용 스타일) -->
+    <style>
+        html {
+          scroll-behavior: smooth;
+        }
+
+        body {
+          font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+          margin: 0;
+          padding: 0;
+          background-color: #fff;
+          color: #333;
+          overflow-x: hidden;
+        }
+
+        .hero-banner {
+          background-image: url('../image/diet.png');
+          background-size: cover;
+          background-position: center;
+          padding: 80px 10% 80px;
+          color: #fff;
+          text-align: center;
+          position: relative;
+          
+        }
+
+        .hero-banner::before {
+          content: '';
+          position: absolute;
+          top: 0;
+          left: 0;
+          right: 0;
+          bottom: 0;
+          background: rgba(0,0,0,0.5);
+          z-index: 1;
+        }
+
+        .hero-banner h1, .hero-banner p {
+          position: relative;
+          z-index: 2;
+        }
+
+        .hero-banner h1 {
+          font-size: 48px;
+          margin-bottom: 20px;
+          text-shadow: 2px 2px 4px rgba(0,0,0,0.5);
+        }
+
+        .content {
+          padding: 0px 5% 20px 5%;
+          line-height: 1.8;
+          background-color: #fff;
+        }
+
+
+        .content h2 {
+          color: #2c5282;
+          margin-top: 40px;
+          font-size: 2em;
+          border-bottom: 2px solid #4299e1;
+          padding-bottom: 10px;
+        }
+
+        .content h3 {
+          color: #2b6cb0;
+          margin-top: 30px;
+          font-size:1.6em;
+        }
+
+        .content ul {
+          margin-left: 20px;
+          list-style-type: none;
+        }
+
+        .content ul li {
+          margin: 15px 0;
+          padding-left: 30px;
+          position: relative;
+        }
+
+        .content ul li:before {
+          content: "✨";
+          position: absolute;
+          left: 0;
+        }
+
+        .activity-box {
+          background-color: #f0f9ff;
+          border-radius: 10px;
+          padding: 20px;
+          margin: 20px 0;
+          box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+        }
+
+        .safety-box {
+          background-color: #fff5f7;
+          border-left: 4px solid #f687b3;
+          padding: 20px;
+          margin: 20px 0;
+        }
+
+        .exercise-box {
+          background-color: #f0fff4;
+          border-radius: 10px;
+          padding: 20px;
+          margin: 20px 0;
+        }
+
+        /* ✅ 본문이 고정 헤더 아래로 밀리도록 보정 */
+        /* PC: 헤더와 딱 붙이기 */
+        header + section.hero-banner {
+          margin-top: 0;
+        }
+
+
+        .daily-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 20px;
+            margin: 30px 0;
+        }
+
+        .daily-item {
+            background: #fff;
+            padding: 20px;
+            border-radius: 10px;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+            transition: transform 0.3s ease;
+        }
+
+        .daily-item:hover {
+            transform: translateY(-5px);
+        }
+
+        .tip-icon {
+            font-size: 24px;
+            margin-bottom: 10px;
+            color: #4299e1;
+        }
+
+          @media (max-width: 768px) {
+          header + section.hero-banner {
+            margin-top: 65px;
+          }
+          .hero-banner{
+            padding: 110px 10% 80px;
+          }
+          .content h2 {
+            font-size: 1.2em;
+          }
+          .content h3 {
+            font-size: 1.1em;
+          }
+
+          /* 모바일에서 제목 2줄 고정 */
+          .hero-banner h1 .hero-title-line {
+            display: block;
+          }
+
+            .hero-banner h1 {
+            font-size: 32px;
+          }
+          
+        }
+    </style>
+</head>
+
+<body>
+
+<!-- ✅ 상단 헤더 -->
+<header>
+    <div id="header-placeholder"></div>
+    <script>
+        // 캐시 방지를 위한 타임스탬프 추가
+        const timestamp = new Date().getTime();
+        fetch(`header.html?v=${timestamp}`, {
+            cache: 'no-store',
+            headers: {
+                'Cache-Control': 'no-cache',
+                'Pragma': 'no-cache'
+            }
+        })
+          .then(res => res.text())
+          .then(data => {
+            document.getElementById("header-placeholder").innerHTML = data;
+            
+            // header 로드 후 이벤트 발생
+            window.dispatchEvent(new Event('headerLoaded'));
+        });
+    </script>
+    
+    <script src="../FEGjs/search.js" defer></script>
+    <script src="../FEGjs/header2.js" defer></script>
+</header>
+
+<!-- ✅ 히어로 배너 -->
+<section class="hero-banner">
+    <h1>
+      <span class="hero-title-line">파킨슨병 환자의</span>
+      <span class="hero-title-line">일상생활 관리</span>
+    </h1>
+    <p>더 나은 삶을 위한 일상생활 가이드</p>
+</section>
+
+<!-- ✅ 본문 콘텐츠 -->
+<section class="content">
+  <h2 style="font-size:1.7em">파킨슨병과 함께하는 건강한 하루 만들기</h2>
+  <p>
+    몸의 움직임뿐만 아니라 마음까지 돌보는 것이 중요해요. 매일의 작은 습관들이 모여 더 편안하고 행복한 하루를 만들 수 있습니다. 즐거운 마음으로 하나씩 함께 알아볼까요?
+  <div class="daily-grid">
+      <div class="daily-item">
+          <h3>☀️ 아침을 상쾌하게! 하루를 깨우는 습관</h3>
+          <ul>
+              <li><strong>일정한 시간에 일어나기:</strong> 매일 비슷한 시간에 일어나면 우리 몸의 시계가 건강해져요.</li>
+              <li><strong>아침 햇볕 쬐기:</strong> 일어나면 커튼을 활짝 열고 5분이라도 햇볕을 쬐어보세요. 기분이 상쾌해져요.</li>
+              <li><strong>규칙적인 약 복용:</strong> 알람을 맞춰두고, 매일 정해진 시간에 약을 잊지 않고 먹는 것이 가장 중요해요.</li>
+          </ul>
+      </div>
+      <div class="daily-item">
+        <h3>💪 오후를 활기차게! 즐거운 몸 관리 습관</h3>
+          <ul>
+              <li><strong>매일 조금씩 걷기:</strong> 산책하듯 동네를 걷거나, 실내에서 가볍게 제자리걸음을 해보세요.</li>
+              <li><strong>음악에 맞춰 춤추기:</strong> 좋아하는 노래를 틀고 몸을 살짝 흔드는 것만으로도 훌륭한 균형 운동이 돼요.</li>
+              <li><strong>힘 기르기:</strong> 물병을 들고 팔을 움직이거나, 의자에 앉았다 일어나는 동작을 반복해 보세요.</li>
+          </ul>
+      </div>
+  </div>
+
+  <div class="activity-box">
+    <h2>스스로하는 일상생활, 조금 더 편하게!</h2>
+    <p>몇 가지 요령만 알면 일상적인 활동이 훨씬 쉬워질 수 있어요.</p>
+      <ul>
+        <li><strong>발이 안 떨어질 때:</strong> 마음속으로 '하나, 둘' 구령을 외치거나, 바닥에 있는 선을 넘어간다고 상상하며 걸어보세요.</li>
+        <li><strong>식사할 때:</strong> 손잡이가 두툼하거나 살짝 굽어있는 숟가락, 포크를 사용하면 음식을 먹기 편해요.</li>
+        <li><strong>양치할 때:</strong> 일반 칫솔보다 전동 칫솔을 사용하면 힘을 덜 들이고도 깨끗하게 닦을 수 있어요.</li>
+        <li><strong>집안일할 때:</strong> 모든 일을 한 번에 하려 하지 마세요. 중간중간 충분히 쉬면서 에너지를 아끼는 게 중요해요.</li>
+      </ul>
+  </div>
+
+  <div class="safety-box">
+    <h2>안전제일! 넘어지지 않는 환경 만들기</h2>
+    <p>집안 환경을 조금만 바꿔도 넘어질 위험을 크게 줄일 수 있습니다.</p>
+      <ul>
+          <li><strong>집안은 환하게:</strong> 어두운 곳이 없도록 조명을 밝게 하고, 특히 밤에는 화장실 가는 길에 작은 등을 켜두세요.</li>
+          <li><strong>바닥은 깨끗하게:</strong> 발에 걸릴 만한 전선이나 물건들을 치우고, 미끄러운 발 매트는 바닥에 고정해 주세요.</li>
+          <li><strong>안전 손잡이 설치:</strong> 화장실이나 복도처럼 자주 넘어질 수 있는 곳에 손잡이를 설치하면 큰 도움이 돼요.</li>
+          <li><strong>편안하고 안전한 신발 신기:</strong> 바닥이 미끄럽지 않고 발을 잘 잡아주는 신발을 신는 것이 좋아요.</li>
+      </ul>
+  </div>
+
+  <h2>마음 돌보기, 행복을 위한 시간</h2>
+  <div class="daily-grid">
+      <div class="daily-item">
+          <h3>👥 함께해서 힘이 되는 시간</h3>
+          <ul>
+            <li><strong>마음 나누기:</strong> 가족이나 친구에게 오늘 느꼈던 감정이나 생각을 솔직하게 이야기해 보세요.</li>
+            <li><strong>모임에 참여하기:</strong> 비슷한 경험을 가진 사람들과 만나 이야기하고 응원하는 모임에 참여해 보세요.</li>
+            <li><strong>새로운 것 배우기:</strong> 그림 그리기, 노래 부르기, 식물 키우기 등 즐거움을 주는 취미를 만들어보세요.</li>
+          </ul>
+      </div>
+      <div class="daily-item">
+          <h3>🧘‍♀️ 걱정을 잠재우는 편안한 시간</h3>
+          <ul>
+            <li><strong>깊게 숨쉬기:</strong> 불안할 때 눈을 감고 배가 볼록해지도록 천천히 숨을 들이마시고 내쉬어 보세요.</li>
+            <li><strong>좋아하는 음악 듣기:</strong> 마음이 편안해지는 음악을 들으며 잠시 쉬는 시간을 가져요.</li>
+            <li><strong>몸의 긴장 풀기:</strong> 주먹을 꽉 쥐었다가 천천히 펴는 것처럼, 몸의 각 부분에 힘을 줬다 빼면서 긴장을 풀어보세요.</li>
+          </ul>
+      </div>
+  </div>
+</section>
+    <div id="footer-placeholder"></div>
+    <script>
+        fetch("../FEGhtml/footer.html") 
+          .then(res => res.text())
+          .then(data => {
+            document.getElementById("footer-placeholder").innerHTML = data;
+          });
+    </script>
+</body>
+</html>

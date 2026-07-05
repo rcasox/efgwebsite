@@ -1,0 +1,282 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>파킨슨병 환자의 식이요법</title>
+
+    <!-- ✅ 공통 CSS -->
+    <link rel="stylesheet" href="../FEGcss/header.css" />
+    <link rel="stylesheet" href="../FEGcss/hero.css">
+    <link rel="stylesheet" href="../FEGcss/buttons.css">
+    <link rel="stylesheet" href="../FEGcss/cards.css">
+    <link rel="stylesheet" href="../FEGcss/images.css">
+    <link rel="stylesheet" href="../FEGcss/transitions.css">
+    <link rel="stylesheet" href="../FEGcss/footer.css">
+    <link rel="stylesheet" href="../FEGcss/search.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
+    <script src="../FEGjs/search.js"></script>
+
+    <!-- ✅ 전용 CSS (overview 전용 스타일) -->
+    <style>
+        html {
+          scroll-behavior: smooth;
+        }
+
+        body {
+          font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+          margin: 0;
+          padding: 0;
+          background-color: #fff;
+          color: #333;
+          overflow-x: hidden;
+        }
+
+        .hero-banner {
+          background-image: url('../image/diet.png');
+          background-size: cover;
+          background-position: center;
+          padding: 80px 10% 80px;
+          color: #fff;
+          text-align: center;
+          position: relative;
+          
+        }
+
+        .hero-banner::before {
+          content: '';
+          position: absolute;
+          top: 0;
+          left: 0;
+          right: 0;
+          bottom: 0;
+          background: rgba(0,0,0,0.5);
+          z-index: 1;
+        }
+
+        .hero-banner h1, .hero-banner p {
+          position: relative;
+          z-index: 2;
+        }
+
+        .hero-banner h1 {
+          font-size: 48px;
+          margin-bottom: 20px;
+          text-shadow: 2px 2px 4px rgba(0,0,0,0.5);
+        }
+
+        .content {
+          padding: 0px 5% 20px 5%;
+          line-height: 1.8;
+          background-color: #fff;
+        }
+
+        .content h2 {
+          color: #2c5282;
+          margin-top: 40px;
+          font-size: 2em;
+          border-bottom: 2px solid #4299e1;
+          padding-bottom: 10px;
+        }
+
+        .content h3 {
+          color: #2b6cb0;
+          margin-top: 30px;
+        }
+
+        .content ul {
+          margin-left: 20px;
+          list-style-type: none;
+        }
+
+        .content ul li {
+          margin: 15px 0;
+          padding-left: 30px;
+          position: relative;
+        }
+
+        .content ul li:before {
+          content: "🍎";
+          position: absolute;
+          left: 0;
+        }
+
+        .nutrition-box {
+          background-color: #ebf8ff;
+          border-radius: 10px;
+          padding: 20px;
+          margin: 20px 0;
+          box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+        }
+
+        .warning-box {
+          background-color: #fff5f5;
+          border-left: 4px solid #fc8181;
+          padding: 20px;
+          margin: 20px 0;
+        }
+
+        .tip-box {
+          background-color: #f0fff4;
+          border-radius: 10px;
+          padding: 20px;
+          margin: 20px 0;
+        }
+
+        /* ✅ 본문이 고정 헤더 아래로 밀리도록 보정 */
+        /* PC: 헤더와 딱 붙이기 */
+        header + section.hero-banner {
+          margin-top: 0;
+        }
+
+        .food-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 20px;
+            margin: 30px 0;
+        }
+
+        .food-item {
+            background: #fff;
+            padding: 20px;
+            border-radius: 10px;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+            transition: transform 0.3s ease;
+        }
+
+        .food-item:hover {
+            transform: translateY(-5px);
+        }
+
+        @media (max-width: 768px) {
+          header + section.hero-banner {
+            margin-top: 65px;
+          }
+          .hero-banner{
+            padding: 110px 10% 80px;
+          }
+          .content h2 {
+            font-size: 1.5em;
+          }
+
+           .hero-banner h1 {
+            font-size: 32px;
+          }
+
+          /* 모바일에서 제목 2줄 고정 */
+          .hero-banner h1 .hero-title-line {
+            display: block;
+          }
+          
+        }
+    </style>
+</head>
+
+<body>
+
+<!-- ✅ 상단 헤더 -->
+<header>
+    <div id="header-placeholder"></div>
+    <script>
+        // 캐시 방지를 위한 타임스탬프 추가
+        const timestamp = new Date().getTime();
+        fetch(`header.html?v=${timestamp}`, {
+            cache: 'no-store',
+            headers: {
+                'Cache-Control': 'no-cache',
+                'Pragma': 'no-cache'
+            }
+        })
+          .then(res => res.text())
+          .then(data => {
+            document.getElementById("header-placeholder").innerHTML = data;
+            
+            // header 로드 후 이벤트 발생
+            window.dispatchEvent(new Event('headerLoaded'));
+        });
+    </script>
+    
+    <script src="../FEGjs/search.js" defer></script>
+    <script src="../FEGjs/header2.js" defer></script>
+</header>
+
+
+
+<!-- ✅ 히어로 배너 -->
+<section class="hero-banner">
+    <h1>
+      <span class="hero-title-line">파킨슨병 환자의</span>
+      <span class="hero-title-line">식이요법</span>
+    </h1>
+    <p>건강한 식습관으로 더 나은 삶을 만들어가세요</p>
+</section>
+
+<!-- ✅ 본문 콘텐츠 -->
+<section class="content">
+  <h2>밥 먹기 전 꼭 알아야 할 비밀!</h2>
+  <p>
+    파킨슨병을 앓고 있다면, 밥을 잘 먹는 것만으로도 약 효과가 좋아지고 몸이 한결 가벼워질 수 있어요. 어떻게 먹어야 하는지 쉽고 재미있게 알아볼까요?
+  </p>
+
+  <div class="tip-box">
+      <h3>가장 중요한 첫 번째 약속: 약과 단백질은 잠시만 안녕!</h3>
+      <p>
+        우리가 먹는 약은 뇌로 가는 길을 여행해야 해요. 그런데 <strong>고기, 생선, 계란, 두부</strong> 같은 '단백질 음식'을 약이랑 같이 먹으면, 이 음식들이 길을 막아서 약이 뇌까지 가는 걸 방해할 수 있어요.
+      </p>
+      <ul>
+        <li><strong>아침, 점심에는 약 먼저!</strong> 약 먹기 1시간 전, 약 먹고 1시간 후에는 단백질 음식을 잠시 피해 주세요.</li>
+        <li><strong>단백질 음식은 저녁에 실컷!</strong> 힘을 내게 해주는 고기, 생선은 저녁 식사 때 맛있게 먹으면 돼요.</li>
+      </ul>
+  </div>
+
+  <h2>우리 몸을 도와주는 음식 군단!</h2>
+  <p>
+    매일 챙겨 먹으면 우리 몸을 건강하게 지켜주는 고마운 음식들이에요.
+  </p>
+  <div class="food-grid">
+      <div class="food-item">
+          <h3>뇌를 똑똑하게! - '똑똑이 음식'</h3>
+          <ul>
+            <li><strong>등푸른 생선:</strong> 고등어, 연어처럼 기름진 생선은 뇌를 반짝반짝하게 해줘요.</li>
+            <li><strong>알록달록 과일 채소:</strong> 딸기, 파프리카, 브로콜리처럼 색깔이 예쁜 음식은 나쁜 병균과 싸워줘요.</li>
+            <li><strong>딱딱한 견과류:</strong> 호두, 아몬드는 뇌에 좋은 영양소가 듬뿍 들어있어요.</li>
+          </ul>
+      </div>
+      <div class="food-item">
+          <h3>화장실을 편하게! - '쑥쑥이 음식'</h3>
+          <ul>
+            <li><strong>섬유질 채소:</strong> 버섯, 나물, 양배추는 장을 깨끗하게 청소해 줘요.</li>
+            <li><strong>통곡물 밥:</strong> 흰쌀밥 대신 현미밥이나 보리밥을 먹으면 응가가 잘 나와요.</li>
+            <li><strong>물 친구:</strong> 하루에 물을 8잔 이상 마시면 장 운동이 활발해져요! 잊지 말고 꼭 챙겨 마셔요.</li>
+          </ul>
+      </div>
+  </div>
+
+  <div class="warning-box">
+      <h3>조심조심! 약이랑 만나면 안 되는 음식</h3>
+      <p>
+        먹는 약 종류에 따라 같이 먹으면 큰일 나는 음식들이 있어요. <strong>꼭 의사 선생님이나 약사 선생님께 내가 먹는 약에 대해 물어보세요!</strong>
+      </p>
+      <ul>
+          <li>
+              <strong>예를 들어, 어떤 약은 이런 음식을 싫어해요:</strong> 오래된 치즈(체다치즈 등), 소시지, 살라미, 레드와인. 이 음식들은 약과 만나면 혈압을 갑자기 높일 수 있어서 아주 위험해요.
+      </ul>
+  </div>
+
+  <h2>매일매일 건강해지는 작은 습관들</h2>
+  <ul>
+    <li>설탕이 많은 과자나 음료수 대신 과일을 먹어요.</li>
+    <li>요구르트나 김치처럼 우리 몸에 좋은 균이 든 음식을 자주 먹어요.</li>
+    <li>조금씩 여러 번에 나눠서 천천히 꼭꼭 씹어 먹어요.</li>
+  </ul>
+</section>
+    <div id="footer-placeholder"></div>
+    <script>
+        fetch("../FEGhtml/footer.html") 
+          .then(res => res.text())
+          .then(data => {
+            document.getElementById("footer-placeholder").innerHTML = data;
+          });
+    </script>
+</body>
+</html>

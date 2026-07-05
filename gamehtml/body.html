@@ -1,0 +1,1249 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+    <meta charset="UTF-8">
+    <title>몸 자세 측정</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+    <meta name="theme-color" content="#0f1621">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="mobile-web-app-capable" content="yes">
+    <meta name="format-detection" content="telephone=no">
+    
+    <!-- favicon 설정 -->
+    <link rel="icon" type="image/png" href="../image/character.png">
+    
+    <!-- MediaPipe 라이브러리 -->
+    <script src="https://cdn.jsdelivr.net/npm/@mediapipe/camera_utils/camera_utils.js" crossorigin="anonymous"></script>
+    <script src="https://cdn.jsdelivr.net/npm/@mediapipe/drawing_utils/drawing_utils.js" crossorigin="anonymous"></script>
+    <script src="https://cdn.jsdelivr.net/npm/@mediapipe/pose/pose.js" crossorigin="anonymous"></script>
+    
+    
+    <!-- Firebase -->
+    <!-- Firebase v8 compat SDK 로드 -->
+    <script src="https://www.gstatic.com/firebasejs/10.7.1/firebase-app-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/10.7.1/firebase-firestore-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/10.7.1/firebase-auth-compat.js"></script>
+    <!-- Firebase 설정 중앙화 -->
+    <script src="../../FEGjs/firebase-config-global.js"></script>
+    <script>
+        console.log('✅ Firebase v8 compat SDK 초기화 완료');
+    </script>
+    
+    <!-- 폰트 -->
+    <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;700&display=swap" rel="stylesheet">
+    
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        html {
+            -webkit-text-size-adjust: 100%;
+            text-size-adjust: 100%;
+        }
+
+        body {
+            margin: 0;
+            font-family: 'Noto Sans KR', sans-serif;
+            overflow-x: hidden;
+            overflow-y: auto;
+            -webkit-overflow-scrolling: touch;
+            background: linear-gradient(45deg, #1a1a2e, #16213e, #1a1a2e);
+            color: #00fff2;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            min-height: 100dvh;
+            padding: env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left);
+        }
+
+        .game-wrapper {
+            position: relative;
+            width: min(1200px, 100%);
+            max-width: 100%;
+            aspect-ratio: 1200 / 800;
+            height: auto;
+            border-radius: 20px;
+            overflow: hidden;
+            box-shadow: 0 0 50px rgba(0, 255, 255, 0.2);
+            direction: ltr;
+            flex-shrink: 0;
+        }
+
+        video {
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%) scaleX(-1);
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            z-index: 0;
+        }
+
+        /* 비디오와 동일한 미러(CSS)만 사용 — ctx에서 scale(-1) 이중 적용 시 좌표가 틀어짐 */
+        canvas {
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%) scaleX(-1);
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.35);
+            z-index: 1;
+            pointer-events: none;
+        }
+
+        /* 측정 안내(텍스트): UI 단순화로 비표시 — 스크립트 호환용 요소만 유지 */
+        .measure-guide {
+            display: none !important;
+            position: absolute;
+            bottom: 56px;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 90%;
+            max-width: 640px;
+            padding: 14px 18px;
+            background: rgba(0, 0, 0, 0.85);
+            border: 1px solid rgba(0, 255, 242, 0.35);
+            border-radius: 10px;
+            z-index: 10;
+            direction: ltr;
+            text-align: left;
+            font-size: 0.9em;
+            line-height: 1.55;
+            color: #e0e0e0;
+        }
+
+        .measure-guide strong {
+            color: #00fff2;
+        }
+
+        .mode-label {
+            font-size: 1em;
+            font-weight: 600;
+            color: #b8f5f2;
+            letter-spacing: 0.02em;
+        }
+        .mode-btn {
+            padding: 8px 18px;
+            min-height: 44px;
+            border-radius: 20px;
+            border: 1px solid rgba(0,255,242,0.5);
+            background: rgba(255,255,255,0.1);
+            color: #00fff2;
+            cursor: pointer;
+            font-size: 0.95em;
+            font-weight: 500;
+            letter-spacing: 0.02em;
+            touch-action: manipulation;
+        }
+        .mode-btn:hover { background: rgba(0,255,242,0.2); }
+        .mode-btn.active {
+            background: #00fff2;
+            color: #0a0a0a;
+            border-color: #00fff2;
+            font-weight: 700;
+        }
+
+        /* 메인 화면: 측정시작(·측정 중 타이머)만 노출 */
+        .status-panel {
+            position: absolute;
+            bottom: max(20px, env(safe-area-inset-bottom));
+            top: auto;
+            left: 50%;
+            transform: translateX(-50%);
+            width: auto;
+            max-width: calc(100% - 24px);
+            overflow: visible;
+            background: rgba(0,0,0,0.55);
+            backdrop-filter: blur(8px);
+            padding: 12px 18px;
+            border-radius: 999px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 12px;
+            border: 1px solid rgba(0,255,255,0.35);
+            z-index: 10;
+            direction: ltr;
+            text-align: center;
+        }
+
+        .status-panel .status-item {
+            padding-left: 0;
+            border-left: none;
+        }
+
+        .status-item {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            font-size: 1.15em;
+            font-weight: 500;
+            color: #b8f5f2;
+            letter-spacing: 0.02em;
+            white-space: nowrap;
+            flex-shrink: 0;
+        }
+
+        .mode-label,
+        .mode-btn,
+        .measure-start-btn,
+        .measure-timer-text {
+            white-space: nowrap;
+        }
+
+        .status-timer { gap: 12px; justify-content: center; }
+        /* 대기 중에는 타이머·힌트 숨김 — 버튼만 */
+        .status-panel:not(.measuring) .status-timer-inner {
+            display: none !important;
+        }
+        .measure-start-btn {
+            padding: 14px 28px;
+            min-height: 48px;
+            min-width: 120px;
+            border-radius: 999px;
+            border: 2px solid #00fff2;
+            background: rgba(0, 255, 242, 0.12);
+            color: #00fff2;
+            cursor: pointer;
+            font-size: 1.05em;
+            font-weight: 700;
+            touch-action: manipulation;
+        }
+        .measure-start-btn:hover { background: rgba(0,255,242,0.2); }
+        .measure-start-btn:disabled {
+            opacity: 0.7;
+            cursor: not-allowed;
+        }
+        .measure-timer-text {
+            font-weight: 600;
+            color: #00fff2;
+            min-width: 120px;
+        }
+
+        .measure-phase-hint {
+            font-size: 0.82em;
+            font-weight: 400;
+            color: #9ee8e4;
+            max-width: 340px;
+            white-space: normal;
+            line-height: 1.35;
+        }
+
+        .status-timer-inner {
+            display: flex;
+            flex-direction: column;
+            gap: 6px;
+            align-items: center;
+        }
+
+        /* 측정 중: 측정시작 버튼 숨기고 타이머·안내만 */
+        .status-panel.measuring #measureStartBtn {
+            display: none !important;
+        }
+        .status-panel.measuring {
+            border-radius: 16px;
+            max-width: min(96vw, 420px);
+            padding: 14px 18px;
+        }
+        .status-panel.measuring .status-timer {
+            width: 100%;
+            justify-content: center;
+        }
+
+        #score, #timer {
+            font-size: 1.2em;
+            text-shadow: 0 0 10px rgba(0,255,255,0.5);
+        }
+
+        #startScreen {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0,0,0,0.7);
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            z-index: 100;
+        }
+
+        #guideScreen {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100vh;
+            background: rgba(0,0,0,0.95);
+            display: none;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            z-index: 1000;
+            padding: 0;
+            opacity: 0;
+            transition: opacity 0.5s ease;
+        }
+
+        .game-title {
+            font-size: 4em;
+            background: linear-gradient(45deg, #00fff2, #0099ff);
+            -webkit-background-clip: text;
+            background-clip: text;
+            -webkit-text-fill-color: transparent;
+            margin-bottom: 40px;
+            text-align: center;
+            text-shadow: 0 0 20px rgba(0,255,255,0.5);
+        }
+
+        .menu-container {
+            display: flex;
+            flex-direction: column;
+            gap: 20px;
+            align-items: center;
+        }
+
+        #showGuideBtn {
+            padding: 20px 60px;
+            font-size: 1.5em;
+            background: linear-gradient(45deg, #00fff2, #0099ff);
+            border: none;
+            border-radius: 50px;
+            color: #000;
+            cursor: pointer;
+            transition: all 0.3s;
+            margin-top: 30px;
+            position: relative;
+            overflow: hidden;
+            text-shadow: 0 0 5px rgba(0, 0, 0, 0.3);
+        }
+
+        #showGuideBtn::before {
+            content: '';
+            position: absolute;
+            top: -50%;
+            left: -50%;
+            width: 200%;
+            height: 200%;
+            background: linear-gradient(45deg, transparent, rgba(255,255,255,0.2), transparent);
+            transform: rotate(45deg);
+            transition: all 0.3s;
+            opacity: 0;
+        }
+
+        #showGuideBtn:hover::before {
+            opacity: 1;
+            animation: shine 0.6s ease-in-out;
+        }
+
+        @keyframes shine {
+            0% { transform: translateX(-100%) translateY(-100%) rotate(45deg); }
+            100% { transform: translateX(100%) translateY(100%) rotate(45deg); }
+        }
+
+        .guide-content {
+            max-width: 1000px;
+            width: 90%;
+            text-align: center;
+            background: rgba(0, 0, 0, 0.8);
+            padding: 40px;
+            border-radius: 20px;
+            border: 1px solid rgba(0, 255, 242, 0.3);
+            backdrop-filter: blur(10px);
+            max-height: 70vh;
+            overflow-y: auto;
+        }
+
+        .guide-content::-webkit-scrollbar {
+            width: 10px;
+        }
+
+        .guide-content::-webkit-scrollbar-track {
+            background: rgba(0, 255, 242, 0.1);
+            border-radius: 5px;
+        }
+
+        .guide-content::-webkit-scrollbar-thumb {
+            background: rgba(0, 255, 242, 0.3);
+            border-radius: 5px;
+        }
+
+        .guide-content::-webkit-scrollbar-thumb:hover {
+            background: rgba(0, 255, 242, 0.5);
+        }
+
+        .guide-title {
+            font-size: 3em;
+            color: #00fff2;
+            margin-bottom: 40px;
+            text-shadow: 0 0 20px rgba(0, 255, 242, 0.5);
+            letter-spacing: 2px;
+        }
+
+        .guide-step {
+            margin: 30px 0;
+            font-size: 1.3em;
+            color: #fff;
+            line-height: 1.8;
+            text-align: left;
+            padding: 20px;
+            background: rgba(0, 255, 242, 0.1);
+            border-radius: 15px;
+            border-left: 4px solid #00fff2;
+            transition: all 0.3s ease;
+        }
+
+        .guide-step:hover {
+            background: rgba(0, 255, 242, 0.15);
+            transform: translateX(10px);
+            box-shadow: 0 0 20px rgba(0, 255, 242, 0.3);
+        }
+
+        .guide-step span {
+            color: #00fff2;
+            font-weight: bold;
+            font-size: 1.2em;
+            display: block;
+            margin-bottom: 15px;
+            text-shadow: 0 0 10px rgba(0, 255, 242, 0.5);
+        }
+
+        #startGameBtn {
+            padding: 20px 60px;
+            font-size: 1.5em;
+            background: linear-gradient(45deg, #00fff2, #0099ff);
+            border: none;
+            border-radius: 50px;
+            color: #000;
+            cursor: pointer;
+            transition: all 0.3s;
+            margin-top: 30px;
+            position: relative;
+            overflow: hidden;
+            text-shadow: 0 0 5px rgba(0, 0, 0, 0.3);
+        }
+
+        #startGameBtn:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 10px 25px rgba(0, 255, 242, 0.4);
+        }
+
+        #startBtn {
+            padding: 20px 60px;
+            font-size: 1.5em;
+            background: linear-gradient(45deg, #00fff2, #0099ff);
+            color: #000;
+            border: none;
+            border-radius: 50px;
+            cursor: pointer;
+            transition: all 0.3s;
+            margin-bottom: 20px;
+            text-shadow: 0 0 5px rgba(0, 0, 0, 0.3);
+        }
+
+        #startBtn:hover {
+            transform: scale(1.1);
+            box-shadow: 0 0 30px rgba(0, 255, 242, 0.7);
+        }
+
+        #retryBtn {
+            display: none;
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            padding: 20px 60px;
+            font-size: 1.5em;
+            background: linear-gradient(45deg, #00fff2, #0099ff);
+            color: #000;
+            border: none;
+            border-radius: 50px;
+            cursor: pointer;
+            transition: all 0.3s;
+            z-index: 10;
+        }
+
+        #retryBtn:hover {
+            transform: translate(-50%, -50%) scale(1.1);
+            box-shadow: 0 0 30px rgba(0, 255, 242, 0.7);
+        }
+
+        #rankingBtn {
+            position: absolute;
+            top: 10px;
+            right: 20px;
+            padding: 10px 20px;
+            font-size: 1.0em;
+            background: rgba(0,0,0,0.7);
+            color: #00fff2;
+            border: 2px solid rgba(0,255,255,0.3);
+            border-radius: 50px;
+            cursor: pointer;
+            transition: all 0.3s;
+            z-index: 11;
+        }
+
+        #rankingBtn:hover {
+            background: rgba(0,255,255,0.1);
+            box-shadow: 0 0 20px rgba(0, 255, 242, 0.3);
+        }
+
+        #ranking {
+            position: absolute;
+            right: 20px;
+            top: 80px;
+            background: rgba(0,0,0,0.8);
+            padding: 20px;
+            border-radius: 15px;
+            min-width: 250px;
+            border: 2px solid rgba(0,255,255,0.3);
+            z-index: 10;
+            transform: translateX(120%);
+            transition: transform 0.3s ease;
+        }
+
+        #ranking.show {
+            transform: translateX(0);
+        }
+
+        .ranking-title {
+            color: #00fff2;
+            font-size: 1.3em;
+            margin-bottom: 15px;
+            text-align: center;
+        }
+
+        .ranking-item {
+            margin: 10px 0;
+            padding: 10px;
+            background: rgba(0,255,255,0.1);
+            border-radius: 8px;
+            transition: all 0.3s;
+        }
+
+        .ranking-item:hover {
+            background: rgba(0,255,255,0.15);
+            transform: translateX(10px);
+        }
+
+        .loading {
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            color: #00fff2;
+            font-size: 1.5em;
+            text-align: center;
+            z-index: 200;
+        }
+
+        .error {
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            color: #ff4444;
+            font-size: 1.2em;
+            text-align: center;
+            z-index: 200;
+            background: rgba(0,0,0,0.8);
+            padding: 20px;
+            border-radius: 10px;
+        }
+
+        /* 보고서 영역 (화면용) */
+        #reportContainer {
+            position: absolute;
+            top: max(8px, env(safe-area-inset-top));
+            left: max(8px, env(safe-area-inset-left));
+            right: max(8px, env(safe-area-inset-right));
+            bottom: max(8px, env(safe-area-inset-bottom));
+            direction: ltr;
+            text-align: left;
+            margin: 0 auto;
+            padding: 32px 40px;
+            background: #ffffff;
+            color: #000000;
+            border-radius: 12px;
+            box-shadow: 0 4px 20px rgba(0,0,0,0.3);
+            display: none;
+            z-index: 300;
+            overflow-x: auto;
+            overflow-y: auto;
+            -webkit-overflow-scrolling: touch;
+            font-family: 'Noto Sans KR', sans-serif;
+            max-height: 100%;
+        }
+
+        #reportHeader {
+            display: flex;
+            align-items: flex-start;
+            justify-content: space-between;
+            flex-wrap: wrap;
+            gap: 12px;
+            margin-bottom: 24px;
+            border-bottom: 1px solid #ddd;
+            padding-bottom: 12px;
+        }
+
+        #reportHeaderLeft {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        #reportLogo {
+            width: 60px;
+            height: 60px;
+            object-fit: contain;
+        }
+
+        #reportTitle {
+            font-size: 1.4em;
+            font-weight: 700;
+        }
+
+        #reportMeta {
+            font-size: 0.85em;
+            color: #555;
+            text-align: right;
+        }
+
+        .report-section-title {
+            font-weight: 600;
+            margin: 18px 0 8px;
+            font-size: 1.05em;
+        }
+
+        .report-condition-text {
+            font-size: 0.95em;
+            line-height: 1.5;
+            color: #333;
+            margin-bottom: 8px;
+        }
+
+        .report-intuitive-list {
+            margin: 8px 0 16px 0;
+            padding-left: 22px;
+            line-height: 1.7;
+            color: #222;
+        }
+        .report-intuitive-list li {
+            margin-bottom: 6px;
+        }
+
+        .report-mode-label {
+            font-size: 0.9em;
+            color: #555;
+            margin-bottom: 8px;
+        }
+
+        .report-gait-section table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-bottom: 12px;
+        }
+        .report-gait-section th, .report-gait-section td {
+            border: 1px solid #ddd;
+            padding: 8px 10px;
+            text-align: left;
+        }
+        .report-gait-section th { background: #f4f4f4; font-weight: 600; }
+
+        .report-summary-overall {
+            margin: 0 0 12px 0;
+            font-size: 1em;
+            line-height: 1.6;
+            color: #222;
+        }
+
+        .report-summary-list {
+            margin: 8px 0 12px 0;
+        }
+
+        .report-summary-item {
+            margin-bottom: 12px;
+            padding: 10px 12px;
+            background: #f8f9fa;
+            border-left: 3px solid #333;
+            font-size: 0.95em;
+            line-height: 1.5;
+            color: #333;
+        }
+
+        .report-summary-item strong {
+            color: #111;
+        }
+
+        .report-summary-note {
+            margin: 8px 0 0 0;
+            font-size: 0.85em;
+            color: #666;
+            line-height: 1.5;
+        }
+
+        /* 상세보기 접기/펼치기 (한눈에 보기 ~ 수치·해석) */
+        .report-detail-toggle-wrap {
+            margin: 20px 0 12px;
+        }
+
+        .report-detail-toggle {
+            width: 100%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 10px;
+            padding: 14px 18px;
+            font-size: 1.05em;
+            font-weight: 700;
+            font-family: inherit;
+            color: #0f172a;
+            background: linear-gradient(180deg, #f1f5f9 0%, #e2e8f0 100%);
+            border: 2px solid #94a3b8;
+            border-radius: 12px;
+            cursor: pointer;
+            transition: background 0.2s, border-color 0.2s;
+        }
+
+        .report-detail-toggle:hover {
+            background: #e2e8f0;
+            border-color: #64748b;
+        }
+
+        .report-detail-toggle:focus-visible {
+            outline: 3px solid #38bdf8;
+            outline-offset: 2px;
+        }
+
+        .report-detail-chevron {
+            font-size: 0.85em;
+            opacity: 0.85;
+        }
+
+        .report-detail-panel {
+            margin-top: 4px;
+        }
+
+        /* 어르신용「쉽게 보기」— 정면·옆 짧은 말, 큰 글씨 */
+        .report-elder-simple {
+            margin: 20px 0 24px;
+            padding: 20px 18px;
+            background: linear-gradient(180deg, #f0f9ff 0%, #f8fafc 100%);
+            border: 2px solid #bae6fd;
+            border-radius: 16px;
+        }
+
+        .report-elder-lead {
+            font-size: 1.15em;
+            line-height: 1.55;
+            color: #0c4a6e;
+            margin-bottom: 16px;
+            text-align: center;
+        }
+
+        .report-elder-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 16px;
+        }
+
+        .report-elder-card {
+            background: #fff;
+            border-radius: 14px;
+            padding: 16px 14px;
+            border: 1px solid #e2e8f0;
+            box-shadow: 0 2px 8px rgba(15, 23, 42, 0.06);
+        }
+
+        .report-elder-card--single {
+            max-width: 100%;
+        }
+
+        .report-elder-card-head {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            margin-bottom: 12px;
+            padding-bottom: 10px;
+            border-bottom: 2px solid #e0f2fe;
+        }
+
+        .report-elder-emoji {
+            font-size: 2rem;
+            line-height: 1;
+        }
+
+        .report-elder-card-title {
+            margin: 0;
+            font-size: 1.35em;
+            font-weight: 800;
+            color: #0f172a;
+            letter-spacing: -0.02em;
+        }
+
+        .report-elder-bullets {
+            margin: 0;
+            padding-left: 1.15em;
+            font-size: 1.2em;
+            line-height: 1.75;
+            color: #1e293b;
+        }
+
+        .report-elder-bullets li {
+            margin-bottom: 10px;
+        }
+
+        .report-elder-bullets li:last-child {
+            margin-bottom: 0;
+        }
+
+        @media (max-width: 640px) {
+            .report-elder-grid {
+                grid-template-columns: 1fr;
+            }
+            .report-elder-bullets {
+                font-size: 1.1em;
+            }
+            .report-elder-card-title {
+                font-size: 1.2em;
+            }
+        }
+
+        .report-summary-empty {
+            margin: 0;
+            font-size: 0.95em;
+            color: #555;
+        }
+
+        #reportTable {
+            width: 100%;
+            border-collapse: collapse;
+            font-size: 0.95em;
+        }
+
+        #reportTable th,
+        #reportTable td,
+        #reportTable2 th, #reportTable2 td,
+        #reportTable3 th, #reportTable3 td,
+        #reportTable4 th, #reportTable4 td {
+            border: 1px solid #ddd;
+            padding: 8px 10px;
+            text-align: left;
+        }
+
+        #reportTable th,
+        #reportTable2 th,
+        #reportTable3 th,
+        #reportTable4 th {
+            background: #f4f4f4;
+            font-weight: 600;
+        }
+
+        #reportComment {
+            margin-top: 16px;
+            font-size: 0.95em;
+            line-height: 1.5;
+            white-space: pre-line;
+        }
+
+        .report-actions {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 10px;
+            margin-top: 20px;
+            align-items: center;
+        }
+
+        .report-action-btn {
+            padding: 12px 20px;
+            min-height: 44px;
+            border-radius: 20px;
+            border: 1px solid #ccc;
+            background: #f5f5f5;
+            cursor: pointer;
+            font-size: 0.9em;
+            touch-action: manipulation;
+        }
+
+        .report-action-primary {
+            background: #00fff2;
+            border-color: #00ccc2;
+            color: #0a0a0a;
+            font-weight: 700;
+        }
+
+        #closeReportBtn {
+            margin-top: 0;
+        }
+
+        /* ——— 모바일 / 좁은 화면 ———
+           세로 화면에서 aspect-ratio 3:2 는 높이가 너무 짧아져 카메라가 위쪽만 차지함 →
+           가로 비율 고정을 해제하고 뷰포트 높이를 채움 (video/canvas 는 object-fit: cover) */
+        @media (max-width: 900px) {
+            body {
+                align-items: stretch;
+                justify-content: flex-start;
+                padding-top: max(4px, env(safe-area-inset-top));
+            }
+
+            .game-wrapper {
+                width: 100%;
+                max-width: 100vw;
+                margin: 0 auto;
+                border-radius: 12px;
+                aspect-ratio: unset;
+                /* 화면 세로를 거의 꽉 채움 — 아래 빈 여백 제거 */
+                height: calc(100dvh - env(safe-area-inset-top) - env(safe-area-inset-bottom) - 8px);
+                min-height: 60dvh;
+                max-height: none;
+            }
+
+            .status-panel {
+                bottom: max(14px, env(safe-area-inset-bottom));
+                top: auto;
+                padding: 12px 16px;
+                border-radius: 999px;
+                gap: 10px;
+                justify-content: center;
+            }
+
+            .status-item {
+                font-size: 0.92rem;
+            }
+
+            .measure-timer-text {
+                min-width: 0;
+                font-size: 0.95rem;
+            }
+
+            .measure-phase-hint {
+                max-width: 100%;
+                font-size: 0.78rem;
+            }
+
+            .status-timer {
+                flex-wrap: wrap;
+                align-items: center;
+                justify-content: center;
+            }
+
+            .status-panel.measuring .status-timer {
+                width: 100%;
+            }
+
+            #reportContainer {
+                padding: 16px 12px;
+                border-radius: 10px;
+            }
+
+            #reportTitle {
+                font-size: 1.15em;
+            }
+
+            #reportMeta {
+                text-align: left;
+                width: 100%;
+            }
+
+            .report-section-title {
+                font-size: 1em;
+                margin-top: 14px;
+            }
+
+            #reportContainer table {
+                font-size: 0.78rem;
+            }
+
+            #reportContainer th,
+            #reportContainer td {
+                padding: 6px 5px;
+                word-break: break-word;
+            }
+
+            .report-summary-item {
+                font-size: 0.88em;
+            }
+        }
+
+        @media (max-width: 480px) {
+            .status-panel {
+                width: calc(100% - 16px);
+                left: 50%;
+                transform: translateX(-50%);
+                margin: 0 auto;
+            }
+
+            #reportLogo {
+                width: 48px;
+                height: 48px;
+            }
+        }
+
+        /* 인쇄용 스타일 */
+        @media print {
+            body {
+                background: #ffffff !important;
+                overflow: visible !important;
+            }
+            .game-wrapper,
+            video,
+            canvas,
+            .status-panel,
+            .measure-guide {
+                display: none !important;
+            }
+            #reportContainer {
+                position: static !important;
+                display: block !important;
+                box-shadow: none !important;
+                border-radius: 0 !important;
+                width: 100% !important;
+                height: auto !important;
+            }
+            .report-actions,
+            #closeReportBtn,
+            #printReportBtn {
+                display: none !important;
+            }
+            .report-elder-simple {
+                -webkit-print-color-adjust: exact;
+                print-color-adjust: exact;
+                border: 1px solid #94a3b8 !important;
+                background: #f8fafc !important;
+                break-inside: avoid;
+            }
+            /* 인쇄/PDF 시 상세 영역은 항상 포함, 토글 버튼은 숨김 */
+            #reportDetailPanel[hidden] {
+                display: block !important;
+            }
+            .report-detail-toggle-wrap {
+                display: none !important;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="game-wrapper">
+        <video id="video" playsinline muted></video>
+        <canvas id="canvas"></canvas>
+        
+        <div class="status-panel">
+            <div class="status-item status-timer">
+                <button type="button" id="measureStartBtn" class="measure-start-btn">측정시작</button>
+                <div class="status-timer-inner">
+                    <span id="measureTimer" class="measure-timer-text">남은 시간: 10초</span>
+                    <span id="measurePhaseHint" class="measure-phase-hint" aria-live="polite"></span>
+                </div>
+            </div>
+        </div>
+
+        <div id="measureGuide" class="measure-guide" aria-hidden="true"></div>
+
+        <!-- 몸 상태 분석 보고서 -->
+        <div id="reportContainer">
+            <div id="reportHeader">
+                <div id="reportHeaderLeft">
+                    <img id="reportLogo" src="../image/character.png" alt="EFG 로고">
+                    <div>
+                        <div id="reportTitle">파킨슨 몸 상태 분석 보고서</div>
+                        <div style="font-size:0.85em;color:#555;">Body Posture &amp; Symmetry Assessment</div>
+                    </div>
+                </div>
+                <div id="reportMeta">
+                    <div id="reportDate"></div>
+                    <div id="reportUserId">사용자: -</div>
+                </div>
+            </div>
+
+            <div class="report-section-title">측정 조건</div>
+            <div id="reportMeasureCondition" class="report-condition-text">
+                정적 자세: 정면 약 10초 → 짧은 대기 → 측면 약 10초. 구도: 전신이 화면에 들어오도록, 카메라와 2~3 m. 정면은 카메라를 바라보고, 측면은 몸 옆면이 보이도록 서 주세요.
+            </div>
+            <div id="reportModeLabel" class="report-mode-label"></div>
+
+            <!-- 어르신용: 숫자 없이 정면·옆모습 짧은 설명만 -->
+            <div id="reportElderSimple" class="report-elder-simple">
+                <p class="report-elder-lead">아래는 <strong>숫자 없이</strong> 쉬운 말로만 적었어요.</p>
+                <div id="reportElderGrid" class="report-elder-grid">
+                    <div class="report-elder-card" id="reportElderCardFront">
+                        <div class="report-elder-card-head">
+                            <span class="report-elder-emoji" aria-hidden="true">🧍</span>
+                            <h3 class="report-elder-card-title">정면에서 본 모습</h3>
+                        </div>
+                        <ul class="report-elder-bullets" id="reportElderFrontList"></ul>
+                    </div>
+                    <div class="report-elder-card" id="reportElderCardSide">
+                        <div class="report-elder-card-head">
+                            <span class="report-elder-emoji" aria-hidden="true">↔️</span>
+                            <h3 class="report-elder-card-title">옆모습에서 본 모습</h3>
+                        </div>
+                        <ul class="report-elder-bullets" id="reportElderSideList"></ul>
+                    </div>
+                </div>
+                <div id="reportElderGaitSimple" class="report-elder-card report-elder-card--single" style="display:none;">
+                    <div class="report-elder-card-head">
+                        <span class="report-elder-emoji" aria-hidden="true">🚶</span>
+                        <h3 class="report-elder-card-title">걸을 때 (보행)</h3>
+                    </div>
+                    <ul class="report-elder-bullets" id="reportElderGaitList"></ul>
+                </div>
+            </div>
+
+            <div id="reportGaitSection" class="report-gait-section" style="display:none;">
+                <div class="report-section-title">보행 지표</div>
+                <table id="reportTableGait">
+                    <tr><th>항목</th><th>값</th><th>설명</th></tr>
+                    <tr><td>총 걸음 수</td><td id="reportStepCount">-</td><td>감지된 보행 걸음 수</td></tr>
+                    <tr><td>왼발 걸음</td><td id="reportStepL">-</td><td>왼발 착지 기준</td></tr>
+                    <tr><td>오른발 걸음</td><td id="reportStepR">-</td><td>오른발 착지 기준</td></tr>
+                    <tr><td>분당 걸음 수(캐던스)</td><td id="reportCadence">-</td><td>steps/min (측정 시간 기준)</td></tr>
+                    <tr><td>측정 시간(초)</td><td id="reportGaitDuration">-</td><td>보행 분석 구간</td></tr>
+                </table>
+            </div>
+
+            <div class="report-detail-toggle-wrap">
+                <button type="button" id="reportDetailToggle" class="report-detail-toggle" aria-expanded="false" aria-controls="reportDetailPanel">
+                    <span class="report-detail-toggle-text">상세보기</span>
+                    <span class="report-detail-chevron" aria-hidden="true">▼</span>
+                </button>
+            </div>
+
+            <div id="reportDetailPanel" class="report-detail-panel" hidden>
+            <div class="report-section-title">한눈에 보기</div>
+            <ul id="reportIntuitiveList" class="report-intuitive-list"></ul>
+
+            <div class="report-section-title">귀하의 상태 요약</div>
+            <p id="reportSummaryOverall" class="report-summary-overall">측정 후 보고서를 생성하면 여기에 요약이 표시됩니다.</p>
+            <div id="reportSummaryList" class="report-summary-list"></div>
+            <p class="report-summary-note">위 내용은 측정 수치를 바탕으로 한 참고용 해석이며, 진단이 아닙니다. 정확한 평가는 병원에서 받으시기 바랍니다.</p>
+
+            <div id="reportSectionFront">
+            <div class="report-section-title">1. 자세(정적) 지표 — 정면 (약 10초)</div>
+            <table id="reportTable">
+                <tr><th>항목</th><th>값</th><th>설명</th></tr>
+                <tr><td>평균 전방 굴곡 각도</td><td id="reportForwardAvg">-</td><td>골반-어깨 축이 수직에서 앞으로 기울어진 정도(도)</td></tr>
+                <tr><td>최대 전방 굴곡 각도</td><td id="reportForwardMax">-</td><td>측정 중 최대 앞굽음(도)</td></tr>
+                <tr><td>최소 전방 굴곡 각도</td><td id="reportForwardMin">-</td><td>측정 중 최소 앞굽음(도)</td></tr>
+                <tr><td>평균 어깨 좌우 기울기(절댓값)</td><td id="reportLateralAvg">-</td><td>어깨선이 수평에서 기울어진 정도(도)</td></tr>
+                <tr><td>평균 어깨 좌우 기울기(부호)</td><td id="reportLateralRaw">-</td><td>양수=오른쪽이 위, 음수=왼쪽이 위(도)</td></tr>
+                <tr><td>어깨 높이 차이 평균</td><td id="reportShoulderHeightDiff">-</td><td>왼어깨 y - 오른어깨 y (정규화), 양수=왼쪽이 아래</td></tr>
+                <tr><td>어깨 높이 차이 절댓값 평균</td><td id="reportShoulderHeightDiffAbs">-</td><td>좌우 어깨 높이 비대칭 정도</td></tr>
+                <tr><td>골반 높이 차이 평균</td><td id="reportHipHeightDiff">-</td><td>왼골반 y - 오른골반 y</td></tr>
+                <tr><td>골반 높이 차이 절댓값 평균</td><td id="reportHipHeightDiffAbs">-</td><td>좌우 골반 비대칭 정도</td></tr>
+                <tr><td>몸통 비틀림 평균</td><td id="reportTrunkTwistAvg">-</td><td>어깨선과 골반선 각도 차이(도)</td></tr>
+                <tr><td>몸통 비틀림 절댓값 평균</td><td id="reportTrunkTwistAbs">-</td><td>상체 회전 정도(도)</td></tr>
+                <tr><td>머리 좌우 치우침 평균</td><td id="reportHeadLateralAvg">-</td><td>코 x - 어깨중심 x (정규화)</td></tr>
+                <tr><td>머리 좌우 치우침 절댓값</td><td id="reportHeadLateralAbs">-</td><td>머리가 어깨 중심에서 벗어난 정도</td></tr>
+            </table>
+
+            <div class="report-section-title">2. 상지 지표</div>
+            <table id="reportTable2">
+                <tr><th>항목</th><th>값</th><th>설명</th></tr>
+                <tr><td>왼팔 길이(평균)</td><td id="reportArmLengthL">-</td><td>왼쪽 어깨-손목 거리(정규화)</td></tr>
+                <tr><td>오른팔 길이(평균)</td><td id="reportArmLengthR">-</td><td>오른쪽 어깨-손목 거리(정규화)</td></tr>
+                <tr><td>팔 길이 비율(좌/우)</td><td id="reportArmLengthRatio">-</td><td>1에 가까울수록 대칭</td></tr>
+                <tr><td>왼쪽 팔꿈치 각도 평균</td><td id="reportElbowLAvg">-</td><td>어깨-팔꿈치-손목 각도(도)</td></tr>
+                <tr><td>오른쪽 팔꿈치 각도 평균</td><td id="reportElbowRAvg">-</td><td>어깨-팔꿈치-손목 각도(도)</td></tr>
+                <tr><td>왼쪽 팔꿈치 최소 각도</td><td id="reportElbowLMin">-</td><td>측정 중 최소 굴곡(도)</td></tr>
+                <tr><td>오른쪽 팔꿈치 최소 각도</td><td id="reportElbowRMin">-</td><td>측정 중 최소 굴곡(도)</td></tr>
+            </table>
+
+            <div class="report-section-title">3. 하지 지표</div>
+            <table id="reportTable3">
+                <tr><th>항목</th><th>값</th><th>설명</th></tr>
+                <tr><td>왼쪽 무릎 각도 평균</td><td id="reportKneeLAvg">-</td><td>엉덩이-무릎-발목 각도(도)</td></tr>
+                <tr><td>오른쪽 무릎 각도 평균</td><td id="reportKneeRAvg">-</td><td>엉덩이-무릎-발목 각도(도)</td></tr>
+            </table>
+
+            <div class="report-section-title">4. 흔들림·안정성 지표</div>
+            <table id="reportTable4">
+                <tr><th>항목</th><th>값</th><th>설명</th></tr>
+                <tr><td>어깨 중심 X 표준편차</td><td id="reportSwayStdX">-</td><td>좌우 방향 흔들림</td></tr>
+                <tr><td>어깨 중심 Y 표준편차</td><td id="reportSwayStdY">-</td><td>상하 방향 흔들림</td></tr>
+                <tr><td>어깨 중심 X 변화량 평균</td><td id="reportSwayVelX">-</td><td>프레임 간 좌우 이동량(속도 대리)</td></tr>
+                <tr><td>어깨 중심 Y 변화량 평균</td><td id="reportSwayVelY">-</td><td>프레임 간 상하 이동량(속도 대리)</td></tr>
+                <tr><td>상체 중심 X 표준편차</td><td id="reportComSwayStdX">-</td><td>어깨·골반 중심의 좌우 흔들림</td></tr>
+                <tr><td>상체 중심 Y 표준편차</td><td id="reportComSwayStdY">-</td><td>어깨·골반 중심의 상하 흔들림</td></tr>
+                <tr><td>유효 프레임 수</td><td id="reportFrames">-</td><td>분석에 사용된 포즈 프레임 수</td></tr>
+            </table>
+            </div>
+
+            <div id="reportSectionSide">
+            <div class="report-section-title">정면에 이어: 측면 측정 (약 10초)</div>
+            <p class="report-condition-text" style="margin-bottom:10px;font-size:0.92em;">측면 구간은 앞굽음·무릎 각도 등 시상면 참고에 유리합니다. 좌우 대칭 수치는 정면 측정을 우선 참고하세요.</p>
+            <div class="report-section-title">1. 자세(정적) 지표 — 측면</div>
+            <table id="reportTableSide1">
+                <tr><th>항목</th><th>값</th><th>설명</th></tr>
+                <tr><td>평균 전방 굴곡 각도</td><td id="reportForwardAvgSide">-</td><td>골반-어깨 축이 수직에서 앞으로 기울어진 정도(도)</td></tr>
+                <tr><td>최대 전방 굴곡 각도</td><td id="reportForwardMaxSide">-</td><td>측정 중 최대 앞굽음(도)</td></tr>
+                <tr><td>최소 전방 굴곡 각도</td><td id="reportForwardMinSide">-</td><td>측정 중 최소 앞굽음(도)</td></tr>
+                <tr><td>평균 어깨 좌우 기울기(절댓값)</td><td id="reportLateralAvgSide">-</td><td>어깨선이 수평에서 기울어진 정도(도)</td></tr>
+                <tr><td>평균 어깨 좌우 기울기(부호)</td><td id="reportLateralRawSide">-</td><td>양수=오른쪽이 위, 음수=왼쪽이 위(도)</td></tr>
+                <tr><td>어깨 높이 차이 평균</td><td id="reportShoulderHeightDiffSide">-</td><td>왼어깨 y - 오른어깨 y (정규화), 양수=왼쪽이 아래</td></tr>
+                <tr><td>어깨 높이 차이 절댓값 평균</td><td id="reportShoulderHeightDiffAbsSide">-</td><td>좌우 어깨 높이 비대칭 정도</td></tr>
+                <tr><td>골반 높이 차이 평균</td><td id="reportHipHeightDiffSide">-</td><td>왼골반 y - 오른골반 y</td></tr>
+                <tr><td>골반 높이 차이 절댓값 평균</td><td id="reportHipHeightDiffAbsSide">-</td><td>좌우 골반 비대칭 정도</td></tr>
+                <tr><td>몸통 비틀림 평균</td><td id="reportTrunkTwistAvgSide">-</td><td>어깨선과 골반선 각도 차이(도)</td></tr>
+                <tr><td>몸통 비틀림 절댓값 평균</td><td id="reportTrunkTwistAbsSide">-</td><td>상체 회전 정도(도)</td></tr>
+                <tr><td>머리 좌우 치우침 평균</td><td id="reportHeadLateralAvgSide">-</td><td>코 x - 어깨중심 x (정규화)</td></tr>
+                <tr><td>머리 좌우 치우침 절댓값</td><td id="reportHeadLateralAbsSide">-</td><td>머리가 어깨 중심에서 벗어난 정도</td></tr>
+            </table>
+
+            <div class="report-section-title">2. 상지 지표 — 측면</div>
+            <table id="reportTableSide2">
+                <tr><th>항목</th><th>값</th><th>설명</th></tr>
+                <tr><td>왼팔 길이(평균)</td><td id="reportArmLengthLSide">-</td><td>왼쪽 어깨-손목 거리(정규화)</td></tr>
+                <tr><td>오른팔 길이(평균)</td><td id="reportArmLengthRSide">-</td><td>오른쪽 어깨-손목 거리(정규화)</td></tr>
+                <tr><td>팔 길이 비율(좌/우)</td><td id="reportArmLengthRatioSide">-</td><td>1에 가까울수록 대칭</td></tr>
+                <tr><td>왼쪽 팔꿈치 각도 평균</td><td id="reportElbowLAvgSide">-</td><td>어깨-팔꿈치-손목 각도(도)</td></tr>
+                <tr><td>오른쪽 팔꿈치 각도 평균</td><td id="reportElbowRAvgSide">-</td><td>어깨-팔꿈치-손목 각도(도)</td></tr>
+                <tr><td>왼쪽 팔꿈치 최소 각도</td><td id="reportElbowLMinSide">-</td><td>측정 중 최소 굴곡(도)</td></tr>
+                <tr><td>오른쪽 팔꿈치 최소 각도</td><td id="reportElbowRMinSide">-</td><td>측정 중 최소 굴곡(도)</td></tr>
+            </table>
+
+            <div class="report-section-title">3. 하지 지표 — 측면</div>
+            <table id="reportTableSide3">
+                <tr><th>항목</th><th>값</th><th>설명</th></tr>
+                <tr><td>왼쪽 무릎 각도 평균</td><td id="reportKneeLAvgSide">-</td><td>엉덩이-무릎-발목 각도(도)</td></tr>
+                <tr><td>오른쪽 무릎 각도 평균</td><td id="reportKneeRAvgSide">-</td><td>엉덩이-무릎-발목 각도(도)</td></tr>
+            </table>
+
+            <div class="report-section-title">4. 흔들림·안정성 지표 — 측면</div>
+            <table id="reportTableSide4">
+                <tr><th>항목</th><th>값</th><th>설명</th></tr>
+                <tr><td>어깨 중심 X 표준편차</td><td id="reportSwayStdXSide">-</td><td>좌우 방향 흔들림</td></tr>
+                <tr><td>어깨 중심 Y 표준편차</td><td id="reportSwayStdYSide">-</td><td>상하 방향 흔들림</td></tr>
+                <tr><td>어깨 중심 X 변화량 평균</td><td id="reportSwayVelXSide">-</td><td>프레임 간 좌우 이동량(속도 대리)</td></tr>
+                <tr><td>어깨 중심 Y 변화량 평균</td><td id="reportSwayVelYSide">-</td><td>프레임 간 상하 이동량(속도 대리)</td></tr>
+                <tr><td>상체 중심 X 표준편차</td><td id="reportComSwayStdXSide">-</td><td>어깨·골반 중심의 좌우 흔들림</td></tr>
+                <tr><td>상체 중심 Y 표준편차</td><td id="reportComSwayStdYSide">-</td><td>어깨·골반 중심의 상하 흔들림</td></tr>
+                <tr><td>유효 프레임 수</td><td id="reportFramesSide">-</td><td>분석에 사용된 포즈 프레임 수</td></tr>
+            </table>
+            </div>
+
+            <div class="report-section-title">5. 임상적 해석 참고</div>
+            <div id="reportComment">
+                - 본 지표는 비디오 기반 포즈 추정으로 계산된 참고용 수치이며, 최종 진단은 전문의의 임상 평가에 따라야 합니다.
+            </div>
+            </div><!-- /#reportDetailPanel -->
+
+            <div class="report-actions">
+                <button type="button" id="printReportBtn" class="report-action-btn report-action-primary" onclick="printBodyReport();">PDF / 인쇄</button>
+                <button type="button" id="closeReportBtn" class="report-action-btn" onclick="document.getElementById('reportContainer').style.display='none';">
+                    닫기
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <script src="../gamejs/body.js"></script>
+</body>
+</html>
+

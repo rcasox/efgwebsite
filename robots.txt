@@ -1,0 +1,22 @@
+User-agent: *
+Allow: /
+
+# 주요 페이지 허용
+Allow: /index.html
+Allow: /FEGhtml/
+Allow: /gamehtml/
+Allow: /image/
+
+# CSS, JS, 이미지 파일 허용
+Allow: /*.css
+Allow: /*.js
+Allow: /*.jpg
+Allow: /*.png
+Allow: /*.svg
+Allow: /*.ico
+
+# 사이트맵 위치
+Sitemap: https://efgkorea.com/sitemap.xml
+
+# 크롤링 지연 (선택사항)
+Crawl-delay: 1

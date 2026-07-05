@@ -1,0 +1,346 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>EFG 게임 로그인</title>
+    <link rel="stylesheet" href="../FEGcss/login-register.css">
+    <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+    
+    <!-- Firebase SDK CDN -->
+    <script src="https://www.gstatic.com/firebasejs/10.7.1/firebase-app-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/10.7.1/firebase-firestore-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/10.7.1/firebase-auth-compat.js"></script>
+    
+    <script type="module" src="../FEGjs/login.js"></script>
+    
+    <style>
+        body {
+            font-family: 'Pretendard', 'Arial', sans-serif;
+            background: linear-gradient(135deg, #1a1a2e 0%, #16213e 100%);
+            color: white;
+            margin: 0;
+            padding: 40px 20px;
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+        }
+
+        .login-container {
+            background: rgba(255, 255, 255, 0.05);
+            border-radius: 20px;
+            padding: 40px;
+            width: 90%;
+            max-width: 500px;
+            backdrop-filter: blur(10px);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+        }
+
+        .header {
+            text-align: center;
+            margin-bottom: 40px;
+            position: relative;
+        }
+
+        .back-btn {
+            position: absolute;
+            left: 0;
+            top: 50%;
+            transform: translateY(-50%);
+            background: #f8f9fa;
+            color: #666;
+            border: 2px solid #e1e8ed;
+            padding: 8px 16px;
+            border-radius: 8px;
+            cursor: pointer;
+            font-size: 14px;
+            transition: all 0.3s ease;
+        }
+
+        .back-btn:hover {
+            background: #e9ecef;
+            border-color: #dee2e6;
+        }
+
+        .header h1 {
+            font-size: 2em;
+            margin: 0;
+            background: linear-gradient(45deg, #4facfe 0%, #00f2fe 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+
+        .header p {
+            color: #8a8aa3;
+            margin: 10px 0 0;
+        }
+
+        .form-group {
+            margin-bottom: 25px;
+        }
+
+        .form-group label {
+            display: block;
+            color: #8a8aa3;
+            margin-bottom: 8px;
+            font-size: 0.9em;
+        }
+
+        .form-group input {
+            width: 100%;
+            padding: 12px;
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            border-radius: 10px;
+            background: rgba(255, 255, 255, 0.05);
+            color: #fff;
+            font-size: 1em;
+            box-sizing: border-box;
+        }
+
+        .form-group input:focus {
+            outline: none;
+            border-color: #4facfe;
+        }
+
+        .form-group input::placeholder {
+            color: #8a8aa3;
+        }
+
+        .submit-btn {
+            width: 100%;
+            padding: 15px;
+            border: none;
+            border-radius: 10px;
+            background: linear-gradient(45deg, #4facfe 0%, #00f2fe 100%);
+            color: white;
+            font-size: 1em;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+
+        .submit-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(79, 172, 254, 0.3);
+        }
+
+        .back-btn-bottom {
+            width: 100%;
+            background: #f8f9fa;
+            color: #666;
+            border: 2px solid #e1e8ed;
+            padding: 12px 20px;
+            border-radius: 10px;
+            cursor: pointer;
+            font-size: 14px;
+            transition: all 0.3s ease;
+            margin-top: 15px;
+        }
+
+        .back-btn-bottom:hover {
+            background: #e9ecef;
+            border-color: #dee2e6;
+        }
+
+        .login-link {
+            text-align: center;
+            margin-top: 20px;
+            color: #8a8aa3;
+            font-size: 0.9em;
+        }
+
+        .login-link a {
+            color: #4facfe;
+            text-decoration: none;
+            margin-left: 5px;
+            font-weight: 600;
+        }
+
+        .login-link a:hover {
+            text-decoration: underline;
+        }
+
+        .error-message {
+            color: #ff6b6b;
+            font-size: 0.85em;
+            margin-top: 5px;
+            display: none;
+        }
+
+        @media (max-width: 768px) {
+            .login-container {
+                padding: 30px 20px;
+            }
+            
+            .back-btn {
+                position: static;
+                transform: none;
+                margin-bottom: 20px;
+                width: 100%;
+                text-align: center;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="login-container">
+        <div class="header">
+            <h1>EFG 로그인</h1>
+            <p>게임과 커뮤니티를 이용하려면 로그인해주세요</p>
+        </div>
+        
+        <form id="loginForm" onsubmit="handleLogin(event)">
+            <div class="form-group">
+                <label for="loginEmail">이메일</label>
+                <input type="email" id="loginEmail" required placeholder="이메일을 입력하세요">
+            </div>
+            <div class="form-group">
+                <label for="loginPassword">비밀번호</label>
+                <input type="password" id="loginPassword" required placeholder="비밀번호를 입력하세요">
+            </div>
+            <button type="submit" class="submit-btn">
+                <i class="fas fa-sign-in-alt"></i>
+                로그인
+            </button>
+        </form>
+        
+        <button class="back-btn-bottom" onclick="goBack()">
+            <i class="fas fa-arrow-left"></i>
+            뒤로가기
+        </button>
+        
+        <div class="login-link">
+            계정이 없으신가요? <a href="#" onclick="goToRegister()">회원가입</a>
+        </div>
+    </div>
+
+    <!-- Firebase 설정 중앙화 -->
+    <script src="../FEGjs/firebase-config-global.js"></script>
+    <script>
+        const auth = firebase.auth();
+        const db = firebase.firestore();
+
+        // 로그인 처리
+        async function handleLogin(e) {
+            e.preventDefault();
+            console.log('로그인 시도');
+            
+            try {
+                const emailElement = document.getElementById('loginEmail');
+                const passwordElement = document.getElementById('loginPassword');
+                
+                if (!emailElement || !passwordElement) {
+                    alert('로그인 폼을 찾을 수 없습니다.');
+                    return;
+                }
+                
+                const email = emailElement.value.trim();
+                const password = passwordElement.value.trim();
+                
+                // 유효성 검사
+                if (!email) {
+                    alert('이메일을 입력해주세요.');
+                    return;
+                }
+                
+                if (!password) {
+                    alert('비밀번호를 입력해주세요.');
+                    return;
+                }
+                
+                // Firebase 로그인
+                const userCredential = await auth.signInWithEmailAndPassword(email, password);
+                const user = userCredential.user;
+                
+                console.log('로그인 성공:', user.email);
+                
+                // 로그인 성공 시 사용자 정보를 로컬 스토리지에 저장
+                const userData = {
+                    uid: user.uid,
+                    email: user.email,
+                    displayName: user.displayName || email.split('@')[0],
+                    loginTime: new Date().toISOString()
+                };
+                localStorage.setItem('userInfo', JSON.stringify(userData));
+                
+                // 이전 페이지로 리다이렉트
+                const redirectPage = getRedirectPage();
+                window.location.href = redirectPage;
+                
+            } catch (error) {
+                console.error('로그인 처리 중 오류:', error);
+                let errorMessage = '로그인 중 오류가 발생했습니다.';
+                
+                switch (error.code) {
+                    case 'auth/user-not-found':
+                        errorMessage = '등록되지 않은 이메일입니다.';
+                        break;
+                    case 'auth/wrong-password':
+                        errorMessage = '비밀번호가 올바르지 않습니다.';
+                        break;
+                    case 'auth/invalid-email':
+                        errorMessage = '유효하지 않은 이메일 형식입니다.';
+                        break;
+                    case 'auth/too-many-requests':
+                        errorMessage = '너무 많은 로그인 시도가 있었습니다. 잠시 후 다시 시도해주세요.';
+                        break;
+                    case 'auth/network-request-failed':
+                        errorMessage = '네트워크 연결을 확인해주세요.';
+                        break;
+                    case 'auth/invalid-credential':
+                        errorMessage = '이메일 또는 비밀번호가 올바르지 않습니다.';
+                        break;
+                }
+                
+                alert(errorMessage);
+            }
+        }
+
+        // 뒤로가기 함수
+        function goBack() {
+            const urlParams = new URLSearchParams(window.location.search);
+            const from = urlParams.get('from');
+            
+            if (from === 'community') {
+                window.location.href = 'community.html';
+            } else if (from === 'write') {
+                window.location.href = 'write.html';
+            } else if (from === 'fotal') {
+                window.location.href = 'fotal.html';
+            } else if (from === 'newfotalu') {
+                window.location.href = 'newfotalu.html';
+            } else {
+                window.location.href = 'fotal.html';
+            }
+        }
+        
+        // 로그인 성공 후 리다이렉트
+        function getRedirectPage() {
+            const urlParams = new URLSearchParams(window.location.search);
+            const from = urlParams.get('from');
+            
+            if (from === 'community') {
+                return 'community.html';
+            } else if (from === 'write') {
+                return 'write.html';
+            } else if (from === 'fotal') {
+                return 'fotal.html';
+            } else if (from === 'newfotalu') {
+                return 'newfotalu.html';
+            } else {
+                return 'fotal.html';
+            }
+        }
+
+        // 회원가입 페이지로 이동
+        function goToRegister() {
+            const urlParams = new URLSearchParams(window.location.search);
+            const from = urlParams.get('from');
+            
+            window.location.href = `register.html?from=${from || 'fotal'}`;
+        }
+    </script>
+</body>
+</html>

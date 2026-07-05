@@ -1,0 +1,620 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+    <meta charset="UTF-8" />
+    <link rel="icon" type="image/x-icon" href="../../image/FEG1.jpg">
+    <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate" />
+    <meta http-equiv="Pragma" content="no-cache" />
+    <meta http-equiv="Expires" content="0" />
+    <link rel="stylesheet" href="../../FEGcss/header.css?v=1.0.2" />
+    <link rel="stylesheet" href="../../FEGcss/hero.css?v=1.0.2">
+    <link rel="stylesheet" href="../../FEGcss/buttons.css?v=1.0.2">
+    <link rel="stylesheet" href="../../FEGcss/cards.css?v=1.0.2">
+    <link rel="stylesheet" href="../../FEGcss/images.css?v=1.0.2">
+    <link rel="stylesheet" href="../../FEGcss/transitions.css?v=1.0.2">
+    <link rel="stylesheet" href="../../FEGcss/footer.css?v=1.0.2">
+    <script src="../../FEGjs/search.js"></script>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>영양 관리 - EFG</title>
+    
+    <style>
+        :root {
+            --sarcopenia-primary: #ff6b6b;
+            --sarcopenia-secondary: #ff8e8e;
+            --sarcopenia-accent: #ffa8a8;
+            --sarcopenia-light: #fff5f5;
+        }
+
+        .hero {
+            background: linear-gradient(135deg, var(--sarcopenia-primary), var(--sarcopenia-secondary));
+            color: white;
+            padding: 4rem 2rem;
+            text-align: center;
+        }
+
+        .hero h1 {
+            font-size: 3rem;
+            margin-bottom: 1rem;
+            font-weight: 700;
+        }
+
+        .hero p {
+            font-size: 1.2rem;
+            margin-bottom: 2rem;
+            opacity: 0.9;
+        }
+
+        .nutrition-container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 2rem;
+        }
+
+        .nutrition-section {
+            background: white;
+            border-radius: 15px;
+            padding: 2rem;
+            margin-bottom: 2rem;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.1);
+            border-left: 4px solid var(--sarcopenia-primary);
+        }
+
+        .section-title {
+            color: var(--sarcopenia-primary);
+            font-size: 1.8rem;
+            margin-bottom: 1.5rem;
+            font-weight: 600;
+        }
+
+        .nutrient-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 1.5rem;
+            margin-bottom: 2rem;
+        }
+
+        .nutrient-card {
+            background: #f8f9fa;
+            border-radius: 10px;
+            padding: 1.5rem;
+            transition: all 0.3s ease;
+            border: 2px solid transparent;
+        }
+
+        .nutrient-card:hover {
+            background: var(--sarcopenia-light);
+            border-color: var(--sarcopenia-primary);
+            transform: translateY(-3px);
+        }
+
+        .nutrient-name {
+            color: var(--sarcopenia-primary);
+            font-size: 1.3rem;
+            margin-bottom: 1rem;
+            font-weight: 600;
+        }
+
+        .nutrient-description {
+            color: #6c757d;
+            line-height: 1.6;
+            margin-bottom: 1rem;
+        }
+
+        .nutrient-sources {
+            color: #495057;
+            font-size: 0.9rem;
+        }
+
+        .nutrient-sources ul {
+            padding-left: 1.2rem;
+        }
+
+        .nutrient-sources li {
+            margin-bottom: 0.3rem;
+        }
+
+        .daily-intake {
+            background: linear-gradient(135deg, var(--sarcopenia-light), #ffe8e8);
+            border-radius: 10px;
+            padding: 1rem;
+            margin-top: 1rem;
+            text-align: center;
+        }
+
+        .daily-intake strong {
+            color: var(--sarcopenia-primary);
+        }
+
+        .meal-plan {
+            background: white;
+            border-radius: 15px;
+            padding: 2rem;
+            margin: 2rem 0;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.1);
+        }
+
+        .meal-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 1.5rem;
+            margin-top: 1.5rem;
+        }
+
+        .meal-card {
+            background: #f8f9fa;
+            border-radius: 10px;
+            padding: 1.5rem;
+            text-align: center;
+        }
+
+        .meal-time {
+            color: var(--sarcopenia-primary);
+            font-size: 1.2rem;
+            font-weight: 600;
+            margin-bottom: 1rem;
+        }
+
+        .meal-content {
+            color: #6c757d;
+            line-height: 1.6;
+        }
+
+        .supplement-section {
+            background: white;
+            border-radius: 15px;
+            padding: 2rem;
+            margin: 2rem 0;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.1);
+        }
+
+        .supplement-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 1.5rem;
+            margin-top: 1.5rem;
+        }
+
+        .supplement-card {
+            background: #f8f9fa;
+            border-radius: 10px;
+            padding: 1.5rem;
+            border-left: 3px solid var(--sarcopenia-primary);
+        }
+
+        .supplement-name {
+            color: var(--sarcopenia-primary);
+            font-size: 1.2rem;
+            font-weight: 600;
+            margin-bottom: 0.5rem;
+        }
+
+        .supplement-benefit {
+            color: #6c757d;
+            font-size: 0.9rem;
+            margin-bottom: 1rem;
+        }
+
+        .supplement-dosage {
+            color: #495057;
+            font-size: 0.8rem;
+            font-weight: 600;
+        }
+
+        .tips-section {
+            background: linear-gradient(135deg, var(--sarcopenia-light), #ffe8e8);
+            border-radius: 15px;
+            padding: 2rem;
+            margin: 2rem 0;
+        }
+
+        .tips-title {
+            color: var(--sarcopenia-primary);
+            font-size: 1.5rem;
+            margin-bottom: 1.5rem;
+            font-weight: 600;
+        }
+
+        .tips-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 1rem;
+        }
+
+        .tip-item {
+            background: white;
+            border-radius: 10px;
+            padding: 1rem;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.1);
+        }
+
+        .tip-item h4 {
+            color: var(--sarcopenia-primary);
+            margin-bottom: 0.5rem;
+            font-size: 1rem;
+        }
+
+        .tip-item p {
+            color: #6c757d;
+            font-size: 0.9rem;
+            margin: 0;
+        }
+
+        .btn-primary {
+            background: linear-gradient(135deg, var(--sarcopenia-primary), var(--sarcopenia-secondary));
+            border: none;
+        }
+
+        .btn-primary:hover {
+            background: linear-gradient(135deg, #ff5252, #ff7979);
+            transform: translateY(-2px);
+        }
+
+        @media (max-width: 768px) {
+            .hero h1 {
+                font-size: 2rem;
+            }
+            
+            .nutrient-grid, .meal-grid, .supplement-grid, .tips-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
+</head>
+<body>
+<header>
+    <div id="header-placeholder"></div>
+    <script>
+        fetch("../../FEGhtml/header.html")
+          .then(res => res.text())
+          .then(data => {
+            document.getElementById("header-placeholder").innerHTML = data;
+
+            const style = document.createElement("style");
+            style.textContent = `
+                html {
+                    scroll-behavior: smooth;
+                }
+                
+                /* 근감소증 테마 - 연보라색 */
+                :root {
+                    --theme-primary: #B19CD9;
+                    --theme-secondary: #C7B3E8;
+                    --theme-hover: #9B7BC7;
+                    --theme-shadow: rgba(177, 156, 217, 0.2);
+                    --theme-shadow-hover: rgba(177, 156, 217, 0.3);
+                }
+
+                /* 로고 스타일 */
+                .logo-container::after {
+                    background: linear-gradient(90deg, transparent, var(--theme-primary), transparent) !important;
+                }
+
+                .logo-icon {
+                    background: linear-gradient(135deg, var(--theme-primary), var(--theme-secondary)) !important;
+                    box-shadow: 0 4px 15px var(--theme-shadow) !important;
+                }
+
+                .logo-icon:hover {
+                    box-shadow: 0 6px 20px var(--theme-shadow-hover) !important;
+                }
+
+                .logo-text h1 {
+                    background: linear-gradient(135deg, var(--theme-primary), var(--theme-secondary)) !important;
+                    -webkit-background-clip: text !important;
+                    -webkit-text-fill-color: transparent !important;
+                }
+
+                /* 네비게이션 스타일 */
+                .nav-banner-item:hover {
+                    color: var(--theme-primary) !important;
+                }
+
+                .sub-menu a::before {
+                    background-color: var(--theme-primary) !important;
+                }
+
+                .sub-menu a::after {
+                    background-color: var(--theme-primary) !important;
+                }
+
+                .sub-menu a:hover {
+                    color: var(--theme-primary) !important;
+                }
+
+                .menu-toggle span {
+                    background-color: var(--theme-primary) !important;
+                }
+            `;
+            document.head.appendChild(style);
+
+            if (typeof initSearch === 'function') {
+                initSearch();
+            }
+
+            // 로고 링크를 근감소증 홈페이지로 변경
+            const logoLink = document.querySelector('.logo-container');
+            if (logoLink) {
+                logoLink.href = 'index.html';
+            }
+        });
+    </script>
+</header>
+
+<section class="hero">
+    <h1>영양 관리 가이드</h1>
+    <p>근감소증 예방을 위한 올바른 영양 섭취 방법</p>
+</section>
+
+<div class="nutrition-container">
+    <div class="nutrition-section">
+        <h2 class="section-title">🥩 필수 영양소</h2>
+        <div class="nutrient-grid">
+            <div class="nutrient-card">
+                <h3 class="nutrient-name">단백질</h3>
+                <p class="nutrient-description">근육 합성의 기본 재료로, 근감소증 예방에 가장 중요한 영양소입니다.</p>
+                <div class="nutrient-sources">
+                    <strong>주요 공급원:</strong>
+                    <ul>
+                        <li>닭가슴살, 소고기, 돼지고기</li>
+                        <li>생선 (연어, 참치, 고등어)</li>
+                        <li>계란, 유제품</li>
+                        <li>콩류, 견과류</li>
+                    </ul>
+                </div>
+                <div class="daily-intake">
+                    <strong>권장 섭취량:</strong> 체중 1kg당 1.2-1.6g
+                </div>
+            </div>
+
+            <div class="nutrient-card">
+                <h3 class="nutrient-name">비타민 D</h3>
+                <p class="nutrient-description">근육 기능과 뼈 건강에 필수적인 비타민으로, 근력 향상에 도움을 줍니다.</p>
+                <div class="nutrient-sources">
+                    <strong>주요 공급원:</strong>
+                    <ul>
+                        <li>햇빛 노출 (가장 중요)</li>
+                        <li>연어, 고등어, 정어리</li>
+                        <li>계란 노른자</li>
+                        <li>비타민 D 보충제</li>
+                    </ul>
+                </div>
+                <div class="daily-intake">
+                    <strong>권장 섭취량:</strong> 800-1000 IU/일
+                </div>
+            </div>
+
+            <div class="nutrient-card">
+                <h3 class="nutrient-name">오메가-3 지방산</h3>
+                <p class="nutrient-description">항염 작용으로 근육 분해를 억제하고 근육 합성을 촉진합니다.</p>
+                <div class="nutrient-sources">
+                    <strong>주요 공급원:</strong>
+                    <ul>
+                        <li>등푸른 생선 (연어, 고등어, 청어)</li>
+                        <li>호두, 아몬드</li>
+                        <li>아보카도</li>
+                        <li>오메가-3 보충제</li>
+                    </ul>
+                </div>
+                <div class="daily-intake">
+                    <strong>권장 섭취량:</strong> 1-2g/일
+                </div>
+            </div>
+
+            <div class="nutrient-card">
+                <h3 class="nutrient-name">크레아틴</h3>
+                <p class="nutrient-description">근육 내 에너지 저장을 도와 근력과 근지구력을 향상시킵니다.</p>
+                <div class="nutrient-sources">
+                    <strong>주요 공급원:</strong>
+                    <ul>
+                        <li>소고기, 돼지고기</li>
+                        <li>생선 (연어, 참치)</li>
+                        <li>크레아틴 보충제</li>
+                    </ul>
+                </div>
+                <div class="daily-intake">
+                    <strong>권장 섭취량:</strong> 3-5g/일
+                </div>
+            </div>
+
+            <div class="nutrient-card">
+                <h3 class="nutrient-name">마그네슘</h3>
+                <p class="nutrient-description">근육 수축과 이완에 필수적인 미네랄로 근육 기능을 향상시킵니다.</p>
+                <div class="nutrient-sources">
+                    <strong>주요 공급원:</strong>
+                    <ul>
+                        <li>견과류 (아몬드, 캐슈넛)</li>
+                        <li>시금치, 브로콜리</li>
+                        <li>바나나, 아보카도</li>
+                        <li>현미, 통밀</li>
+                    </ul>
+                </div>
+                <div class="daily-intake">
+                    <strong>권장 섭취량:</strong> 320-420mg/일
+                </div>
+            </div>
+
+            <div class="nutrient-card">
+                <h3 class="nutrient-name">비타민 C</h3>
+                <p class="nutrient-description">콜라겐 합성을 도와 근육과 결합조직의 건강을 유지합니다.</p>
+                <div class="nutrient-sources">
+                    <strong>주요 공급원:</strong>
+                    <ul>
+                        <li>감귤류 (오렌지, 레몬)</li>
+                        <li>딸기, 키위</li>
+                        <li>브로콜리, 피망</li>
+                        <li>토마토</li>
+                    </ul>
+                </div>
+                <div class="daily-intake">
+                    <strong>권장 섭취량:</strong> 100-200mg/일
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="meal-plan">
+        <h2 class="section-title">🍽️ 하루 식단 예시</h2>
+        <p>근감소증 예방을 위한 균형 잡힌 하루 식단을 제안합니다.</p>
+        <div class="meal-grid">
+            <div class="meal-card">
+                <h3 class="meal-time">아침 (7-8시)</h3>
+                <div class="meal-content">
+                    <strong>메뉴:</strong><br>
+                    • 현미밥 1공기<br>
+                    • 계란찜 2개<br>
+                    • 시금치나물<br>
+                    • 김치<br>
+                    • 우유 1컵<br><br>
+                    <strong>단백질:</strong> 약 25g
+                </div>
+            </div>
+
+            <div class="meal-card">
+                <h3 class="meal-time">간식 (10-11시)</h3>
+                <div class="meal-content">
+                    <strong>메뉴:</strong><br>
+                    • 그릭요거트 1컵<br>
+                    • 견과류 1줌<br>
+                    • 바나나 1개<br><br>
+                    <strong>단백질:</strong> 약 15g
+                </div>
+            </div>
+
+            <div class="meal-card">
+                <h3 class="meal-time">점심 (12-1시)</h3>
+                <div class="meal-content">
+                    <strong>메뉴:</strong><br>
+                    • 현미밥 1공기<br>
+                    • 닭가슴살 구이<br>
+                    • 브로콜리 볶음<br>
+                    • 미역국<br>
+                    • 샐러드<br><br>
+                    <strong>단백질:</strong> 약 30g
+                </div>
+            </div>
+
+            <div class="meal-card">
+                <h3 class="meal-time">간식 (3-4시)</h3>
+                <div class="meal-content">
+                    <strong>메뉴:</strong><br>
+                    • 단백질 쉐이크<br>
+                    • 아몬드 10개<br>
+                    • 사과 1개<br><br>
+                    <strong>단백질:</strong> 약 20g
+                </div>
+            </div>
+
+            <div class="meal-card">
+                <h3 class="meal-time">저녁 (6-7시)</h3>
+                <div class="meal-content">
+                    <strong>메뉴:</strong><br>
+                    • 현미밥 1공기<br>
+                    • 연어구이<br>
+                    • 두부조림<br>
+                    • 시금치국<br>
+                    • 김치<br><br>
+                    <strong>단백질:</strong> 약 35g
+                </div>
+            </div>
+
+            <div class="meal-card">
+                <h3 class="meal-time">야식 (9-10시)</h3>
+                <div class="meal-content">
+                    <strong>메뉴:</strong><br>
+                    • 우유 1컵<br>
+                    • 견과류 1줌<br>
+                    • 바나나 1/2개<br><br>
+                    <strong>단백질:</strong> 약 10g
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="supplement-section">
+        <h2 class="section-title">💊 보충제 가이드</h2>
+        <p>식사로만 충분하지 않을 때 고려할 수 있는 보충제들입니다.</p>
+        <div class="supplement-grid">
+            <div class="supplement-card">
+                <h3 class="supplement-name">단백질 보충제</h3>
+                <p class="supplement-benefit">식사로 충분한 단백질을 섭취하기 어려울 때 도움을 줍니다.</p>
+                <div class="supplement-dosage">권장량: 운동 후 20-30g</div>
+            </div>
+
+            <div class="supplement-card">
+                <h3 class="supplement-name">비타민 D3</h3>
+                <p class="supplement-benefit">햇빛 노출이 부족할 때 근육 기능 향상에 도움을 줍니다.</p>
+                <div class="supplement-dosage">권장량: 1000-2000 IU/일</div>
+            </div>
+
+            <div class="supplement-card">
+                <h3 class="supplement-name">오메가-3</h3>
+                <p class="supplement-benefit">생선 섭취가 부족할 때 항염 작용으로 근육 건강을 돕습니다.</p>
+                <div class="supplement-dosage">권장량: 1-2g/일</div>
+            </div>
+
+            <div class="supplement-card">
+                <h3 class="supplement-name">크레아틴</h3>
+                <p class="supplement-benefit">근력 운동과 함께 섭취하면 근력 향상에 도움을 줍니다.</p>
+                <div class="supplement-dosage">권장량: 3-5g/일</div>
+            </div>
+
+            <div class="supplement-card">
+                <h3 class="supplement-name">마그네슘</h3>
+                <p class="supplement-benefit">근육 수축과 이완에 필수적인 미네랄을 보충합니다.</p>
+                <div class="supplement-dosage">권장량: 200-400mg/일</div>
+            </div>
+
+            <div class="supplement-card">
+                <h3 class="supplement-name">종합 비타민</h3>
+                <p class="supplement-benefit">전반적인 영양 상태 개선과 근육 건강에 도움을 줍니다.</p>
+                <div class="supplement-dosage">권장량: 제품 라벨 참조</div>
+            </div>
+        </div>
+    </div>
+
+    <div class="tips-section">
+        <h3 class="tips-title">💡 영양 관리 팁</h3>
+        <div class="tips-grid">
+            <div class="tip-item">
+                <h4>🍽️ 규칙적인 식사</h4>
+                <p>하루 3끼를 규칙적으로 먹고, 필요시 간식을 추가하여 단백질 섭취를 늘리세요.</p>
+            </div>
+            <div class="tip-item">
+                <h4>💧 충분한 수분</h4>
+                <p>하루 8-10컵의 물을 마시고, 운동 시에는 더 많은 수분을 섭취하세요.</p>
+            </div>
+            <div class="tip-item">
+                <h4>🥗 다양한 식품</h4>
+                <p>다양한 식품을 골고루 섭취하여 모든 영양소를 충분히 공급받으세요.</p>
+            </div>
+            <div class="tip-item">
+                <h4>⏰ 타이밍</h4>
+                <p>운동 후 30분 내에 단백질을 섭취하면 근육 합성 효과가 높아집니다.</p>
+            </div>
+            <div class="tip-item">
+                <h4>📊 기록 관리</h4>
+                <p>식사 내용과 영양소 섭취량을 기록하여 관리하세요.</p>
+            </div>
+            <div class="tip-item">
+                <h4>👨‍⚕️ 전문가 상담</h4>
+                <p>영양사와 상담하여 개인 맞춤형 식단을 받으세요.</p>
+            </div>
+        </div>
+    </div>
+
+    <div style="text-align: center; margin: 2rem 0;">
+        <button class="btn-primary" onclick="location.href='exercises.html'">운동 가이드 보기</button>
+        <button class="btn-secondary" onclick="location.href='consultation.html'">영양사 상담받기</button>
+    </div>
+</div>
+
+<div id="footer-placeholder"></div>
+<script>
+    fetch("../../FEGhtml/footer.html") 
+      .then(res => res.text())
+      .then(data => {
+        document.getElementById("footer-placeholder").innerHTML = data;
+      });
+</script>
+</body>
+</html>

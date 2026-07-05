@@ -1,0 +1,222 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+    <meta charset="UTF-8">
+    <title>CYBORG HUD — Biometric Interface</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <link rel="icon" type="image/png" href="../image/character.png">
+    <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@400;700&family=Share+Tech+Mono&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --hud-cyan: #00ffcc;
+            --hud-green: #00ff88;
+            --hud-dim: rgba(0, 255, 200, 0.5);
+            --hud-bg: rgba(0, 20, 30, 0.85);
+        }
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body {
+            overflow: hidden;
+            min-height: 100vh;
+            background: #050810;
+            font-family: 'Share Tech Mono', 'Orbitron', monospace;
+            color: var(--hud-cyan);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            height: 100vh;
+        }
+        /* stardust.html .game-wrapper와 동일 사이즈 */
+        .wrap {
+            position: relative;
+            width: min(1200px, 100vw);
+            height: min(800px, 100vh);
+            overflow: hidden;
+        }
+        .wrap video {
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%) scaleX(-1);
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+        }
+        .wrap #canvas {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            pointer-events: none;
+        }
+        .hud-panel {
+            position: absolute;
+            min-width: 180px;
+            padding: 10px 14px;
+            background: var(--hud-bg);
+            border: 1px solid var(--hud-dim);
+            border-radius: 6px;
+            box-shadow: 0 0 20px rgba(0, 255, 200, 0.2);
+            font-size: 0.75rem;
+            letter-spacing: 0.08em;
+            line-height: 1.6;
+            pointer-events: none;
+            opacity: 0;
+            transition: opacity 0.2s;
+            z-index: 5;
+        }
+        .hud-panel.visible { opacity: 1; }
+        .hud-panel .label { color: var(--hud-dim); margin-right: 8px; }
+        .hud-panel .value { color: var(--hud-green); }
+        .hud-panel .row { display: flex; }
+        .gallery {
+            position: absolute;
+            bottom: 24px;
+            left: 50%;
+            transform: translateX(-50%);
+            width: min(320px, 85vw);
+            height: 200px;
+            border: 1px solid var(--hud-dim);
+            border-radius: 8px;
+            overflow: hidden;
+            background: #000;
+            box-shadow: 0 0 30px rgba(0, 255, 200, 0.15);
+            z-index: 4;
+            display: none;
+        }
+        .gallery.open {
+            display: block;
+        }
+        .gallery img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            display: block;
+        }
+        .gallery-caption {
+            position: absolute;
+            bottom: 0;
+            left: 0;
+            right: 0;
+            padding: 6px 10px;
+            background: linear-gradient(transparent, rgba(0,0,0,0.9));
+            font-size: 0.65rem;
+            letter-spacing: 0.1em;
+            color: var(--hud-dim);
+        }
+        .hint {
+            position: absolute;
+            top: 16px;
+            left: 50%;
+            transform: translateX(-50%);
+            font-size: 0.7rem;
+            letter-spacing: 0.2em;
+            color: var(--hud-dim);
+            z-index: 10;
+        }
+        .loading {
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            font-size: 0.9rem;
+            color: var(--hud-cyan);
+            z-index: 20;
+        }
+        .touchpad {
+            position: absolute;
+            top: 16px;
+            right: 16px;
+            z-index: 15;
+            pointer-events: auto;
+            display: flex;
+            flex-direction: column;
+            gap: 6px;
+        }
+        .touchpad-item {
+            padding: 12px 20px;
+            background: rgba(0, 25, 35, 0.9);
+            border: 1px solid var(--hud-dim);
+            border-radius: 8px;
+            color: var(--hud-cyan);
+            font-size: 0.78rem;
+            letter-spacing: 0.08em;
+            cursor: pointer;
+            transition: background 0.15s, box-shadow 0.15s;
+        }
+        .touchpad-item:hover,
+        .touchpad-item.active {
+            background: rgba(0, 255, 200, 0.12);
+            box-shadow: 0 0 16px rgba(0, 255, 200, 0.2);
+        }
+        .touchpad-item:active {
+            background: rgba(0, 255, 200, 0.2);
+        }
+        .panel-kakao,
+        .panel-menu {
+            position: absolute;
+            bottom: 24px;
+            left: 50%;
+            transform: translateX(-50%);
+            width: min(320px, 85vw);
+            max-height: 220px;
+            border: 1px solid var(--hud-dim);
+            border-radius: 8px;
+            background: rgba(0, 15, 25, 0.95);
+            box-shadow: 0 0 30px rgba(0, 255, 200, 0.15);
+            z-index: 4;
+            display: none;
+            padding: 16px;
+            font-size: 0.75rem;
+            color: var(--hud-dim);
+        }
+        .panel-kakao.open,
+        .panel-menu.open {
+            display: block;
+        }
+        .panel-kakao .panel-title,
+        .panel-menu .panel-title {
+            color: var(--hud-green);
+            margin-bottom: 12px;
+            letter-spacing: 0.1em;
+        }
+        .panel-kakao .chat-row {
+            padding: 8px 0;
+            border-bottom: 1px solid rgba(0, 255, 200, 0.1);
+        }
+    </style>
+</head>
+<body>
+    <div class="wrap">
+        <video id="video" playsinline muted></video>
+        <canvas id="canvas"></canvas>
+        <div class="hud-panel" id="hudPanel">
+            <div class="row"><span class="label">BPM</span><span class="value" id="bpm">—</span></div>
+            <div class="row"><span class="label">TEMP</span><span class="value" id="temp">—</span></div>
+            <div class="row"><span class="label">STATUS</span><span class="value" id="status">—</span></div>
+        </div>
+        <div class="gallery" id="galleryPanel">
+            <img id="galleryImg" src="" alt="Gallery" />
+            <div class="gallery-caption">SWIPE HAND ← → TO FLIP</div>
+        </div>
+        <div class="touchpad" id="touchpad">
+            <div class="touchpad-item" data-panel="gallery">갤러리</div>
+            <div class="touchpad-item" data-panel="kakao">카톡</div>
+            <div class="touchpad-item" data-panel="menu">메뉴</div>
+        </div>
+        <div class="panel-kakao" id="panelKakao">
+            <div class="panel-title">카카오톡</div>
+            <div class="chat-row">친구1 — 안녕</div>
+            <div class="chat-row">친구2 — ㅋㅋ</div>
+            <div class="chat-row">단체방 — [이미지]</div>
+        </div>
+        <div class="panel-menu" id="panelMenu">
+            <div class="panel-title">메뉴</div>
+            <div>설정 · 알림 · 연결</div>
+        </div>
+        <div class="hint">[ CYBORG HUD ] PALM OPEN → BIOMETRICS · SWIPE → GALLERY</div>
+        <div class="loading" id="loading">INITIALIZING...</div>
+    </div>
+    <script type="module" src="../gamejs/cyborg.js"></script>
+</body>
+</html>

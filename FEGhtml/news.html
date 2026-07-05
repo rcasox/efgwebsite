@@ -1,0 +1,463 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>파킨슨 뉴스 - EFG</title>
+
+    <!-- 공통 CSS -->
+    <link rel="stylesheet" href="../FEGcss/header.css" />
+    <link rel="stylesheet" href="../FEGcss/hero.css">
+    <link rel="stylesheet" href="../FEGcss/cards.css">
+    <link rel="stylesheet" href="../FEGcss/footer.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
+    
+    <style>
+        .news-container {
+            max-width: 1000px;
+            margin: 120px auto 60px;
+            padding: 0 20px;
+        }
+
+        .news-list {
+            background: #ffffff;
+            border-radius: 12px;
+            box-shadow: 0 2px 12px rgba(0, 0, 0, 0.08);
+            overflow: hidden;
+            margin-top: 40px;
+        }
+
+        .news-item {
+            border-bottom: 1px solid #e5e7eb;
+            padding: 0;
+            transition: background-color 0.2s ease;
+        }
+
+        .news-item:last-child {
+            border-bottom: none;
+        }
+
+        .news-item:hover {
+            background-color: #f8f9fa;
+        }
+
+        .news-item a {
+            display: flex;
+            align-items: center;
+            padding: 20px 24px;
+            text-decoration: none;
+            color: inherit;
+            gap: 16px;
+        }
+
+        .news-item:hover a {
+            color: #0056d6;
+        }
+
+        .news-content {
+            flex: 1;
+            min-width: 0;
+        }
+
+        .news-item h3 {
+            margin: 0 0 8px 0;
+            font-size: 18px;
+            line-height: 1.5;
+            color: #1a1a1a;
+            font-weight: 600;
+            display: -webkit-box;
+            -webkit-line-clamp: 2;
+            -webkit-box-orient: vertical;
+            overflow: hidden;
+        }
+
+        .news-item:hover h3 {
+            color: #0056d6;
+        }
+
+        .news-item p {
+            margin: 0 0 8px 0;
+            color: #666;
+            font-size: 14px;
+            line-height: 1.5;
+            display: -webkit-box;
+            -webkit-line-clamp: 1;
+            -webkit-box-orient: vertical;
+            overflow: hidden;
+        }
+
+        .news-meta {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 12px;
+            font-size: 13px;
+            color: #999;
+            margin-top: 8px;
+        }
+        
+        .news-views {
+            margin-left: auto;
+            color: #666;
+            font-size: 0.9em;
+            display: flex;
+            align-items: center;
+            gap: 4px;
+        }
+
+        .news-date {
+            color: #999;
+        }
+
+        .news-icon {
+            flex-shrink: 0;
+            width: 40px;
+            height: 40px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            background: #f0f4ff;
+            border-radius: 8px;
+            color: #0056d6;
+            font-size: 18px;
+        }
+
+        .news-item:hover .news-icon {
+            background: #e0e7ff;
+        }
+
+        .news-arrow {
+            flex-shrink: 0;
+            color: #999;
+            font-size: 18px;
+            transition: transform 0.2s ease;
+        }
+
+        .news-item:hover .news-arrow {
+            color: #0056d6;
+            transform: translateX(4px);
+        }
+
+        .news-header {
+            text-align: center;
+            margin-bottom: 50px;
+        }
+
+        .news-header h1 {
+            color: #0056d6;
+            font-size: 36px;
+            margin-bottom: 15px;
+        }
+
+        .news-header p {
+            color: #666;
+            font-size: 18px;
+        }
+
+        @media (max-width: 768px) {
+            .news-item a {
+                padding: 16px 20px;
+                gap: 12px;
+            }
+
+            .news-item h3 {
+                font-size: 16px;
+            }
+
+            .news-item p {
+                font-size: 13px;
+            }
+
+            .news-icon {
+                width: 36px;
+                height: 36px;
+                font-size: 16px;
+            }
+
+            .news-arrow {
+                display: none;
+            }
+        }
+    </style>
+</head>
+<body>
+    <!-- 헤더 -->
+    <header>
+        <div id="header-placeholder"></div>
+    </header>
+
+    <script>
+        fetch("header.html")
+            .then(res => res.text())
+            .then(data => {
+                document.getElementById("header-placeholder").innerHTML = data;
+            });
+    </script>
+
+    <!-- 뉴스 컨테이너 -->
+    <main class="news-container">
+        <div class="news-header">
+            <h1>파킨슨 뉴스</h1>
+            <p>파킨슨병 관련 최신 뉴스와 연구 동향을 확인하세요</p>
+        </div>
+
+        <!-- 검색 및 정렬 -->
+        <div style="background: white; border-radius: 12px; padding: 20px; margin-bottom: 20px; box-shadow: 0 2px 8px rgba(0, 0, 0, 0.05);">
+            <div style="display: flex; gap: 15px; align-items: center; flex-wrap: wrap;">
+                <div style="flex: 1; min-width: 200px;">
+                    <input type="text" id="newsSearchInput" placeholder="뉴스 검색..." 
+                           style="width: 100%; padding: 12px 16px; border: 1px solid #e5e7eb; border-radius: 8px; font-size: 14px;"
+                           onkeyup="searchNews()">
+                </div>
+                <select id="newsSortOrder" onchange="loadNewsFromFirebase()" 
+                        style="padding: 12px 16px; border: 1px solid #e5e7eb; border-radius: 8px; font-size: 14px; cursor: pointer;">
+                    <option value="desc">최신순</option>
+                    <option value="asc">오래된순</option>
+                </select>
+            </div>
+        </div>
+
+        <div class="news-list" id="newsListContainer">
+            <!-- 뉴스 아이템 -->
+            <!-- 뉴스가 여기에 동적으로 로드됩니다 -->
+            <div id="newsLoading" style="text-align: center; padding: 40px; color: #666;">
+                <i class="fas fa-spinner fa-spin" style="font-size: 24px; margin-bottom: 10px;"></i>
+                <p>뉴스를 불러오는 중...</p>
+            </div>
+            <div id="newsNoData" style="text-align: center; padding: 40px; color: #999; display: none;">
+                등록된 뉴스가 없습니다.
+            </div>
+        </div>
+    </main>
+
+    <!-- 푸터 -->
+    <div id="footer-placeholder"></div>
+    <script>
+        fetch("../FEGhtml/footer.html")
+            .then(res => res.text())
+            .then(data => {
+                document.getElementById("footer-placeholder").innerHTML = data;
+            });
+    </script>
+
+    <!-- Firebase CDN -->
+    <script src="https://www.gstatic.com/firebasejs/9.22.1/firebase-app-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/9.22.1/firebase-firestore-compat.js"></script>
+
+    <!-- Firebase 설정 중앙화 -->
+    <script src="../FEGjs/firebase-config-global.js"></script>
+    <script>
+        const db = firebase.firestore();
+
+        let allNews = [];
+        let filteredNews = [];
+
+        // 뉴스 로드 함수
+        async function loadNewsFromFirebase() {
+            const newsListContainer = document.getElementById('newsListContainer');
+            const newsLoading = document.getElementById('newsLoading');
+            const newsNoData = document.getElementById('newsNoData');
+            
+            // null 체크 - DOM이 아직 준비되지 않았으면 잠시 후 재시도
+            if (!newsListContainer || !newsLoading || !newsNoData) {
+                // DOM이 아직 준비되지 않았을 수 있으므로 잠시 후 재시도
+                if (document.readyState === 'loading') {
+                    setTimeout(() => loadNewsFromFirebase(), 100);
+                    return;
+                }
+                console.error('뉴스 표시 요소를 찾을 수 없습니다.');
+                return;
+            }
+            
+            try {
+                newsLoading.style.display = 'block';
+                newsNoData.style.display = 'none';
+                
+                // 최근 200개 뉴스만 가져오기 (limit 추가로 읽기 수 감소)
+                const snapshot = await db.collection("news").limit(200).get();
+                
+                allNews = [];
+                snapshot.forEach((doc) => {
+                    const data = doc.data();
+                    allNews.push({
+                        id: doc.id,
+                        title: data.title || '',
+                        content: data.content || '',
+                        link: data.link || '#',
+                        timestamp: data.timestamp || (data.createdAt ? new Date(data.createdAt) : new Date()),
+                        viewCount: data.viewCount || 0
+                    });
+                });
+                
+                // 클라이언트 측에서 정렬
+                const sortOrderElement = document.getElementById('newsSortOrder');
+                const sortOrder = sortOrderElement ? sortOrderElement.value : 'desc';
+                allNews.sort((a, b) => {
+                    const dateA = a.timestamp?.toDate ? a.timestamp.toDate() : (a.timestamp instanceof Date ? a.timestamp : (a.createdAt ? new Date(a.createdAt) : new Date(0)));
+                    const dateB = b.timestamp?.toDate ? b.timestamp.toDate() : (b.timestamp instanceof Date ? b.timestamp : (b.createdAt ? new Date(b.createdAt) : new Date(0)));
+                    return sortOrder === 'desc' ? dateB - dateA : dateA - dateB;
+                });
+                
+                // 검색어가 있으면 필터링
+                const searchInputElement = document.getElementById('newsSearchInput');
+                const searchQuery = searchInputElement ? searchInputElement.value.trim().toLowerCase() : '';
+                if (searchQuery) {
+                    filteredNews = allNews.filter(news => 
+                        news.title.toLowerCase().includes(searchQuery) || 
+                        news.content.toLowerCase().includes(searchQuery)
+                    );
+                } else {
+                    filteredNews = allNews;
+                }
+                
+                displayNews(filteredNews);
+                
+            } catch (error) {
+                console.error('뉴스 로드 오류:', error);
+                if (newsLoading) newsLoading.style.display = 'none';
+                if (newsNoData) {
+                    newsNoData.style.display = 'block';
+                    newsNoData.textContent = '뉴스를 불러오는 중 오류가 발생했습니다.';
+                }
+            }
+        }
+
+        // 뉴스 표시 함수
+        function displayNews(newsArray) {
+            const newsListContainer = document.getElementById('newsListContainer');
+            const newsLoading = document.getElementById('newsLoading');
+            const newsNoData = document.getElementById('newsNoData');
+            
+            // null 체크 - 요소를 찾지 못하면 조용히 반환 (이미 loadNewsFromFirebase에서 체크함)
+            if (!newsListContainer || !newsLoading || !newsNoData) {
+                // 요소가 아직 준비되지 않았을 수 있으므로 조용히 반환
+                return;
+            }
+            
+            newsLoading.style.display = 'none';
+            
+            if (newsArray.length === 0) {
+                newsNoData.style.display = 'block';
+                newsListContainer.innerHTML = '';
+                return;
+            }
+            
+            newsNoData.style.display = 'none';
+            
+            let newsHTML = '';
+            newsArray.forEach((news) => {
+                let dateStr = '-';
+                if (news.timestamp) {
+                    if (news.timestamp.toDate) {
+                        dateStr = news.timestamp.toDate().toLocaleDateString('ko-KR', {
+                            year: 'numeric',
+                            month: '2-digit',
+                            day: '2-digit'
+                        });
+                    } else if (news.timestamp instanceof Date) {
+                        dateStr = news.timestamp.toLocaleDateString('ko-KR', {
+                            year: 'numeric',
+                            month: '2-digit',
+                            day: '2-digit'
+                        });
+                    }
+                } else if (news.createdAt) {
+                    dateStr = new Date(news.createdAt).toLocaleDateString('ko-KR', {
+                        year: 'numeric',
+                        month: '2-digit',
+                        day: '2-digit'
+                    });
+                }
+                
+                const viewCount = news.viewCount || 0;
+                newsHTML += `
+                    <article class="news-item">
+                        <a href="${news.link}" target="_blank" onclick="incrementViewCount('${news.id}', event)">
+                            <div class="news-icon">
+                                <i class="fas fa-newspaper"></i>
+                            </div>
+                            <div class="news-content">
+                                <h3>${news.title}</h3>
+                                <p>${news.content}</p>
+                                <div class="news-meta">
+                                    <span class="news-date">${dateStr}</span>
+                                    <span class="news-views">
+                                        <i class="fas fa-eye"></i> ${viewCount.toLocaleString()}
+                                    </span>
+                                </div>
+                            </div>
+                            <div class="news-arrow">
+                                <i class="fas fa-chevron-right"></i>
+                            </div>
+                        </a>
+                    </article>
+                `;
+            });
+            
+            newsListContainer.innerHTML = newsHTML;
+        }
+
+        // 검색 함수
+        function searchNews() {
+            const searchInputElement = document.getElementById('newsSearchInput');
+            if (!searchInputElement) {
+                console.error('검색 입력 요소를 찾을 수 없습니다.');
+                return;
+            }
+            
+            const searchQuery = searchInputElement.value.trim().toLowerCase();
+            
+            if (searchQuery) {
+                filteredNews = allNews.filter(news => 
+                    news.title.toLowerCase().includes(searchQuery) || 
+                    news.content.toLowerCase().includes(searchQuery)
+                );
+            } else {
+                filteredNews = allNews;
+            }
+            
+            displayNews(filteredNews);
+        }
+
+        // 조회수 증가 함수
+        function incrementViewCount(newsId, event) {
+            // 링크는 즉시 열리도록 하고, 조회수는 비동기로 처리
+            const newsItem = allNews.find(n => n.id === newsId);
+            if (newsItem) {
+                // 로컬에서 즉시 조회수 증가 (UI 반영)
+                newsItem.viewCount = (newsItem.viewCount || 0) + 1;
+                const viewElement = event.target.closest('.news-item')?.querySelector('.news-views');
+                if (viewElement) {
+                    viewElement.innerHTML = `<i class="fas fa-eye"></i> ${newsItem.viewCount.toLocaleString()}`;
+                }
+            }
+            
+            // Firebase에 조회수 증가 (비동기, 링크 이동에 영향 없음)
+            const newsRef = db.collection("news").doc(newsId);
+            newsRef.update({
+                viewCount: firebase.firestore.FieldValue.increment(1)
+            }).catch(error => {
+                console.error('조회수 증가 오류:', error);
+                // 오류 발생 시 로컬 증가값 롤백
+                if (newsItem) {
+                    newsItem.viewCount = Math.max(0, (newsItem.viewCount || 0) - 1);
+                }
+            });
+        }
+
+        // 페이지 로드 시 뉴스 불러오기
+        function initNews() {
+            if (document.readyState === 'loading') {
+                document.addEventListener('DOMContentLoaded', function() {
+                    loadNewsFromFirebase();
+                });
+            } else {
+                // DOM이 이미 로드된 경우 즉시 실행
+                loadNewsFromFirebase();
+            }
+        }
+        
+        initNews();
+    </script>
+</body>
+</html>

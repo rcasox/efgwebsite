@@ -1,0 +1,1240 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>왜 EFG를 선택해야 할까요? - EFG</title>
+    <link rel="stylesheet" href="../FEGcss/header.css">
+    <link rel="stylesheet" href="../FEGcss/footer.css">
+    <script type="module" src="../FEGjs/firebase-config.js"></script>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', 'Noto Sans KR', sans-serif;
+            margin: 0;
+            padding: 0;
+            background: #fafbfc;
+            color: #2c3e50;
+            line-height: 1.7;
+            -webkit-font-smoothing: antialiased;
+            -moz-osx-font-smoothing: grayscale;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 0 32px;
+        }
+
+        /* 히어로 배너 */
+        .hero-banner {
+            background: linear-gradient(135deg, rgba(79, 172, 254, 0.95) 0%, rgba(0, 242, 254, 0.95) 100%), url('../image/FEG2.jpg');
+            background-size: cover;
+            background-position: center center;
+            background-blend-mode: overlay;
+            padding: 160px 10% 120px;
+            color: #fff;
+            text-align: center;
+            margin-top: 0px;
+            position: relative;
+        }
+
+        .hero-banner::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: linear-gradient(180deg, rgba(0,0,0,0.1) 0%, transparent 100%);
+        }
+
+        .hero-banner h1 {
+            font-size: 52px;
+            margin-bottom: 24px;
+            color: #fff;
+            font-weight: 700;
+            letter-spacing: -1px;
+            text-shadow: 0 2px 20px rgba(0,0,0,0.2);
+            position: relative;
+            z-index: 1;
+        }
+
+        .hero-banner p {
+            color: rgba(255, 255, 255, 0.95);
+            text-shadow: 0 1px 10px rgba(0,0,0,0.2);
+            font-size: 22px;
+            font-weight: 300;
+            position: relative;
+            z-index: 1;
+        }
+
+        header + section.hero-banner {
+            margin-top: 0px;
+        }
+
+        /* 섹션 공통 스타일 */
+        .section {
+            padding: 100px 32px;
+        }
+
+        .section-white {
+            background: #ffffff;
+        }
+
+        .section-gray {
+            background: #f8f9fa;
+        }
+
+        .section-title {
+            font-size: 40px;
+            margin-bottom: 20px;
+            color: #1a1a1a;
+            font-weight: 700;
+            text-align: center;
+            letter-spacing: -1px;
+        }
+
+        .section-subtitle {
+            text-align: center;
+            color: #6c757d;
+            font-size: 19px;
+            margin-bottom: 60px;
+            font-weight: 400;
+            line-height: 1.6;
+        }
+
+        /* 문답식 스타일 */
+        .qa-item {
+            margin-bottom: 48px;
+            padding: 40px;
+            background: #ffffff;
+            border-radius: 16px;
+            border: 1px solid #e9ecef;
+            transition: all 0.3s ease;
+        }
+
+        .qa-item:hover {
+            box-shadow: 0 8px 24px rgba(0, 0, 0, 0.08);
+            transform: translateY(-2px);
+        }
+
+        .qa-item:last-child {
+            margin-bottom: 0;
+        }
+
+        .qa-question {
+            font-size: 24px;
+            font-weight: 600;
+            color: #1a1a1a;
+            margin-bottom: 20px;
+            padding-left: 48px;
+            position: relative;
+            line-height: 1.5;
+        }
+
+        .qa-question::before {
+            content: 'Q';
+            position: absolute;
+            left: 0;
+            top: 2px;
+            width: 36px;
+            height: 36px;
+            background: #4facfe;
+            color: white;
+            border-radius: 8px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 16px;
+            font-weight: 700;
+        }
+
+        .qa-answer {
+            font-size: 17px;
+            line-height: 1.8;
+            color: #495057;
+            padding-left: 48px;
+            position: relative;
+        }
+
+        .qa-answer::before {
+            content: 'A';
+            position: absolute;
+            left: 0;
+            top: 2px;
+            width: 36px;
+            height: 36px;
+            background: #00f2fe;
+            color: white;
+            border-radius: 8px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 16px;
+            font-weight: 700;
+        }
+
+        .qa-answer-content {
+            margin-top: 4px;
+        }
+
+        .qa-answer-content strong {
+            color: #1a1a1a;
+            font-weight: 600;
+        }
+
+        /* 특징 카드 그리드 */
+        .features-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 32px;
+            margin-top: 60px;
+        }
+
+        .feature-card {
+            padding: 40px;
+            background: #ffffff;
+            border-radius: 16px;
+            border: 1px solid #e9ecef;
+            transition: all 0.3s ease;
+        }
+
+        .feature-card:hover {
+            box-shadow: 0 12px 32px rgba(79, 172, 254, 0.12);
+            transform: translateY(-4px);
+            border-color: #4facfe;
+        }
+
+        .feature-card h3 {
+            font-size: 22px;
+            margin-bottom: 16px;
+            color: #1a1a1a;
+            font-weight: 600;
+        }
+
+        .feature-card p {
+            font-size: 16px;
+            line-height: 1.8;
+            color: #495057;
+        }
+
+        .feature-icon {
+            width: 60px;
+            height: 60px;
+            background: linear-gradient(135deg, #4facfe 0%, #00f2fe 100%);
+            border-radius: 12px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 28px;
+            margin-bottom: 20px;
+            color: white;
+        }
+
+        /* 통계 섹션 */
+        .stats-section {
+            background: linear-gradient(135deg, #4facfe 0%, #00f2fe 100%);
+            color: white;
+            padding: 100px 32px;
+            text-align: center;
+        }
+
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 40px;
+            max-width: 1000px;
+            margin: 60px auto 0;
+        }
+
+        .stat-item {
+            background: rgba(255, 255, 255, 0.15);
+            backdrop-filter: blur(12px);
+            padding: 40px 32px;
+            border-radius: 20px;
+            border: 1px solid rgba(255, 255, 255, 0.25);
+        }
+
+        .stat-number {
+            font-size: 56px;
+            font-weight: 800;
+            margin-bottom: 12px;
+            display: block;
+        }
+
+        .stat-label {
+            font-size: 17px;
+            opacity: 0.95;
+            line-height: 1.5;
+        }
+
+        /* 비교 테이블 */
+        .comparison-table {
+            max-width: 1000px;
+            margin: 60px auto 0;
+            background: #ffffff;
+            border-radius: 20px;
+            overflow: hidden;
+            box-shadow: 0 8px 32px rgba(0,0,0,0.08);
+            border: 1px solid #e9ecef;
+        }
+
+        .comparison-row {
+            display: grid;
+            grid-template-columns: 1fr 1fr 1fr;
+            border-bottom: 1px solid #e9ecef;
+            transition: background-color 0.2s ease;
+        }
+
+        .comparison-row:first-child {
+            background: linear-gradient(135deg, #4facfe 0%, #00f2fe 100%);
+            color: white;
+            font-weight: 600;
+        }
+
+        .comparison-row:last-child {
+            border-bottom: none;
+        }
+
+        .comparison-row:not(:first-child):hover {
+            background: #f8f9fa;
+        }
+
+        .comparison-cell {
+            padding: 28px 32px;
+            text-align: center;
+            font-size: 16px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .comparison-row:first-child .comparison-cell {
+            color: white;
+            font-size: 17px;
+        }
+
+        .comparison-row:not(:first-child) .comparison-cell:first-child {
+            text-align: left;
+            justify-content: flex-start;
+            font-weight: 500;
+            color: #2c3e50;
+        }
+
+        .check-icon {
+            color: #4facfe;
+            font-size: 28px;
+            font-weight: bold;
+        }
+
+        .x-icon {
+            color: #dee2e6;
+            font-size: 28px;
+            font-weight: bold;
+        }
+
+        /* CTA 섹션 */
+        .cta-section {
+            background: linear-gradient(135deg, #4facfe 0%, #00f2fe 100%);
+            color: white;
+            padding: 100px 32px;
+            text-align: center;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .cta-section::before {
+            content: '';
+            position: absolute;
+            top: -50%;
+            right: -50%;
+            width: 200%;
+            height: 200%;
+            background: radial-gradient(circle, rgba(255,255,255,0.1) 0%, transparent 70%);
+            animation: pulse 8s ease-in-out infinite;
+        }
+
+        @keyframes pulse {
+            0%, 100% { transform: scale(1); opacity: 0.5; }
+            50% { transform: scale(1.1); opacity: 0.8; }
+        }
+
+        .cta-section h2 {
+            font-size: 46px;
+            margin-bottom: 32px;
+            font-weight: 700;
+            letter-spacing: -1px;
+            position: relative;
+            z-index: 1;
+        }
+
+        .cta-section p {
+            font-size: 20px;
+            line-height: 1.8;
+            max-width: 840px;
+            margin: 0 auto 48px;
+            opacity: 0.95;
+            font-weight: 400;
+            position: relative;
+            z-index: 1;
+        }
+
+        .cta-button {
+            display: inline-block;
+            padding: 20px 56px;
+            background: white;
+            color: #4facfe;
+            text-decoration: none;
+            border-radius: 50px;
+            font-size: 18px;
+            font-weight: 600;
+            transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+            box-shadow: 0 8px 24px rgba(0,0,0,0.15);
+            position: relative;
+            z-index: 1;
+            letter-spacing: 0.3px;
+        }
+
+        .cta-button:hover {
+            transform: translateY(-4px);
+            box-shadow: 0 12px 32px rgba(0,0,0,0.25);
+            background: #f8f9fa;
+        }
+
+        /* 재활 게임 효과성 섹션 */
+        .effectiveness-section {
+            background: linear-gradient(135deg, #1e3a8a 0%, #3b82f6 100%);
+            color: white;
+            padding: 120px 32px;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .effectiveness-section::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: radial-gradient(circle at 30% 50%, rgba(255,255,255,0.1) 0%, transparent 50%);
+        }
+
+        .effectiveness-intro {
+            text-align: center;
+            margin-bottom: 80px;
+            position: relative;
+            z-index: 1;
+        }
+
+        .effectiveness-intro h2 {
+            font-size: 48px;
+            font-weight: 700;
+            margin-bottom: 24px;
+            color: white;
+            letter-spacing: -1px;
+        }
+
+        .effectiveness-intro p {
+            font-size: 22px;
+            opacity: 0.95;
+            max-width: 800px;
+            margin: 0 auto;
+            line-height: 1.6;
+        }
+
+        .metrics-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+            gap: 32px;
+            max-width: 1200px;
+            margin: 0 auto 80px;
+            position: relative;
+            z-index: 1;
+        }
+
+        .metric-card {
+            background: rgba(255, 255, 255, 0.12);
+            backdrop-filter: blur(16px);
+            padding: 40px 32px;
+            border-radius: 20px;
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            transition: all 0.3s ease;
+            text-align: center;
+        }
+
+        .metric-card:hover {
+            background: rgba(255, 255, 255, 0.18);
+            transform: translateY(-8px);
+            box-shadow: 0 16px 40px rgba(0, 0, 0, 0.2);
+        }
+
+        .metric-value {
+            font-size: 64px;
+            font-weight: 800;
+            margin-bottom: 12px;
+            background: linear-gradient(135deg, #ffffff 0%, rgba(255, 255, 255, 0.8) 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            line-height: 1;
+        }
+
+        .metric-label {
+            font-size: 18px;
+            font-weight: 600;
+            margin-bottom: 8px;
+            opacity: 0.95;
+        }
+
+        .metric-description {
+            font-size: 15px;
+            opacity: 0.85;
+            line-height: 1.6;
+        }
+
+        .metric-before-after {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            gap: 16px;
+            margin-top: 16px;
+            font-size: 14px;
+        }
+
+        .metric-before {
+            color: rgba(255, 255, 255, 0.7);
+        }
+
+        .metric-arrow {
+            color: #60a5fa;
+            font-size: 20px;
+        }
+
+        .metric-after {
+            color: #93c5fd;
+            font-weight: 600;
+        }
+
+        .logic-section {
+            max-width: 1000px;
+            margin: 0 auto;
+            position: relative;
+            z-index: 1;
+        }
+
+        .logic-card {
+            background: rgba(255, 255, 255, 0.1);
+            backdrop-filter: blur(12px);
+            padding: 48px 40px;
+            border-radius: 24px;
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            margin-bottom: 32px;
+            transition: all 0.3s ease;
+        }
+
+        .logic-card:hover {
+            background: rgba(255, 255, 255, 0.15);
+            transform: translateX(8px);
+        }
+
+        .logic-card:last-child {
+            margin-bottom: 0;
+        }
+
+        .logic-badge {
+            display: inline-block;
+            padding: 8px 20px;
+            background: rgba(255, 255, 255, 0.2);
+            border-radius: 20px;
+            font-size: 14px;
+            font-weight: 600;
+            margin-bottom: 20px;
+            color: white;
+        }
+
+        .logic-badge.problem {
+            background: rgba(239, 68, 68, 0.3);
+        }
+
+        .logic-badge.solution {
+            background: rgba(34, 197, 94, 0.3);
+        }
+
+        .logic-badge.trust {
+            background: rgba(59, 130, 246, 0.3);
+        }
+
+        .logic-card h3 {
+            font-size: 28px;
+            font-weight: 700;
+            margin-bottom: 16px;
+            color: white;
+        }
+
+        .logic-card p {
+            font-size: 18px;
+            line-height: 1.8;
+            color: rgba(255, 255, 255, 0.9);
+        }
+
+        .trust-badges {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 16px;
+            margin-top: 24px;
+        }
+
+        .trust-badge {
+            padding: 12px 24px;
+            background: rgba(255, 255, 255, 0.15);
+            border-radius: 12px;
+            font-size: 15px;
+            font-weight: 500;
+            color: white;
+            border: 1px solid rgba(255, 255, 255, 0.2);
+        }
+
+        /* How it works 섹션 */
+        .how-it-works-section {
+            background: #ffffff;
+            padding: 100px 32px;
+        }
+
+        .steps-container {
+            max-width: 1000px;
+            margin: 60px auto 0;
+            position: relative;
+        }
+
+        .step-item {
+            display: flex;
+            align-items: flex-start;
+            margin-bottom: 60px;
+            position: relative;
+        }
+
+        .step-item:last-child {
+            margin-bottom: 0;
+        }
+
+        .step-number {
+            width: 80px;
+            height: 80px;
+            background: linear-gradient(135deg, #4facfe 0%, #00f2fe 100%);
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 36px;
+            font-weight: 800;
+            color: white;
+            flex-shrink: 0;
+            margin-right: 32px;
+            box-shadow: 0 8px 24px rgba(79, 172, 254, 0.3);
+        }
+
+        .step-content {
+            flex: 1;
+            padding-top: 12px;
+        }
+
+        .step-content h3 {
+            font-size: 24px;
+            font-weight: 600;
+            margin-bottom: 12px;
+            color: #1a1a1a;
+        }
+
+        .step-content p {
+            font-size: 17px;
+            line-height: 1.8;
+            color: #495057;
+        }
+
+        .step-connector {
+            position: absolute;
+            left: 40px;
+            top: 80px;
+            width: 2px;
+            height: 60px;
+            background: linear-gradient(180deg, #4facfe 0%, #00f2fe 100%);
+        }
+
+        .step-item:last-child .step-connector {
+            display: none;
+        }
+
+        /* Social Proof 섹션 */
+        .testimonials-section {
+            background: #f8f9fa;
+            padding: 100px 32px;
+        }
+
+        .testimonials-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(320px, 1fr));
+            gap: 32px;
+            margin-top: 60px;
+            max-width: 1200px;
+            margin-left: auto;
+            margin-right: auto;
+        }
+
+        .testimonial-card {
+            background: #ffffff;
+            padding: 40px;
+            border-radius: 16px;
+            box-shadow: 0 4px 16px rgba(0, 0, 0, 0.08);
+            border: 1px solid #e9ecef;
+            transition: all 0.3s ease;
+        }
+
+        .testimonial-card:hover {
+            transform: translateY(-4px);
+            box-shadow: 0 12px 32px rgba(0, 0, 0, 0.12);
+        }
+
+        .testimonial-rating {
+            color: #ffc107;
+            font-size: 20px;
+            margin-bottom: 16px;
+        }
+
+        .testimonial-text {
+            font-size: 16px;
+            line-height: 1.8;
+            color: #495057;
+            margin-bottom: 24px;
+            font-style: italic;
+        }
+
+        .testimonial-author {
+            display: flex;
+            align-items: center;
+        }
+
+        .testimonial-avatar {
+            width: 50px;
+            height: 50px;
+            border-radius: 50%;
+            background: linear-gradient(135deg, #4facfe 0%, #00f2fe 100%);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-size: 20px;
+            font-weight: 600;
+            margin-right: 16px;
+        }
+
+        .testimonial-info h4 {
+            font-size: 16px;
+            font-weight: 600;
+            color: #1a1a1a;
+            margin-bottom: 4px;
+        }
+
+        .testimonial-info p {
+            font-size: 14px;
+            color: #6c757d;
+        }
+
+        @media (max-width: 768px) {
+            .container {
+                padding: 0 24px;
+            }
+
+            .hero-banner {
+                padding: 120px 24px 80px;
+            }
+
+            .hero-banner h1 {
+                font-size: 36px;
+            }
+
+            .hero-banner p {
+                font-size: 18px;
+            }
+
+            .section {
+                padding: 80px 24px;
+            }
+
+            .section-title {
+                font-size: 32px;
+            }
+
+            .features-grid {
+                grid-template-columns: 1fr;
+                gap: 24px;
+            }
+
+            .comparison-row {
+                grid-template-columns: 1fr;
+            }
+
+            .comparison-row:not(:first-child) .comparison-cell:first-child {
+                text-align: center;
+                justify-content: center;
+            }
+
+            .qa-item {
+                padding: 32px 24px;
+            }
+
+            .qa-question {
+                font-size: 20px;
+                padding-left: 44px;
+            }
+
+            .qa-question::before {
+                width: 32px;
+                height: 32px;
+                font-size: 14px;
+            }
+
+            .qa-answer {
+                font-size: 16px;
+                padding-left: 44px;
+            }
+
+            .qa-answer::before {
+                width: 32px;
+                height: 32px;
+                font-size: 14px;
+            }
+
+            .stats-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .effectiveness-section {
+                padding: 80px 24px;
+            }
+
+            .effectiveness-intro h2 {
+                font-size: 32px;
+            }
+
+            .effectiveness-intro p {
+                font-size: 18px;
+            }
+
+            .metrics-grid {
+                grid-template-columns: 1fr;
+                gap: 24px;
+            }
+
+            .metric-value {
+                font-size: 48px;
+            }
+
+            .logic-card {
+                padding: 32px 24px;
+            }
+
+            .logic-card h3 {
+                font-size: 24px;
+            }
+
+            .logic-card p {
+                font-size: 16px;
+            }
+
+            .step-item {
+                flex-direction: column;
+                text-align: center;
+            }
+
+            .step-number {
+                margin: 0 auto 24px;
+            }
+
+            .step-connector {
+                display: none;
+            }
+
+            .testimonials-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
+</head>
+<body>
+
+<header>
+    <div id="header-placeholder"></div>
+</header>
+
+<script>
+    fetch("header.html")
+      .then(res => res.text())
+      .then(data => {
+        document.getElementById("header-placeholder").innerHTML = data;
+      });
+</script>
+
+<!-- 히어로 배너 -->
+<section class="hero-banner">
+    <h1>왜 EFG를 선택해야 할까요?</h1>
+    <p>과학적 근거와 혁신 기술로 만든 파킨슨 재활 솔루션</p>
+</section>
+
+<!-- 작동 방식 섹션 -->
+<section class="how-it-works-section">
+    <div class="container">
+        <h2 class="section-title">EFG는 어떻게 작동하나요?</h2>
+        <p class="section-subtitle">3단계로 시작하는 간단한 재활 프로세스</p>
+        <div class="steps-container">
+            <div class="step-item">
+                <div class="step-number">1</div>
+                <div class="step-connector"></div>
+                <div class="step-content">
+                    <h3>웹캠으로 시작하기</h3>
+                    <p>별도의 장비 없이 웹캠만으로 바로 시작할 수 있습니다. 웹사이트에 접속하고 웹캠 권한을 허용하면 즉시 재활 게임을 시작할 수 있습니다.</p>
+                </div>
+            </div>
+            <div class="step-item">
+                <div class="step-number">2</div>
+                <div class="step-connector"></div>
+                <div class="step-content">
+                    <h3>AI가 실시간으로 분석</h3>
+                    <p>게임을 플레이하는 동안 AI가 웹캠을 통해 동작을 실시간으로 분석합니다. 자세의 정확도를 평가하고 즉시 시청각 피드백을 제공합니다.</p>
+                </div>
+            </div>
+            <div class="step-item">
+                <div class="step-number">3</div>
+                <div class="step-content">
+                    <h3>진행 상황 자동 기록</h3>
+                    <p>모든 운동 기록이 자동으로 저장되어 개인 대시보드에서 확인할 수 있습니다. 시간에 따른 변화를 그래프로 확인하며 동기부여를 유지합니다.</p>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- 핵심 특징 섹션 -->
+<section class="section section-gray">
+    <div class="container">
+        <h2 class="section-title">EFG의 핵심 특징</h2>
+        <p class="section-subtitle">파킨슨 환자를 위한 특별히 설계된 6가지 핵심 기능</p>
+        <div class="features-grid">
+            <div class="feature-card">
+                <div class="feature-icon">🎮</div>
+                <h3>게임화된 재활</h3>
+                <p>단조로운 재활 운동을 재미있는 게임으로 변환하여 지속적인 참여를 유도합니다. 점수와 미션 시스템으로 동기부여를 높이고, 재활 과정을 즐겁게 만들어 장기적인 운동 습관을 형성할 수 있습니다.</p>
+            </div>
+            <div class="feature-card">
+                <div class="feature-icon">🤖</div>
+                <h3>AI 실시간 피드백</h3>
+                <p>웹캠 기반 AI 기술로 동작을 실시간으로 분석하고 정확한 피드백을 제공합니다. 병원 방문 없이도 전문가 수준의 평가가 가능하며, 즉각적인 교정을 통해 운동 효과를 극대화합니다.</p>
+            </div>
+            <div class="feature-card">
+                <div class="feature-icon">🏠</div>
+                <h3>언제 어디서나 접근</h3>
+                <p>집에서도 전문적인 재활 운동을 할 수 있습니다. 별도의 장비 없이 웹캠만 있으면 바로 시작할 수 있어 접근성이 뛰어나며, 시간과 장소의 제약 없이 꾸준한 재활이 가능합니다.</p>
+            </div>
+            <div class="feature-card">
+                <div class="feature-icon">📊</div>
+                <h3>개인 맞춤형 관리</h3>
+                <p>개인의 운동 기록과 진행 상황을 체계적으로 관리하고 분석합니다. 시간에 따른 변화를 시각적으로 확인할 수 있으며, 개인별 맞춤 운동 계획을 수립하여 최적의 재활 효과를 제공합니다.</p>
+            </div>
+            <div class="feature-card">
+                <div class="feature-icon">✅</div>
+                <h3>전문가 검증 프로그램</h3>
+                <p>의료진과 재활 전문가가 직접 검증하고 개발한 프로그램입니다. 과학적 근거에 기반한 안전하고 효과적인 운동을 제공하며, 임상 연구 결과를 바탕으로 지속적으로 개선되고 있습니다.</p>
+            </div>
+            <div class="feature-card">
+                <div class="feature-icon">👥</div>
+                <h3>커뮤니티 지원</h3>
+                <p>같은 고민을 가진 환자들과 가족들이 함께 소통하고 격려하는 공간을 제공합니다. 혼자가 아닌 함께하는 재활을 경험하며, 서로의 경험과 노하우를 공유하여 더 나은 재활 결과를 만들어갑니다.</p>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- 통계 섹션 -->
+<section class="stats-section">
+    <div class="container">
+        <h2 class="section-title" style="color: white;">EFG의 검증된 효과</h2>
+        <p class="section-subtitle" style="color: rgba(255, 255, 255, 0.9);">연구와 데이터로 입증된 재활 성과</p>
+        <div class="stats-grid">
+            <div class="stat-item">
+                <span class="stat-number">85%</span>
+                <span class="stat-label">1년 후 기능 유지율<br>(조기 시작 시)</span>
+            </div>
+            <div class="stat-item">
+                <span class="stat-number">70%</span>
+                <span class="stat-label">비용 절감 효과<br>(병원 재활 대비)</span>
+            </div>
+            <div class="stat-item">
+                <span class="stat-number">3배</span>
+                <span class="stat-label">낙상 위험 감소율<br>(정기 재활 시)</span>
+            </div>
+            <div class="stat-item">
+                <span class="stat-number">60%</span>
+                <span class="stat-label">가족 부담 감소율<br>(돌봄 부담 완화)</span>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- 재활 게임 효과성 섹션 -->
+<section class="effectiveness-section">
+    <div class="container">
+        <div class="effectiveness-intro">
+            <h2>파킨슨 재활, 초기 골든타임이 운명을 바꿉니다</h2>
+            <p>게임 기반 재활의 과학적 효과가 임상 연구로 입증되었습니다</p>
+        </div>
+
+        <div class="metrics-grid">
+            <div class="metric-card">
+                <div class="metric-value">49%</div>
+                <div class="metric-label">운동 증상 개선</div>
+                <div class="metric-description">UPDRS III 점수 개선</div>
+                <div class="metric-before-after">
+                    <span class="metric-before">33.95</span>
+                    <span class="metric-arrow">→</span>
+                    <span class="metric-after">17.20</span>
+                </div>
+            </div>
+            <div class="metric-card">
+                <div class="metric-value">+13점</div>
+                <div class="metric-label">균형 감각 향상</div>
+                <div class="metric-description">BBS 척도 상승 및 낙상 위험 감소</div>
+            </div>
+            <div class="metric-card">
+                <div class="metric-value">0.3~0.5</div>
+                <div class="metric-label">보행 속도 향상</div>
+                <div class="metric-description">m/s 향상으로 일상 복귀 가속화</div>
+            </div>
+            <div class="metric-card">
+                <div class="metric-value">1.5배</div>
+                <div class="metric-label">신경세포 보호</div>
+                <div class="metric-description">초기 재활 시 도파민 신경세포 및 인지 기능 보호 효과</div>
+            </div>
+        </div>
+
+        <div class="logic-section">
+            <div class="logic-card">
+                <span class="logic-badge problem">문제</span>
+                <h3>지루한 반복 운동은 중도 포기의 원인이 됩니다</h3>
+                <p>전통적인 재활 운동은 단조롭고 반복적이어서 환자들이 지속적으로 참여하기 어렵습니다. 동기부여가 떨어지고 중도 포기율이 높아 재활 효과가 제한적입니다.</p>
+            </div>
+
+            <div class="logic-card">
+                <span class="logic-badge solution">해결책</span>
+                <h3>게임을 통한 실시간 시청각 피드백으로 뇌 가소성을 자극합니다</h3>
+                <p>EFG의 게임화된 재활은 재미와 동기부여를 제공하면서도, 실시간 시청각 피드백을 통해 뇌의 가소성을 자극합니다. 이는 파킨슨병 환자의 운동 기능 개선에 핵심적인 역할을 합니다. 게임 요소가 운동을 즐겁게 만들어 지속적인 참여를 유도하고, AI 기반 실시간 피드백이 정확한 자세 교정을 가능하게 합니다.</p>
+            </div>
+
+            <div class="logic-card">
+                <span class="logic-badge trust">신뢰</span>
+                <h3>대한파킨슨병 및 이상운동질환 학회 등 다수의 임상 논문으로 검증된 재활 방식입니다</h3>
+                <p>게임 기반 재활의 효과는 국내외 여러 임상 연구를 통해 입증되었습니다. 대한파킨슨병 및 이상운동질환 학회를 비롯한 전문 학회에서 발표된 논문들이 UPDRS III 점수 49% 개선, 균형 감각 13점 향상, 보행 속도 0.3~0.5 m/s 개선 등의 구체적인 수치로 효과를 입증했습니다.</p>
+                <div class="trust-badges">
+                    <span class="trust-badge">대한파킨슨병 및 이상운동질환 학회</span>
+                    <span class="trust-badge">임상 연구 검증</span>
+                    <span class="trust-badge">과학적 근거 기반</span>
+                    <span class="trust-badge">의료진 개발</span>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- 상세 설명 섹션 -->
+<section class="section section-gray">
+    <div class="container">
+        <h2 class="section-title">자주 묻는 질문</h2>
+        <p class="section-subtitle">EFG에 대해 궁금하신 점을 확인하세요</p>
+        <div style="max-width: 900px; margin: 0 auto;">
+            <div class="qa-item">
+                <div class="qa-question">EFG는 어떻게 작동하나요?</div>
+                <div class="qa-answer">
+                    <div class="qa-answer-content">
+                        EFG는 웹캠을 통해 사용자의 동작을 실시간으로 인식하고 분석합니다. AI 기술이 각 운동의 정확도를 평가하고, 즉시 피드백을 제공합니다. 게임화된 인터페이스로 재미있게 운동하면서도 전문적인 재활 효과를 얻을 수 있습니다. 모든 운동 기록은 자동으로 저장되어 진행 상황을 추적할 수 있습니다.
+                    </div>
+                </div>
+            </div>
+            <div class="qa-item">
+                <div class="qa-question">병원 재활과 어떤 차이가 있나요?</div>
+                <div class="qa-answer">
+                    <div class="qa-answer-content">
+                        <strong>시간과 장소의 자유</strong>가 가장 큰 차이입니다. 병원 재활은 정해진 시간에 병원을 방문해야 하지만, EFG는 집에서 언제든지 할 수 있습니다. 또한 <strong>비용이 70% 이상 저렴</strong>하면서도 더 자주, 더 꾸준히 재활할 수 있습니다. AI 기반 실시간 피드백으로 전문가 수준의 평가도 받을 수 있어 병원 재활과 동등한 효과를 기대할 수 있습니다.
+                    </div>
+                </div>
+            </div>
+            <div class="qa-item">
+                <div class="qa-question">어떤 장비가 필요한가요?</div>
+                <div class="qa-answer">
+                    <div class="qa-answer-content">
+                        <strong>웹캠만 있으면 됩니다.</strong> 별도의 고가 장비나 특수 기구가 필요 없어 누구나 쉽게 시작할 수 있습니다. 노트북이나 데스크톱에 내장된 웹캠, 또는 USB 웹캠을 사용하면 됩니다. 인터넷 연결만 되어 있다면 바로 시작할 수 있습니다.
+                    </div>
+                </div>
+            </div>
+            <div class="qa-item">
+                <div class="qa-question">프로그램은 누가 개발했나요?</div>
+                <div class="qa-answer">
+                    <div class="qa-answer-content">
+                        EFG 프로그램은 <strong>의료진과 재활 전문가가 직접 개발하고 검증</strong>했습니다. 파킨슨병 재활에 특화된 운동을 과학적 근거에 기반하여 설계했으며, 임상 연구를 통해 효과가 입증되었습니다. 지속적인 업데이트를 통해 최신 재활 기법을 반영하고 있습니다.
+                    </div>
+                </div>
+            </div>
+            <div class="qa-item">
+                <div class="qa-question">초보자도 사용할 수 있나요?</div>
+                <div class="qa-answer">
+                    <div class="qa-answer-content">
+                        네, 물론입니다. EFG는 <strong>초보자도 쉽게 사용할 수 있도록</strong> 설계되었습니다. 단계별 가이드와 실시간 피드백으로 올바른 자세를 배울 수 있으며, 난이도 조절 기능으로 개인의 수준에 맞게 운동할 수 있습니다. 처음 사용하는 분들도 직관적인 인터페이스로 쉽게 시작할 수 있습니다.
+                    </div>
+                </div>
+            </div>
+            <div class="qa-item">
+                <div class="qa-question">개인정보는 안전한가요?</div>
+                <div class="qa-answer">
+                    <div class="qa-answer-content">
+                        EFG는 <strong>개인정보 보호를 최우선</strong>으로 합니다. 모든 데이터는 암호화되어 저장되며, 웹캠 영상은 실시간 분석 후 즉시 삭제됩니다. 개인 운동 기록만 안전하게 보관되며, 제3자와 공유되지 않습니다. 국내 개인정보보호법을 준수하며 운영됩니다.
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- 사용자 후기 섹션 -->
+<section class="testimonials-section">
+    <div class="container">
+        <h2 class="section-title">실제 사용자들의 이야기</h2>
+        <p class="section-subtitle">EFG를 통해 변화를 경험한 분들의 생생한 후기</p>
+        <div class="testimonials-grid">
+            <div class="testimonial-card">
+                <div class="testimonial-rating">★★★★★</div>
+                <p class="testimonial-text">"집에서도 전문적인 재활을 할 수 있어서 정말 좋습니다. 게임처럼 재미있어서 매일 꾸준히 할 수 있게 되었어요. 증상이 많이 개선되었습니다."</p>
+                <div class="testimonial-author">
+                    <div class="testimonial-avatar">김</div>
+                    <div class="testimonial-info">
+                        <h4>김○○님</h4>
+                        <p>파킨슨 환자, 사용 6개월</p>
+                    </div>
+                </div>
+            </div>
+            <div class="testimonial-card">
+                <div class="testimonial-rating">★★★★★</div>
+                <p class="testimonial-text">"병원 재활보다 훨씬 저렴하면서도 효과가 좋습니다. AI 피드백이 정확해서 혼자서도 안전하게 운동할 수 있어요. 가족들도 안심합니다."</p>
+                <div class="testimonial-author">
+                    <div class="testimonial-avatar">이</div>
+                    <div class="testimonial-info">
+                        <h4>이○○님</h4>
+                        <p>파킨슨 환자, 사용 4개월</p>
+                    </div>
+                </div>
+            </div>
+            <div class="testimonial-card">
+                <div class="testimonial-rating">★★★★★</div>
+                <p class="testimonial-text">"단조로운 운동이 재미있는 게임으로 바뀌니 지속적으로 할 수 있게 되었어요. 진행 상황을 그래프로 보니 동기부여가 되고 성취감도 느껴집니다."</p>
+                <div class="testimonial-author">
+                    <div class="testimonial-avatar">박</div>
+                    <div class="testimonial-info">
+                        <h4>박○○님</h4>
+                        <p>파킨슨 환자, 사용 8개월</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- 비교 섹션 -->
+<section class="section section-white">
+    <div class="container">
+        <h2 class="section-title">일반 재활 vs EFG 재활</h2>
+        <p class="section-subtitle">EFG가 다른 점을 한눈에 비교해보세요</p>
+        <div class="comparison-table">
+            <div class="comparison-row">
+                <div class="comparison-cell">항목</div>
+                <div class="comparison-cell">일반 재활</div>
+                <div class="comparison-cell">EFG 재활</div>
+            </div>
+            <div class="comparison-row">
+                <div class="comparison-cell">장소 제약</div>
+                <div class="comparison-cell"><span class="x-icon">✗</span></div>
+                <div class="comparison-cell"><span class="check-icon">✓</span></div>
+            </div>
+            <div class="comparison-row">
+                <div class="comparison-cell">시간 제약</div>
+                <div class="comparison-cell"><span class="x-icon">✗</span></div>
+                <div class="comparison-cell"><span class="check-icon">✓</span></div>
+            </div>
+            <div class="comparison-row">
+                <div class="comparison-cell">실시간 피드백</div>
+                <div class="comparison-cell"><span class="x-icon">✗</span></div>
+                <div class="comparison-cell"><span class="check-icon">✓</span></div>
+            </div>
+            <div class="comparison-row">
+                <div class="comparison-cell">게임화 요소</div>
+                <div class="comparison-cell"><span class="x-icon">✗</span></div>
+                <div class="comparison-cell"><span class="check-icon">✓</span></div>
+            </div>
+            <div class="comparison-row">
+                <div class="comparison-cell">진행 기록 관리</div>
+                <div class="comparison-cell"><span class="x-icon">✗</span></div>
+                <div class="comparison-cell"><span class="check-icon">✓</span></div>
+            </div>
+            <div class="comparison-row">
+                <div class="comparison-cell">비용 효율성</div>
+                <div class="comparison-cell"><span class="x-icon">✗</span></div>
+                <div class="comparison-cell"><span class="check-icon">✓</span></div>
+            </div>
+            <div class="comparison-row">
+                <div class="comparison-cell">개인 맞춤형 프로그램</div>
+                <div class="comparison-cell"><span class="x-icon">✗</span></div>
+                <div class="comparison-cell"><span class="check-icon">✓</span></div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- CTA 섹션 -->
+<section class="cta-section">
+    <div class="container">
+        <h2>지금 바로 시작하세요</h2>
+        <p>
+            EFG와 함께 파킨슨 재활의 새로운 경험을 시작해보세요.<br>
+            무료로 체험해보고 효과를 직접 확인하실 수 있습니다.
+        </p>
+        <a href="fotal.html" class="cta-button">재활 게임 체험하기</a>
+    </div>
+</section>
+
+<footer>
+    <div id="footer-placeholder"></div>
+</footer>
+
+<script type="module">
+    // 푸터 로드
+    async function loadFooter() {
+        try {
+            const footerResponse = await fetch('footer.html');
+            if (footerResponse.ok) {
+                const footerHtml = await footerResponse.text();
+                document.getElementById('footer-placeholder').innerHTML = footerHtml;
+            }
+        } catch (error) {
+            console.error('Footer 로드 오류:', error);
+        }
+    }
+
+    // 페이지 로드 시 실행
+    window.addEventListener('DOMContentLoaded', async () => {
+        await loadFooter();
+    });
+</script>
+</body>
+</html>

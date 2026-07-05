@@ -1,0 +1,695 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+    <meta charset="UTF-8">
+    <title>터치 팡팡</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+    
+    <!-- favicon 설정 -->
+    <link rel="icon" type="image/png" href="../image/character.png">
+    
+    <!-- MediaPipe 라이브러리 (3.html과 동일) -->
+    <script src="https://cdn.jsdelivr.net/npm/@mediapipe/hands/hands.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/@mediapipe/camera_utils/camera_utils.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/@mediapipe/drawing_utils/drawing_utils.js"></script>
+    <audio id="bgm" src="../mp3/1.mp3" loop preload="auto" muted></audio>
+    
+    <!-- Firebase -->
+    <!-- Firebase v8 compat SDK 로드 (기존 코드 호환성) -->
+    <script src="https://www.gstatic.com/firebasejs/10.7.1/firebase-app-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/10.7.1/firebase-firestore-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/10.7.1/firebase-auth-compat.js"></script>
+    <!-- Firebase 설정 중앙화 -->
+    <script src="../../FEGjs/firebase-config-global.js"></script>
+    <script>
+        console.log('✅ Firebase 초기화 완료');
+    </script>
+    
+    <!-- 폰트 -->
+    <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;700&display=swap" rel="stylesheet">
+    
+    <style>
+              * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            -webkit-tap-highlight-color: transparent;
+        }
+
+        html, body {
+            overscroll-behavior: none;
+            -webkit-text-size-adjust: 100%;
+        }
+
+        body {
+            margin: 0;
+            padding: 0;
+            font-family: 'Noto Sans KR', sans-serif;
+            overflow: hidden;
+            background: linear-gradient(45deg, #1a1a2e, #16213e, #1a1a2e);
+            color: #00fff2;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            height: 100vh;
+            height: 100dvh; /* 동적 뷰포트 높이 */
+        }
+
+        button {
+            touch-action: manipulation;
+        }
+
+        /* ========== PC 버전 스타일 ========== */
+        .game-wrapper {
+            position: relative;
+            width: 1200px;
+            height: 800px;
+            border-radius: 20px;
+            overflow: hidden;
+            box-shadow: 0 0 50px rgba(0, 255, 255, 0.2);
+        }
+
+        video {
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%) scaleX(-1);
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            pointer-events: none;
+        }
+
+        canvas {
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            background: rgba(0, 0, 0, 0.5);
+            pointer-events: none;
+        }
+
+        /* PC 버전 상태 패널 */
+        .status-panel {
+            position: absolute;
+            top: 33px;
+            left: 50%;
+            transform: translateX(-50%);
+            background: rgba(0,0,0,0.85);
+            padding: 15px 30px;
+            border-radius: 50px;
+            display: flex;
+            align-items: center;
+            gap: 30px;
+            border: 2px solid rgba(0,255,255,0.5);
+            z-index: 10;
+            box-shadow: 0 4px 20px rgba(0,255,255,0.3);
+        }
+
+        .status-item {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            font-size: 1.2em;
+            color: #00fff2;
+        }
+
+        #score, #timer {
+            font-size: 1.0em;
+            text-shadow: 0 0 10px rgba(0,255,255,0.5);
+        }
+
+        
+        #startScreen {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0,0,0,0.7);
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            z-index: 100;
+        }
+
+        
+
+         #guideScreen {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100vh;
+            background: rgba(0, 0, 0, 0.95);
+            display: none;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            z-index: 1000;
+            opacity: 0;
+            transition: opacity 0.5s ease;
+        }
+
+        .guide-content {
+            width: 600px;
+            height: 400px;
+            background: linear-gradient(135deg, #0a0a0a 0%, #1a1a2e 100%);
+            border: 2px solid #00fff2;
+            border-radius: 20px;
+            padding: 40px;
+            overflow-y: auto;
+            box-shadow: 0 0 50px rgba(0, 255, 242, 0.5);
+        }
+
+        .guide-content::-webkit-scrollbar {
+            width: 8px;
+        }
+
+        .guide-content::-webkit-scrollbar-track {
+            background: rgba(0, 255, 242, 0.1);
+            border-radius: 4px;
+        }
+
+        .guide-content::-webkit-scrollbar-thumb {
+            background: #00fff2;
+            border-radius: 4px;
+        }
+
+        .guide-content::-webkit-scrollbar-thumb:hover {
+            background: #00ccff;
+        }
+
+        .guide-title {
+            font-size: 2.5em;
+            color: #00fff2;
+            text-align: center;
+            margin-bottom: 30px;
+            text-shadow: 0 0 20px rgba(0, 255, 242, 0.8);
+        }
+
+        .guide-step {
+            background: rgba(0, 255, 242, 0.05);
+            border: 1px solid rgba(0, 255, 242, 0.3);
+            border-radius: 10px;
+            padding: 20px;
+            margin-bottom: 20px;
+            color: #fff;
+            font-size: 1.1em;
+            line-height: 1.6;
+        }
+
+        .guide-step span {
+            display: block;
+            color: #00fff2;
+            font-weight: bold;
+            font-size: 1.3em;
+            margin-bottom: 10px;
+            text-shadow: 0 0 10px rgba(0, 255, 242, 0.6);
+        }
+
+        #closeGuideBtn {
+            position: relative;
+            margin-top: 30px;
+            padding: 15px 50px;
+            font-size: 1.3em;
+            background: linear-gradient(45deg, #00fff2, #00ccff);
+            border: none;
+            border-radius: 30px;
+            color: #000;
+            font-weight: bold;
+            cursor: pointer;
+            transition: all 0.3s;
+            box-shadow: 0 0 30px rgba(0, 255, 242, 0.5);
+        }
+
+
+        .game-title {
+            font-size: 4em;
+            background: linear-gradient(45deg, #00fff2, #0099ff);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            margin-bottom: 40px;
+            text-align: center;
+            text-shadow: 0 0 20px rgba(0,255,255,0.5);
+        }
+
+        .menu-container {
+            display: flex;
+            flex-direction: column;
+            gap: 20px;
+            align-items: center;
+        }
+
+        #showGuideBtn {
+            padding: 20px 60px;
+            font-size: 1.5em;
+            background: linear-gradient(45deg, #00fff2, #0099ff);
+            border: none;
+            border-radius: 50px;
+            color: #000;
+            cursor: pointer;
+            transition: all 0.3s;
+            margin-top: 30px;
+            position: relative;
+            overflow: hidden;
+            text-shadow: 0 0 5px rgba(0, 0, 0, 0.3);
+        }
+
+        #showGuideBtn::before {
+            content: '';
+            position: absolute;
+            top: -50%;
+            left: -50%;
+            width: 200%;
+            height: 200%;
+            background: linear-gradient(45deg, transparent, rgba(255,255,255,0.2), transparent);
+            transform: rotate(45deg);
+            transition: all 0.3s;
+            opacity: 0;
+        }
+
+        #showGuideBtn:hover::before {
+            opacity: 1;
+            animation: shine 0.6s ease-in-out;
+        }
+
+        @keyframes shine {
+            0% { transform: translateX(-100%) translateY(-100%) rotate(45deg); }
+            100% { transform: translateX(100%) translateY(100%) rotate(45deg); }
+        }
+
+     
+        #startGameBtn {
+            padding: 20px 60px;
+            font-size: 1.3em;
+            background: linear-gradient(45deg, #00fff2, #0099ff);
+            border: none;
+            border-radius: 50px;
+            color: #000;
+            cursor: pointer;
+            transition: all 0.3s;
+            margin-top: 30px;
+            position: relative;
+            overflow: hidden;
+            text-shadow: 0 0 5px rgba(0, 0, 0, 0.3);
+            margin-bottom:30px;
+        }
+
+        #startGameBtn:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 10px 25px rgba(0, 255, 242, 0.4);
+        }
+
+        #startBtn {
+            padding: 20px 60px;
+            font-size: 1.5em;
+            background: linear-gradient(45deg, #00fff2, #0099ff);
+            color: #000;
+            border: none;
+            border-radius: 50px;
+            cursor: pointer;
+            transition: all 0.3s;
+            margin-bottom: 20px;
+            text-shadow: 0 0 5px rgba(0, 0, 0, 0.3);
+        }
+
+        #startBtn:hover {
+            transform: scale(1.1);
+            box-shadow: 0 0 30px rgba(0, 255, 242, 0.7);
+        }
+
+        .mode-card {
+            transition: all 0.3s ease;
+        }
+
+        .mode-card:hover {
+            transform: translateY(-5px);
+            background: rgba(0,255,242,0.2) !important;
+            border-color: rgba(0,255,242,0.6) !important;
+        }
+
+        .mode-card.selected {
+            background: rgba(0,255,242,0.3) !important;
+            border-color: #00fff2 !important;
+            box-shadow: 0 0 20px rgba(0,255,242,0.5);
+        }
+
+        #retryBtn {
+            display: none;
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            padding: 20px 60px;
+            font-size: 1.5em;
+            background: linear-gradient(45deg, #00fff2, #0099ff);
+            color: #000;
+            border: none;
+            border-radius: 50px;
+            cursor: pointer;
+            transition: all 0.3s;
+            z-index: 10;
+        }
+
+        #retryBtn:hover {
+            transform: translate(-50%, -50%) scale(1.1);
+            box-shadow: 0 0 30px rgba(0, 255, 242, 0.7);
+        }
+
+        .loading {
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            color: #00fff2;
+            font-size: 1.5em;
+            text-align: center;
+            z-index: 200;
+        }
+
+        .error {
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            color: #ff4444;
+            font-size: 1.2em;
+            text-align: center;
+            z-index: 200;
+            background: rgba(0,0,0,0.8);
+            padding: 20px;
+            border-radius: 10px;
+        }
+
+        
+             /* ========== 모바일 버전 스타일 ========== */
+        @media screen and (max-width: 768px) {
+            /* 모바일: 전체 화면 레이아웃 */
+              /* 모바일: 전체 화면 레이아웃 */
+            html {
+                overflow-x: hidden !important;
+                max-width: 100vw !important;
+                width: 100% !important;
+                position: fixed !important;
+                height: 100% !important;
+                height: 100dvh !important;
+            }
+
+            body {
+                padding: 0;
+                margin: 0;
+                overflow: hidden !important;
+                overflow-x: hidden !important;
+                max-width: 100vw !important;
+                width: 100% !important;
+                height: 100vh !important;
+                height: 100dvh !important;
+                position: fixed !important;
+                top: 0 !important;
+                left: 0 !important;
+                right: 0 !important;
+                bottom: 0 !important;
+            }
+
+            /* 모바일: 전체 화면 게임 래퍼 */
+            .game-wrapper {
+                width: 100vw !important;
+                width: 100dvw !important;
+                height: 100vh !important;
+                height: 100dvh !important;
+                max-width: 100% !important;
+                max-height: 100% !important;
+                border-radius: 0 !important;
+                position: fixed !important;
+                top: 0 !important;
+                left: 0 !important;
+                right: 0 !important;
+                bottom: 0 !important;
+                box-shadow: none !important;
+            }
+
+
+            /* 모바일: 비디오/캔버스 전체 화면 */
+            canvas {
+                top: 0 !important;
+                left: 0 !important;
+                transform: none !important;
+                width: 100% !important;
+                height: 100% !important;
+                max-width: 100vw !important;
+                max-width: 100dvw !important;
+                max-height: 100vh !important;
+                max-height: 100dvh !important;
+                object-fit: cover;
+                touch-action: none;
+            }
+
+            video {
+                top: 0 !important;
+                left: 0 !important;
+                transform: scaleX(-1) !important;
+                width: 100% !important;
+                height: 100% !important;
+                max-width: 100vw !important;
+                max-width: 100dvw !important;
+                max-height: 100vh !important;
+                max-height: 100dvh !important;
+                object-fit: cover;
+                touch-action: none;
+            }
+
+            /* 모바일: 상태 패널 최적화 */
+            .status-panel {
+                top: max(10px, env(safe-area-inset-top)) !important;
+                left: max(10px, env(safe-area-inset-left)) !important;
+                transform: translateX(0) !important;
+                padding: 12px 20px !important;
+                gap: 20px !important;
+                flex-wrap: wrap !important;
+                justify-content: flex-start !important;
+                max-width: 95% !important;
+                border-radius: 35px !important;
+                background: rgba(0,0,0,0.9) !important;
+                border: 3px solid rgba(0,255,255,0.6) !important;
+                box-shadow: 0 4px 25px rgba(0,255,255,0.4) !important;
+                touch-action: none;
+                pointer-events: auto;
+            }
+
+            .status-item {
+                font-size: 1.0em !important;
+                gap: 8px !important;
+                font-weight: 700 !important;
+            }
+
+            #score, #timer {
+                font-size: 1.0em !important;
+                font-weight: 800 !important;
+                text-shadow: 0 0 15px rgba(0,255,255,0.7) !important;
+            }
+
+            /* 모바일: 랭킹 버튼 최적화 */
+            #rankingBtn {
+                top: max(50px, env(safe-area-inset-top)) !important;
+                right: max(10px, env(safe-area-inset-right)) !important;
+                padding: 12px 20px !important;
+                font-size: 1.1em !important;
+                min-height: 48px !important;
+                min-width: 48px !important;
+                border-radius: 35px !important;
+                touch-action: manipulation;
+            }
+
+            /* 모바일: 랭킹 패널 최적화 */
+            #ranking {
+                right: max(8px, env(safe-area-inset-right)) !important;
+                top: calc(110px + env(safe-area-inset-top)) !important;
+                min-width: 160px !important;
+                padding: 12px !important;
+                font-size: 1em !important;
+                max-width: 48% !important;
+                background: rgba(0,0,0,0.95) !important;
+                border: 2px solid rgba(0,255,255,0.6) !important;
+                box-shadow: 0 4px 20px rgba(0,255,255,0.4) !important;
+                touch-action: pan-y;
+                -webkit-overflow-scrolling: touch;
+            }
+
+            .ranking-title {
+                font-size: 1.2em !important;
+                margin-bottom: 12px !important;
+                font-weight: 800 !important;
+                text-shadow: 0 0 12px rgba(0,255,255,0.6) !important;
+            }
+
+            .ranking-item {
+                margin: 8px 0 !important;
+                padding: 10px !important;
+                font-size: 1em !important;
+                font-weight: 700 !important;
+            }
+
+            /* 모바일: 시작 화면 최적화 */
+            /* 모바일: 시작 화면 최적화 */
+            #startScreen h1 {
+                font-size: 2.2em !important;
+                margin-bottom: 30px !important;
+                padding: 0 20px !important;
+            }
+
+            #startBtn, #showGuideBtn {
+                padding: 18px 45px !important;
+                font-size: 1.3em !important;
+                min-height: 60px !important;
+                width: 90% !important;
+                max-width: 350px !important;
+                touch-action: manipulation;
+            }
+
+            #startScreen p {
+                font-size: 1.1em !important;
+                padding: 0 20px !important;
+            }
+
+
+              .guide-content {
+                width: 90% !important;
+                height: 400px !important;
+                max-height: 600px !important;
+                padding: 30px 20px !important;
+            }
+
+            .guide-title {
+                font-size: 1.8em !important;
+                margin-bottom: 20px !important;
+            }
+
+            .guide-step {
+                font-size: 1em !important;
+                padding: 15px !important;
+                margin-bottom: 15px !important;
+            }
+
+            .guide-step span {
+                font-size: 1.1em !important;
+                margin-bottom: 8px !important;
+            }
+
+            #closeGuideBtn {
+                position: static !important;
+                width: 90% !important;
+                max-width: 350px !important;
+                margin-top: 20px !important;
+                padding: 15px 40px !important;
+                font-size: 1.2em !important;
+            }
+
+            #closeGuideBtn:hover {
+                transform: scale(1.05) !important;
+            }
+
+          /* 모바일: 다시 시작 버튼 최적화 */
+            #retryBtn {
+                padding: 18px 45px !important;
+                font-size: 1.3em !important;
+                min-height: 60px !important;
+                width: 90% !important;
+                max-width: 350px !important;
+                touch-action: manipulation;
+            }
+        }
+
+        /* ========== 가로 모드: 미디어파이프/비디오/캔버스 전체 채우기 (어긋남·작아짐 방지) ========== */
+        @media screen and (max-width: 768px) and (orientation: landscape) {
+            .game-wrapper {
+                width: 100vw !important;
+                width: 100dvw !important;
+                height: 100vh !important;
+                height: 100dvh !important;
+                min-height: 100vh !important;
+                min-height: 100dvh !important;
+            }
+            .game-wrapper video,
+            .game-wrapper canvas {
+                top: 0 !important;
+                left: 0 !important;
+                transform: none !important;
+                width: 100% !important;
+                height: 100% !important;
+                min-width: 100% !important;
+                min-height: 100% !important;
+                object-fit: cover !important;
+            }
+            .game-wrapper video {
+                transform: scaleX(-1) !important;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="game-wrapper">
+        <video id="video" playsinline></video>
+        <canvas id="canvas"></canvas>
+        
+        <div class="status-panel">
+            <div class="status-item">
+                <span id="score">점수: 0</span>
+            </div>
+            <div class="status-item">
+                <span id="timer">남은 시간: 20초</span>
+            </div>
+        </div>
+
+        <div id="startScreen">
+            <h1 class="game-title">터치 팡팡</h1>
+            <div class="menu-container">
+                <button id="showGuideBtn" class="pulse" style="white-space: nowrap;">게임시작</button>
+            </div>
+        </div>
+
+        <div id="guideScreen">
+            <div class="guide-content">
+                <h2 class="guide-title">게임 가이드</h2>
+                <div class="guide-step">
+                    <span>🎯 게임 목표:</span><br>
+                    손가락으로 화면의 타겟을 정확하게 터치하여 점수를 획득하세요!
+                </div>
+                <div class="guide-step">
+                    <span>🤚 게임 시작 방법:</span><br>
+                    - 먼저 웹캠에 양손이 보이도록 해주세요<br>
+                    - 양팔을 머리 위로 적당히 올리는 만세자세를 취하세요<br>
+                    - 3초간 자세를 유지하면 자동으로 게임이 시작됩니다
+                </div>
+                <div class="guide-step">
+                    <span>👐 조작 방법:</span><br>
+                    - 화면에 나타나는 색깔별 타겟을 확인하세요<br>
+                    - 빨간색 타겟은 빨간색 손(왼손)으로 터치<br>
+                    - 파란색 타겟은 파란색 손(오른손)으로 터치
+                </div>
+                <div class="guide-step">
+                    <span>⭐ 점수 획득:</span><br>
+                    - 정확한 터치로 높은 점수를 얻습니다<br>
+                    - 제한 시간 동안 최대한 많은 타겟을 터치하세요<br>
+                    - 빠르고 정확한 움직임이 중요합니다
+                </div>
+                <div class="guide-step">
+                    <span>🎮 게임 기능:</span><br>
+                    - 🏆 랭킹 버튼으로 다른 플레이어들의 기록을 확인할 수 있습니다<br>
+                    - 게임 오버 시 다시하기 버튼으로 재도전이 가능합니다
+                </div>
+            </div>
+            <button id="startGameBtn">이해했습니다! 게임 시작</button>
+
+        </div>
+
+        <button id="retryBtn">다시 시작</button>
+    </div>
+
+    <script src="../gamejs/game1.js"></script>
+</body>
+</html>

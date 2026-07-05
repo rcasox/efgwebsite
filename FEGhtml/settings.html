@@ -1,0 +1,319 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>설정 - EFG</title>
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+    <script type="module">
+        // Firebase 설정 가져오기
+        import { auth, db } from "../FEGjs/firebase-config.js";
+        
+        // 전역 객체에 할당 (기존 코드와의 호환성)
+        window.firebase = {
+            auth: () => auth,
+            firestore: () => db
+        };
+    </script>
+    <style>
+        body {
+            font-family: 'Pretendard', 'Arial', sans-serif;
+            background: linear-gradient(135deg, #1a1a2e 0%, #16213e 100%);
+            color: white;
+            margin: 0;
+            padding: 40px 20px;
+            min-height: 100vh;
+        }
+
+        .container {
+            max-width: 800px;
+            margin: 0 auto;
+            padding: 20px;
+        }
+
+        .back-button {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            color: #4facfe;
+            text-decoration: none;
+            padding: 10px 20px;
+            border-radius: 10px;
+            margin-bottom: 20px;
+            background: rgba(79, 172, 254, 0.1);
+            transition: all 0.3s ease;
+        }
+
+        .back-button:hover {
+            background: rgba(79, 172, 254, 0.2);
+            transform: translateX(-5px);
+        }
+
+        .settings-section {
+            background: rgba(255, 255, 255, 0.05);
+            border-radius: 20px;
+            padding: 30px;
+            margin-bottom: 30px;
+            backdrop-filter: blur(10px);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+        }
+
+        .settings-group {
+            margin-bottom: 30px;
+        }
+
+        .settings-group h2 {
+            color: #4facfe;
+            margin-bottom: 20px;
+            font-size: 1.4em;
+        }
+
+        .setting-item {
+            background: rgba(255, 255, 255, 0.03);
+            border-radius: 15px;
+            padding: 20px;
+            margin-bottom: 15px;
+        }
+
+        .setting-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 10px;
+        }
+
+        .setting-title {
+            font-weight: bold;
+            color: #fff;
+        }
+
+        .setting-description {
+            color: #8a8aa3;
+            font-size: 0.9em;
+            margin-bottom: 15px;
+        }
+
+        .toggle-switch {
+            position: relative;
+            display: inline-block;
+            width: 60px;
+            height: 34px;
+        }
+
+        .toggle-switch input {
+            opacity: 0;
+            width: 0;
+            height: 0;
+        }
+
+        .slider {
+            position: absolute;
+            cursor: pointer;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background-color: rgba(255, 255, 255, 0.1);
+            transition: .4s;
+            border-radius: 34px;
+        }
+
+        .slider:before {
+            position: absolute;
+            content: "";
+            height: 26px;
+            width: 26px;
+            left: 4px;
+            bottom: 4px;
+            background-color: white;
+            transition: .4s;
+            border-radius: 50%;
+        }
+
+        input:checked + .slider {
+            background-color: #4facfe;
+        }
+
+        input:checked + .slider:before {
+            transform: translateX(26px);
+        }
+
+        .setting-select {
+            width: 100%;
+            padding: 12px;
+            background: rgba(255, 255, 255, 0.05);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            border-radius: 10px;
+            color: white;
+            font-size: 1em;
+        }
+
+        .setting-select option {
+            background: #1a1a2e;
+            color: white;
+        }
+
+        .save-button {
+            background: linear-gradient(45deg, #4facfe 0%, #00f2fe 100%);
+            color: white;
+            padding: 15px 30px;
+            border: none;
+            border-radius: 10px;
+            font-size: 1em;
+            cursor: pointer;
+            width: 100%;
+            margin-top: 20px;
+            transition: all 0.3s ease;
+        }
+
+        .save-button:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(79, 172, 254, 0.3);
+        }
+
+        @media (max-width: 768px) {
+            .container {
+                padding: 10px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <a href="member.html" class="back-button">
+            <i class="fas fa-arrow-left"></i>
+            뒤로 가기
+        </a>
+
+        <div class="settings-section">
+            <h1>설정</h1>
+            
+            <div class="settings-group">
+                <h2>일반 설정</h2>
+                <div class="setting-item">
+                    <div class="setting-header">
+                        <span class="setting-title">알림 설정</span>
+                        <label class="toggle-switch">
+                            <input type="checkbox" name="notification">
+                            <span class="slider"></span>
+                        </label>
+                    </div>
+                    <div class="setting-description">
+                        운동 알림 및 목표 달성 알림을 받습니다.
+                    </div>
+                </div>
+
+                <div class="setting-item">
+                    <div class="setting-header">
+                        <span class="setting-title">소리 설정</span>
+                        <label class="toggle-switch">
+                            <input type="checkbox" name="sound">
+                            <span class="slider"></span>
+                        </label>
+                    </div>
+                    <div class="setting-description">
+                        게임 효과음 및 배경음악을 켜거나 끕니다.
+                    </div>
+                </div>
+            </div>
+
+            <div class="settings-group">
+                <h2>게임 설정</h2>
+                <div class="setting-item">
+                    <div class="setting-header">
+                        <span class="setting-title">기본 난이도</span>
+                    </div>
+                    <div class="setting-description">
+                        새로운 게임 시작 시 적용될 기본 난이도를 설정합니다.
+                    </div>
+                    <select class="setting-select" name="difficulty">
+                        <option value="easy">쉬움</option>
+                        <option value="normal" selected>보통</option>
+                        <option value="hard">어려움</option>
+                    </select>
+                </div>
+
+                <div class="setting-item">
+                    <div class="setting-header">
+                        <span class="setting-title">자동 난이도 조정</span>
+                        <label class="toggle-switch">
+                            <input type="checkbox" name="autoDifficulty">
+                            <span class="slider"></span>
+                        </label>
+                    </div>
+                    <div class="setting-description">
+                        게임 성과에 따라 자동으로 난이도를 조정합니다.
+                    </div>
+                </div>
+            </div>
+
+            <div class="settings-group">
+                <h2>개인정보 설정</h2>
+                <div class="setting-item">
+                    <div class="setting-header">
+                        <span class="setting-title">프로필 공개 설정</span>
+                        <label class="toggle-switch">
+                            <input type="checkbox" name="profilePublic">
+                            <span class="slider"></span>
+                        </label>
+                    </div>
+                    <div class="setting-description">
+                        내 프로필을 다른 사용자에게 공개합니다.
+                    </div>
+                </div>
+
+                <div class="setting-item">
+                    <div class="setting-header">
+                        <span class="setting-title">운동 기록 공유</span>
+                        <label class="toggle-switch">
+                            <input type="checkbox" name="shareRecords">
+                            <span class="slider"></span>
+                        </label>
+                    </div>
+                    <div class="setting-description">
+                        내 운동 기록을 다른 사용자와 공유합니다.
+                    </div>
+                </div>
+            </div>
+
+            <button class="save-button" onclick="saveSettings()">
+                설정 저장
+            </button>
+        </div>
+    </div>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', async function() {
+            try {
+                const settings = await getUserSettings();
+                document.querySelector('input[name="notification"]').checked = settings.notification ?? true;
+                document.querySelector('input[name="sound"]').checked = settings.sound ?? true;
+                document.querySelector('select[name="difficulty"]').value = settings.difficulty ?? 'normal';
+                document.querySelector('input[name="autoDifficulty"]').checked = settings.autoDifficulty ?? false;
+                document.querySelector('input[name="profilePublic"]').checked = settings.profilePublic ?? true;
+                document.querySelector('input[name="shareRecords"]').checked = settings.shareRecords ?? true;
+            } catch (error) {
+                console.error('설정 불러오기 실패:', error);
+            }
+        });
+
+        async function saveSettings() {
+            try {
+                const settings = {
+                    notification: document.querySelector('input[name="notification"]').checked,
+                    sound: document.querySelector('input[name="sound"]').checked,
+                    difficulty: document.querySelector('select[name="difficulty"]').value,
+                    autoDifficulty: document.querySelector('input[name="autoDifficulty"]').checked,
+                    profilePublic: document.querySelector('input[name="profilePublic"]').checked,
+                    shareRecords: document.querySelector('input[name="shareRecords"]').checked
+                };
+
+                await saveUserSettings(settings);
+                alert('설정이 저장되었습니다.');
+            } catch (error) {
+                alert('설정 저장에 실패했습니다: ' + error.message);
+            }
+        }
+    </script>
+</body>
+</html> 

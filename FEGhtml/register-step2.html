@@ -1,0 +1,752 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>EFG 게임 - 회원가입 (2/2)</title>
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+    <!-- Firebase SDK -->
+    <script src="https://www.gstatic.com/firebasejs/9.6.1/firebase-app-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/9.6.1/firebase-auth-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/9.6.1/firebase-firestore-compat.js"></script>
+    <!-- Firebase 설정 중앙화 -->
+    <script src="../FEGjs/firebase-config-global.js"></script>
+    <script>
+        const auth = firebase.auth();
+        const db = firebase.firestore();
+
+        // 중복 체크 상태
+        let isNicknameChecked = false;
+        let isEmailChecked = false;
+        let nicknameCheckResult = false;
+        let emailCheckResult = false;
+
+        // 페이지 로드 시 1단계 데이터 확인
+        document.addEventListener('DOMContentLoaded', function() {
+            const step1Data = sessionStorage.getItem('registerStep1');
+            if (!step1Data) {
+                alert('잘못된 접근입니다. 회원가입을 다시 시작해주세요.');
+                window.location.href = 'register.html';
+                return;
+            }
+            
+            // 1단계 데이터 표시
+            const data = JSON.parse(step1Data);
+            const carrierNames = {
+                'skt': 'SKT',
+                'kt': 'KT', 
+                'lgu': 'LG U+',
+                'skt_mvno': 'SKT 알뜰폰',
+                'kt_mvno': 'KT 알뜰폰',
+                'lgu_mvno': 'LG U+ 알뜰폰'
+            };
+            
+            document.getElementById('step1Summary').innerHTML = `
+                <p><strong>이름:</strong> ${data.name}</p>
+                <p><strong>생년월일:</strong> ${data.birthdate}</p>
+                <p><strong>통신사:</strong> ${carrierNames[data.carrier] || data.carrier}</p>
+                <p><strong>휴대폰:</strong> ${data.phone}</p>
+            `;
+
+            // 입력 필드 변경 시 폼 완성도 체크 및 중복 체크 초기화
+            document.getElementById('nickname').addEventListener('input', function() {
+                isNicknameChecked = false;
+                nicknameCheckResult = false;
+                updateNicknameStatus('');
+                checkFormCompletion();
+            });
+            document.getElementById('email').addEventListener('input', function() {
+                isEmailChecked = false;
+                emailCheckResult = false;
+                updateEmailStatus('');
+                checkFormCompletion();
+            });
+            document.getElementById('password').addEventListener('input', checkFormCompletion);
+            document.getElementById('confirmPassword').addEventListener('input', checkFormCompletion);
+            document.getElementById('confirmPassword').addEventListener('input', checkPasswordMatch);
+        });
+
+        // 닉네임 중복 확인
+        async function checkNicknameDuplicate() {
+            const nickname = document.getElementById('nickname').value.trim();
+            const nicknameStatus = document.getElementById('nicknameStatus');
+            const checkBtn = document.getElementById('checkNicknameBtn');
+            
+            if (!nickname) {
+                nicknameStatus.textContent = '닉네임을 입력해주세요.';
+                nicknameStatus.className = 'status-message error';
+                return;
+            }
+
+            // 최소 3글자 확인
+            if (nickname.length < 3) {
+                nicknameStatus.textContent = '닉네임은 최소 3글자 이상 입력해주세요.';
+                nicknameStatus.className = 'status-message error';
+                return;
+            }
+
+            try {
+                checkBtn.disabled = true;
+                checkBtn.textContent = '확인 중...';
+                nicknameStatus.textContent = '닉네임 중복 확인 중...';
+                nicknameStatus.className = 'status-message checking';
+
+                // 별도의 nicknames 컬렉션에서 중복 확인
+                // 이 컬렉션은 모든 닉네임을 인덱스로 관리
+                const nicknameDoc = await db.collection('nicknames').doc(nickname).get();
+                
+                if (nicknameDoc.exists) {
+                    nicknameStatus.textContent = '중복된 닉네임입니다. 다른 닉네임으로 해주세요.';
+                    nicknameStatus.className = 'status-message error';
+                    isNicknameChecked = false;
+                    nicknameCheckResult = false;
+                } else {
+                    nicknameStatus.textContent = '✅ 사용 가능한 닉네임입니다.';
+                    nicknameStatus.className = 'status-message success';
+                    isNicknameChecked = true;
+                    nicknameCheckResult = true;
+                }
+            } catch (error) {
+                console.error('닉네임 중복 확인 오류:', error);
+                // 오류 타입에 따라 다른 메시지 표시
+                let errorMessage = '닉네임 확인 중 오류가 발생했습니다.';
+                if (error.code === 'permission-denied') {
+                    errorMessage = '권한 오류가 발생했습니다. 관리자에게 문의해주세요.';
+                } else if (error.code === 'unavailable') {
+                    errorMessage = '네트워크 연결을 확인해주세요.';
+                } else if (error.message && error.message.includes('network')) {
+                    errorMessage = '인터넷 연결을 확인해주세요.';
+                }
+                nicknameStatus.textContent = errorMessage;
+                nicknameStatus.className = 'status-message error';
+                isNicknameChecked = false;
+                nicknameCheckResult = false;
+            } finally {
+                checkBtn.disabled = false;
+                checkBtn.textContent = '중복 확인';
+            }
+        }
+
+        // 이메일 중복 확인
+        async function checkEmailDuplicate() {
+            const email = document.getElementById('email').value.trim();
+            const emailStatus = document.getElementById('emailStatus');
+            const checkBtn = document.getElementById('checkEmailBtn');
+            
+            if (!email) {
+                emailStatus.textContent = '이메일을 입력해주세요.';
+                emailStatus.className = 'status-message error';
+                return;
+            }
+
+            // 이메일 형식 검증
+            const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+            if (!emailRegex.test(email)) {
+                emailStatus.textContent = '올바른 이메일 형식이 아닙니다.';
+                emailStatus.className = 'status-message error';
+                return;
+            }
+
+            try {
+                checkBtn.disabled = true;
+                checkBtn.textContent = '확인 중...';
+                emailStatus.textContent = '이메일 중복 확인 중...';
+                emailStatus.className = 'status-message checking';
+
+                // Firebase Auth의 fetchSignInMethodsForEmail을 사용하여 이메일 중복 확인
+                const signInMethods = await auth.fetchSignInMethodsForEmail(email);
+                
+                if (signInMethods.length > 0) {
+                    emailStatus.textContent = '❌ 이미 사용 중인 이메일입니다.';
+                    emailStatus.className = 'status-message error';
+                    isEmailChecked = false;
+                    emailCheckResult = false;
+                } else {
+                    emailStatus.textContent = '✅ 사용 가능한 이메일입니다.';
+                    emailStatus.className = 'status-message success';
+                    isEmailChecked = true;
+                    emailCheckResult = true;
+                }
+            } catch (error) {
+                console.error('이메일 중복 확인 오류:', error);
+                emailStatus.textContent = '이메일 확인 중 오류가 발생했습니다.';
+                emailStatus.className = 'status-message error';
+                isEmailChecked = false;
+                emailCheckResult = false;
+            } finally {
+                checkBtn.disabled = false;
+                checkBtn.textContent = '중복 확인';
+            }
+        }
+
+        // 닉네임 상태 업데이트
+        function updateNicknameStatus(message) {
+            const nicknameStatus = document.getElementById('nicknameStatus');
+            if (message) {
+                nicknameStatus.textContent = message;
+                nicknameStatus.className = 'status-message';
+            } else {
+                nicknameStatus.textContent = '';
+                nicknameStatus.className = 'status-message';
+            }
+        }
+
+        // 이메일 상태 업데이트
+        function updateEmailStatus(message) {
+            const emailStatus = document.getElementById('emailStatus');
+            if (message) {
+                emailStatus.textContent = message;
+                emailStatus.className = 'status-message';
+            } else {
+                emailStatus.textContent = '';
+                emailStatus.className = 'status-message';
+            }
+        }
+
+        // 최종 회원가입 처리
+        let isRegistering = false; // 중복 클릭 방지 플래그
+        
+        async function handleFinalRegister(event) {
+            event.preventDefault();
+            
+            // 중복 클릭 방지
+            if (isRegistering) {
+                return;
+            }
+            
+            const completeBtn = document.getElementById('completeBtn');
+            
+            // 1단계 데이터 가져오기
+            const step1Data = JSON.parse(sessionStorage.getItem('registerStep1'));
+            
+            // 2단계 데이터
+            const nickname = document.getElementById('nickname').value.trim();
+            const email = document.getElementById('email').value.trim();
+            const password = document.getElementById('password').value;
+            const confirmPassword = document.getElementById('confirmPassword').value;
+            const diagnosisYear = document.getElementById('diagnosisYear').value;
+            
+            // 닉네임 최소 3글자 확인
+            if (nickname.length < 3) {
+                alert('닉네임은 최소 3글자 이상 입력해주세요.');
+                return;
+            }
+
+            // 닉네임 중복 확인 체크
+            if (!isNicknameChecked || !nicknameCheckResult) {
+                alert('닉네임 중복 확인을 먼저 해주세요.');
+                return;
+            }
+
+            // 이메일 중복 확인 체크
+            if (!isEmailChecked || !emailCheckResult) {
+                alert('이메일 중복 확인을 먼저 해주세요.');
+                return;
+            }
+            
+            if (password !== confirmPassword) {
+                alert('비밀번호가 일치하지 않습니다.');
+                return;
+            }
+            
+            // 버튼 비활성화 및 처리 중 상태로 변경
+            isRegistering = true;
+            completeBtn.disabled = true;
+            completeBtn.textContent = '처리 중...';
+            
+            try {
+                // Firebase 회원가입
+                const userCredential = await auth.createUserWithEmailAndPassword(email, password);
+                const user = userCredential.user;
+                
+                // 사용자 프로필 업데이트 (닉네임을 displayName으로 설정)
+                await user.updateProfile({
+                    displayName: nickname
+                });
+                
+                // Firestore에 모든 정보 저장
+                const userData = {
+                    nickname: nickname,
+                    email: email,
+                    name: step1Data.name,
+                    birthdate: step1Data.birthdate,
+                    carrier: step1Data.carrier,
+                    phone: step1Data.phone,
+                    diagnosisYear: diagnosisYear ? parseInt(diagnosisYear) : null,
+                    createdAt: firebase.firestore.FieldValue.serverTimestamp(),
+                    level: 1,
+                    currentExp: 0,
+                    maxExp: 100,
+                    totalScore: 0,
+                    availableScore: 0
+                };
+                
+                // users/{userId}/profile/basic 구조로 저장
+                await db.collection('users').doc(user.uid).collection('profile').doc('basic').set(userData);
+                
+                // 실제 가입한 유저를 registeredUsers 컬렉션에 저장 (통계용)
+                await db.collection('registeredUsers').doc(user.uid).set({
+                    nickname: nickname,
+                    email: email,
+                    name: step1Data.name,
+                    birthdate: step1Data.birthdate,
+                    phone: step1Data.phone,  // 전화번호 중복 확인을 위해 추가
+                    registeredAt: firebase.firestore.FieldValue.serverTimestamp(),
+                    isActive: true,
+                    totalScore: 0  // 초기 점수 0으로 설정
+                });
+                
+                // statistics/global 문서의 totalUserCount 증가
+                try {
+                    const statisticsRef = db.collection('statistics').doc('global');
+                    const statisticsDoc = await statisticsRef.get();
+                    
+                    if (statisticsDoc.exists) {
+                        await statisticsRef.update({
+                            totalUserCount: firebase.firestore.FieldValue.increment(1),
+                            lastUpdated: firebase.firestore.FieldValue.serverTimestamp()
+                        });
+                    } else {
+                        await statisticsRef.set({
+                            totalUserCount: 1,
+                            lastUpdated: firebase.firestore.FieldValue.serverTimestamp()
+                        }, { merge: true });
+                    }
+                } catch (statError) {
+                    console.error('통계 업데이트 오류:', statError);
+                    // 통계 업데이트 실패는 회원가입을 막지 않음
+                }
+                
+                // 닉네임 인덱스에 추가 (중복 확인용) - firestore.rules에 따라 uid 필드 필요
+                try {
+                    await db.collection('nicknames').doc(nickname).set({
+                        uid: user.uid,
+                        createdAt: firebase.firestore.FieldValue.serverTimestamp()
+                    });
+                } catch (nicknameError) {
+                    console.error('닉네임 인덱스 저장 오류:', nicknameError);
+                    // 닉네임 인덱스 저장 실패해도 회원가입은 진행
+                }
+                
+                // 세션스토리지 정리
+                sessionStorage.removeItem('registerStep1');
+                sessionStorage.removeItem('verificationCode');
+                
+                alert('회원가입이 완료되었습니다!');
+                
+                // 원래 페이지 확인 및 리다이렉션
+                const urlParams = new URLSearchParams(window.location.search);
+                const fromPage = urlParams.get('from');
+                
+                if (fromPage === 'fotal') {
+                    window.location.href = 'fotal.html?signupSuccess=true';
+                } else if (fromPage === 'newfotalu') {
+                    window.location.href = 'newfotalu.html?signupSuccess=true';
+                } else {
+                    window.location.href = 'fotal.html?signupSuccess=true';
+                }
+                
+            } catch (error) {
+                console.error('회원가입 실패:', error);
+                let errorMessage = '회원가입 중 오류가 발생했습니다.';
+                
+                switch (error.code) {
+                    case 'auth/email-already-in-use':
+                        errorMessage = '이미 사용 중인 이메일입니다.';
+                        break;
+                    case 'auth/weak-password':
+                        errorMessage = '비밀번호가 너무 약합니다. 6자 이상 입력해주세요.';
+                        break;
+                    case 'auth/invalid-email':
+                        errorMessage = '유효하지 않은 이메일 형식입니다.';
+                        break;
+                }
+                
+                alert(errorMessage);
+            } finally {
+                // 에러 발생 시에도 버튼 다시 활성화
+                isRegistering = false;
+                completeBtn.disabled = false;
+                completeBtn.textContent = '회원가입 완료';
+            }
+        }
+
+        // 비밀번호 일치 확인
+        function checkPasswordMatch() {
+            const password = document.getElementById('password').value;
+            const confirmPassword = document.getElementById('confirmPassword').value;
+            const errorDiv = document.getElementById('passwordError');
+            
+            if (confirmPassword && password !== confirmPassword) {
+                errorDiv.textContent = '비밀번호가 일치하지 않습니다.';
+                errorDiv.style.display = 'block';
+            } else {
+                errorDiv.style.display = 'none';
+            }
+            checkFormCompletion();
+        }
+
+        // 폼 완성도 체크
+        function checkFormCompletion() {
+            const nickname = document.getElementById('nickname').value.trim();
+            const email = document.getElementById('email').value.trim();
+            const password = document.getElementById('password').value;
+            const confirmPassword = document.getElementById('confirmPassword').value;
+            
+            const allFilled = nickname.length >= 3 && 
+                             email && 
+                             password && 
+                             confirmPassword && 
+                             (password === confirmPassword) &&
+                             isNicknameChecked && 
+                             nicknameCheckResult &&
+                             isEmailChecked && 
+                             emailCheckResult;
+            document.getElementById('completeBtn').disabled = !allFilled;
+        }
+
+        // 이전 단계로 돌아가기
+        function goToPreviousStep() {
+            window.location.href = 'register.html';
+        }
+    </script>
+    <style>
+        body {
+            font-family: 'Pretendard', 'Arial', sans-serif;
+            background: linear-gradient(135deg, #1a1a2e 0%, #16213e 100%);
+            margin: 0;
+            padding: 20px;
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .register-container {
+            background: rgba(255, 255, 255, 0.05);
+            backdrop-filter: blur(10px);
+            border-radius: 20px;
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            padding: 40px;
+            max-width: 500px;
+            width: 100%;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.3);
+        }
+
+        .header {
+            text-align: center;
+            margin-bottom: 30px;
+        }
+
+        .header h1 {
+            color: #fff;
+            margin: 0 0 10px 0;
+            font-size: 2.2em;
+            background: linear-gradient(45deg, #4facfe 0%, #00f2fe 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            font-weight: 700;
+        }
+
+        .header p {
+            color: #8a8aa3;
+            margin: 0;
+            font-size: 1.1em;
+        }
+
+        .step-summary {
+            background: rgba(79, 172, 254, 0.1);
+            border: 1px solid rgba(79, 172, 254, 0.3);
+            border-radius: 10px;
+            padding: 20px;
+            margin-bottom: 30px;
+        }
+
+        .step-summary h3 {
+            color: #4facfe;
+            margin: 0 0 15px 0;
+            font-size: 1.1em;
+        }
+
+        .step-summary p {
+            color: #e0e0e0;
+            margin: 5px 0;
+            font-size: 0.9em;
+        }
+
+        .form-group {
+            margin-bottom: 25px;
+        }
+
+        .form-group label {
+            display: block;
+            margin-bottom: 8px;
+            color: #e0e0e0;
+            font-weight: 500;
+        }
+
+        .form-group input,
+        .form-group select {
+            width: 100%;
+            padding: 15px;
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            border-radius: 10px;
+            background: rgba(255, 255, 255, 0.05);
+            color: #fff;
+            font-size: 1em;
+            transition: all 0.3s ease;
+            box-sizing: border-box;
+        }
+
+        .form-group input:focus,
+        .form-group select:focus {
+            outline: none;
+            border-color: #4facfe;
+            box-shadow: 0 0 10px rgba(79, 172, 254, 0.3);
+        }
+
+        .form-group input::placeholder {
+            color: #8a8aa3;
+        }
+
+        .error-message {
+            color: #ff6b6b;
+            font-size: 0.9em;
+            margin-top: 5px;
+            display: none;
+        }
+
+        .status-message {
+            font-size: 0.9em;
+            margin-top: 8px;
+            min-height: 20px;
+        }
+
+        .status-message.error {
+            color: #ff6b6b;
+        }
+
+        .status-message.success {
+            color: #51cf66;
+        }
+
+        .status-message.checking {
+            color: #4facfe;
+        }
+
+        input[type="number"]::-webkit-inner-spin-button,
+        input[type="number"]::-webkit-outer-spin-button {
+            -webkit-appearance: none;
+            margin: 0;
+        }
+
+        input[type="number"] {
+            -moz-appearance: textfield;
+        }
+
+        .password-requirements {
+            list-style: none;
+            padding: 0;
+            margin: 10px 0 0 0;
+            color: #8a8aa3;
+        }
+
+        .password-requirements li {
+            font-size: 0.9em;
+            margin: 5px 0;
+        }
+
+        .password-requirements li::before {
+            content: "• ";
+            color: #4facfe;
+        }
+
+        .button-group {
+            display: flex;
+            gap: 15px;
+            margin-top: 30px;
+        }
+
+        .submit-button {
+            flex: 1;
+            padding: 15px;
+            border: none;
+            border-radius: 10px;
+            background: linear-gradient(45deg, #4facfe 0%, #00f2fe 100%);
+            color: #fff;
+            font-size: 1.1em;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+
+        .submit-button:hover:not(:disabled) {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(79, 172, 254, 0.3);
+        }
+
+        .submit-button:disabled {
+            background: #6c757d;
+            cursor: not-allowed;
+            opacity: 0.6;
+        }
+
+        .back-button {
+            flex: 0 0 auto;
+            padding: 15px 20px;
+            border: 1px solid rgba(255, 255, 255, 0.3);
+            border-radius: 10px;
+            background: transparent;
+            color: #8a8aa3;
+            font-size: 1em;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+
+        .back-button:hover {
+            background: rgba(255, 255, 255, 0.1);
+            color: #fff;
+        }
+
+        .login-link {
+            text-align: center;
+            margin-top: 20px;
+            color: #8a8aa3;
+        }
+
+        .login-link a {
+            color: #4facfe;
+            text-decoration: none;
+            margin-left: 5px;
+        }
+
+        .login-link a:hover {
+            text-decoration: underline;
+        }
+
+        @media (max-width: 768px) {
+            .register-container {
+                padding: 30px 20px;
+                margin: 10px;
+            }
+
+            .header h1 {
+                font-size: 1.8em;
+            }
+
+            .button-group {
+                flex-direction: column;
+            }
+
+            .back-button {
+                order: 2;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="register-container">
+        <div class="header">
+            <h1>EFG 회원가입</h1>
+            <p>계정 정보를 입력해주세요 (2/2)</p>
+        </div>
+
+        <div class="step-summary">
+            <h3><i class="fas fa-check-circle"></i> 입력된 기본 정보</h3>
+            <div id="step1Summary">
+                <!-- 1단계 데이터가 여기에 표시됩니다 -->
+            </div>
+        </div>
+
+        <form id="registerForm" onsubmit="return handleFinalRegister(event)">
+            <div class="form-group">
+                <label for="nickname">닉네임 * (최소 3글자)</label>
+                <div style="display: flex; gap: 10px;">
+                    <input type="text" id="nickname" name="nickname" required minlength="3" maxlength="20" placeholder="다른 사용자에게 표시될 이름" style="flex: 1;">
+                    <button type="button" id="checkNicknameBtn" onclick="checkNicknameDuplicate()" style="
+                        padding: 15px 20px;
+                        border: 1px solid rgba(79, 172, 254, 0.5);
+                        border-radius: 10px;
+                        background: rgba(79, 172, 254, 0.1);
+                        color: #4facfe;
+                        font-size: 0.9em;
+                        font-weight: 600;
+                        cursor: pointer;
+                        white-space: nowrap;
+                        transition: all 0.3s ease;
+                    " onmouseover="this.style.background='rgba(79, 172, 254, 0.2)';" onmouseout="this.style.background='rgba(79, 172, 254, 0.1)';">
+                        중복 확인
+                    </button>
+                </div>
+                <div id="nicknameStatus" class="status-message"></div>
+            </div>
+
+            <div class="form-group">
+                <label for="email">이메일 *</label>
+                <div style="display: flex; gap: 10px;">
+                    <input type="email" id="email" name="email" required placeholder="example@email.com" style="flex: 1;">
+                    <button type="button" id="checkEmailBtn" onclick="checkEmailDuplicate()" style="
+                        padding: 15px 20px;
+                        border: 1px solid rgba(79, 172, 254, 0.5);
+                        border-radius: 10px;
+                        background: rgba(79, 172, 254, 0.1);
+                        color: #4facfe;
+                        font-size: 0.9em;
+                        font-weight: 600;
+                        cursor: pointer;
+                        white-space: nowrap;
+                        transition: all 0.3s ease;
+                    " onmouseover="this.style.background='rgba(79, 172, 254, 0.2)';" onmouseout="this.style.background='rgba(79, 172, 254, 0.1)';">
+                        중복 확인
+                    </button>
+                </div>
+                <div id="emailStatus" class="status-message"></div>
+            </div>
+
+            <div class="form-group">
+                <label for="diagnosisYear">파킨슨 진단 년차 (선택사항)</label>
+                <input type="number" id="diagnosisYear" name="diagnosisYear" min="0" max="50" placeholder="예: 5 (5년 전 진단받았다면)" style="
+                    width: 100%;
+                    padding: 15px;
+                    border: 1px solid rgba(255, 255, 255, 0.2);
+                    border-radius: 10px;
+                    background: rgba(255, 255, 255, 0.05);
+                    color: #fff;
+                    font-size: 1em;
+                    transition: all 0.3s ease;
+                    box-sizing: border-box;
+                ">
+                <small style="color: #8a8aa3; font-size: 0.9em; display: block; margin-top: 5px;">진단받은 지 몇 년이 지났는지 입력해주세요</small>
+            </div>
+
+            <div class="form-group">
+                <label for="password">비밀번호 *</label>
+                <input type="password" id="password" name="password" required minlength="6" placeholder="6자 이상 입력" autocomplete="new-password">
+                <ul class="password-requirements">
+                    <li>6자 이상</li>
+                    <li>영문, 숫자 조합 권장</li>
+                </ul>
+            </div>
+
+            <div class="form-group">
+                <label for="confirmPassword">비밀번호 확인 *</label>
+                <input type="password" id="confirmPassword" name="confirmPassword" required placeholder="비밀번호 재입력" autocomplete="new-password">
+                <div id="passwordError" class="error-message">비밀번호가 일치하지 않습니다.</div>
+            </div>
+
+            <div class="button-group">
+                <button type="button" class="back-button" onclick="goToPreviousStep()">
+                    <i class="fas fa-arrow-left"></i> 이전
+                </button>
+                <button type="submit" class="submit-button" id="completeBtn" disabled>
+                    회원가입 완료
+                </button>
+            </div>
+        </form>
+
+        <div class="login-link">
+            이미 계정이 있으신가요?<a href="game-login.html">로그인</a>
+        </div>
+    </div>
+</body>
+</html>

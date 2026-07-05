@@ -1,0 +1,468 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+    <meta charset="UTF-8">
+    <title>리액션 스틱 게임</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    
+    <!-- favicon 설정 -->
+    <link rel="icon" type="image/png" href="../image/character.png">
+    
+    <!-- MediaPipe 라이브러리 -->
+    <script src="https://cdn.jsdelivr.net/npm/@mediapipe/camera_utils/camera_utils.js" crossorigin="anonymous"></script>
+    <script src="https://cdn.jsdelivr.net/npm/@mediapipe/drawing_utils/drawing_utils.js" crossorigin="anonymous"></script>
+    <script src="https://cdn.jsdelivr.net/npm/@mediapipe/hands@0.4.1646424915/hands.js" crossorigin="anonymous"></script>
+    <audio id="bgm" src="../mp3/1.mp3" loop preload="auto" muted></audio>
+    
+    <!-- Firebase -->
+    <!-- Firebase v8 compat SDK 로드 -->
+    <script src="https://www.gstatic.com/firebasejs/10.7.1/firebase-app-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/10.7.1/firebase-firestore-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/10.7.1/firebase-auth-compat.js"></script>
+    <!-- Firebase 설정 중앙화 -->
+    <script src="../../FEGjs/firebase-config-global.js"></script>
+    <script>
+        console.log('✅ Firebase v8 compat SDK 초기화 완료');
+    </script>
+    
+    <!-- 폰트 -->
+    <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;700&display=swap" rel="stylesheet">
+    
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            margin: 0;
+            font-family: 'Noto Sans KR', sans-serif;
+            overflow: hidden;
+            background: linear-gradient(45deg, #1a1a2e, #16213e, #1a1a2e);
+            color: #00fff2;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            height: 100vh;
+        }
+
+        .game-wrapper {
+            position: relative;
+            width: 1200px;
+            height: 800px;
+            border-radius: 20px;
+            overflow: hidden;
+            box-shadow: 0 0 50px rgba(0, 255, 255, 0.2);
+        }
+
+        video {
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%) scaleX(-1);
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+        }
+
+        canvas {
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.5);
+        }
+
+        .status-panel {
+            position: absolute;
+            top: 20px;
+            left: 50%;
+            transform: translateX(-50%);
+            background: rgba(0,0,0,0.7);
+            padding: 15px 30px;
+            border-radius: 50px;
+            display: flex;
+            align-items: center;
+            gap: 30px;
+            border: 2px solid rgba(0,255,255,0.3);
+            z-index: 10;
+        }
+
+        .status-item {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            font-size: 1.2em;
+            color: #00fff2;
+        }
+
+        #score, #timer {
+            font-size: 1.2em;
+            text-shadow: 0 0 10px rgba(0,255,255,0.5);
+        }
+
+        #startScreen {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0,0,0,0.7);
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            z-index: 100;
+        }
+
+        #guideScreen {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100vh;
+            background: rgba(0,0,0,0.95);
+            display: none;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            z-index: 1000;
+            padding: 0;
+            opacity: 0;
+            transition: opacity 0.5s ease;
+        }
+
+        .game-title {
+            font-size: 4em;
+            background: linear-gradient(45deg, #00fff2, #0099ff);
+            -webkit-background-clip: text;
+            background-clip: text;
+            -webkit-text-fill-color: transparent;
+            margin-bottom: 40px;
+            text-align: center;
+            text-shadow: 0 0 20px rgba(0,255,255,0.5);
+        }
+
+        .menu-container {
+            display: flex;
+            flex-direction: column;
+            gap: 20px;
+            align-items: center;
+        }
+
+        #showGuideBtn {
+            padding: 20px 60px;
+            font-size: 1.5em;
+            background: linear-gradient(45deg, #00fff2, #0099ff);
+            border: none;
+            border-radius: 50px;
+            color: #000;
+            cursor: pointer;
+            transition: all 0.3s;
+            margin-top: 30px;
+            position: relative;
+            overflow: hidden;
+            text-shadow: 0 0 5px rgba(0, 0, 0, 0.3);
+        }
+
+        #showGuideBtn::before {
+            content: '';
+            position: absolute;
+            top: -50%;
+            left: -50%;
+            width: 200%;
+            height: 200%;
+            background: linear-gradient(45deg, transparent, rgba(255,255,255,0.2), transparent);
+            transform: rotate(45deg);
+            transition: all 0.3s;
+            opacity: 0;
+        }
+
+        #showGuideBtn:hover::before {
+            opacity: 1;
+            animation: shine 0.6s ease-in-out;
+        }
+
+        @keyframes shine {
+            0% { transform: translateX(-100%) translateY(-100%) rotate(45deg); }
+            100% { transform: translateX(100%) translateY(100%) rotate(45deg); }
+        }
+
+        .guide-content {
+            max-width: 1000px;
+            width: 90%;
+            text-align: center;
+            background: rgba(0, 0, 0, 0.8);
+            padding: 40px;
+            border-radius: 20px;
+            border: 1px solid rgba(0, 255, 242, 0.3);
+            backdrop-filter: blur(10px);
+            max-height: 70vh;
+            overflow-y: auto;
+        }
+
+        .guide-content::-webkit-scrollbar {
+            width: 10px;
+        }
+
+        .guide-content::-webkit-scrollbar-track {
+            background: rgba(0, 255, 242, 0.1);
+            border-radius: 5px;
+        }
+
+        .guide-content::-webkit-scrollbar-thumb {
+            background: rgba(0, 255, 242, 0.3);
+            border-radius: 5px;
+        }
+
+        .guide-content::-webkit-scrollbar-thumb:hover {
+            background: rgba(0, 255, 242, 0.5);
+        }
+
+        .guide-title {
+            font-size: 3em;
+            color: #00fff2;
+            margin-bottom: 40px;
+            text-shadow: 0 0 20px rgba(0, 255, 242, 0.5);
+            letter-spacing: 2px;
+        }
+
+        .guide-step {
+            margin: 30px 0;
+            font-size: 1.3em;
+            color: #fff;
+            line-height: 1.8;
+            text-align: left;
+            padding: 20px;
+            background: rgba(0, 255, 242, 0.1);
+            border-radius: 15px;
+            border-left: 4px solid #00fff2;
+            transition: all 0.3s ease;
+        }
+
+        .guide-step:hover {
+            background: rgba(0, 255, 242, 0.15);
+            transform: translateX(10px);
+            box-shadow: 0 0 20px rgba(0, 255, 242, 0.3);
+        }
+
+        .guide-step span {
+            color: #00fff2;
+            font-weight: bold;
+            font-size: 1.2em;
+            display: block;
+            margin-bottom: 15px;
+            text-shadow: 0 0 10px rgba(0, 255, 242, 0.5);
+        }
+
+        #startGameBtn {
+            padding: 20px 60px;
+            font-size: 1.5em;
+            background: linear-gradient(45deg, #00fff2, #0099ff);
+            border: none;
+            border-radius: 50px;
+            color: #000;
+            cursor: pointer;
+            transition: all 0.3s;
+            margin-top: 30px;
+            position: relative;
+            overflow: hidden;
+            text-shadow: 0 0 5px rgba(0, 0, 0, 0.3);
+        }
+
+        #startGameBtn:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 10px 25px rgba(0, 255, 242, 0.4);
+        }
+
+        #startBtn {
+            padding: 20px 60px;
+            font-size: 1.5em;
+            background: linear-gradient(45deg, #00fff2, #0099ff);
+            color: #000;
+            border: none;
+            border-radius: 50px;
+            cursor: pointer;
+            transition: all 0.3s;
+            margin-bottom: 20px;
+            text-shadow: 0 0 5px rgba(0, 0, 0, 0.3);
+        }
+
+        #startBtn:hover {
+            transform: scale(1.1);
+            box-shadow: 0 0 30px rgba(0, 255, 242, 0.7);
+        }
+
+        #retryBtn {
+            display: none;
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            padding: 20px 60px;
+            font-size: 1.5em;
+            background: linear-gradient(45deg, #00fff2, #0099ff);
+            color: #000;
+            border: none;
+            border-radius: 50px;
+            cursor: pointer;
+            transition: all 0.3s;
+            z-index: 10;
+        }
+
+        #retryBtn:hover {
+            transform: translate(-50%, -50%) scale(1.1);
+            box-shadow: 0 0 30px rgba(0, 255, 242, 0.7);
+        }
+
+        #rankingBtn {
+            position: absolute;
+            top: 10px;
+            right: 20px;
+            padding: 10px 20px;
+            font-size: 1.0em;
+            background: rgba(0,0,0,0.7);
+            color: #00fff2;
+            border: 2px solid rgba(0,255,255,0.3);
+            border-radius: 50px;
+            cursor: pointer;
+            transition: all 0.3s;
+            z-index: 11;
+        }
+
+        #rankingBtn:hover {
+            background: rgba(0,255,255,0.1);
+            box-shadow: 0 0 20px rgba(0, 255, 242, 0.3);
+        }
+
+        #ranking {
+            position: absolute;
+            right: 20px;
+            top: 80px;
+            background: rgba(0,0,0,0.8);
+            padding: 20px;
+            border-radius: 15px;
+            min-width: 250px;
+            border: 2px solid rgba(0,255,255,0.3);
+            z-index: 10;
+            transform: translateX(120%);
+            transition: transform 0.3s ease;
+        }
+
+        #ranking.show {
+            transform: translateX(0);
+        }
+
+        .ranking-title {
+            color: #00fff2;
+            font-size: 1.3em;
+            margin-bottom: 15px;
+            text-align: center;
+        }
+
+        .ranking-item {
+            margin: 10px 0;
+            padding: 10px;
+            background: rgba(0,255,255,0.1);
+            border-radius: 8px;
+            transition: all 0.3s;
+        }
+
+        .ranking-item:hover {
+            background: rgba(0,255,255,0.15);
+            transform: translateX(10px);
+        }
+
+        .loading {
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            color: #00fff2;
+            font-size: 1.5em;
+            text-align: center;
+            z-index: 200;
+        }
+
+        .error {
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            color: #ff4444;
+            font-size: 1.2em;
+            text-align: center;
+            z-index: 200;
+            background: rgba(0,0,0,0.8);
+            padding: 20px;
+            border-radius: 10px;
+        }
+    </style>
+</head>
+<body>
+    <div class="game-wrapper">
+        <video id="video" playsinline></video>
+        <canvas id="canvas"></canvas>
+        
+        <div class="status-panel">
+            <div class="status-item">
+                <span id="score">점수: 0</span>
+            </div>
+            <div class="status-item">
+                <span id="timer">남은 시간: 60초</span>
+            </div>
+        </div>
+
+        <div id="startScreen">
+            <h1 class="game-title">리액션 스틱 게임</h1>
+            <div class="menu-container">
+                <button id="showGuideBtn" class="pulse">게임 시작하기</button>
+            </div>
+        </div>
+
+        <div id="guideScreen">
+            <div class="guide-content">
+                <h2 class="guide-title">게임 가이드</h2>
+                <div class="guide-step">
+                    <span>🎯 게임 목표:</span><br>
+                    화면 중앙에서 나타나는 스틱 방향으로 손을 빠르게 움직여 반응력을 테스트하세요!
+                </div>
+                <div class="guide-step">
+                    <span>🤚 게임 시작 방법:</span><br>
+                    - 웹캠에 손이 보이도록 해주세요<br>
+                    - 게임 시작 버튼을 누르면 즉시 시작됩니다
+                </div>
+                <div class="guide-step">
+                    <span>👐 조작 방법:</span><br>
+                    - 화면 상단에서 스틱이 떨어집니다<br>
+                    - 손을 움직여 떨어지는 스틱을 잡으세요<br>
+                    - 스틱의 중심 부분에 손이 닿으면 성공합니다
+                </div>
+                <div class="guide-step">
+                    <span>⭐ 점수 획득:</span><br>
+                    - 빠르게 반응할수록 높은 점수를 얻습니다<br>
+                    - 높은 위치에서 잡으면 보너스 점수가 주어집니다<br>
+                    - 제한 시간 30초 동안 최대한 많은 스틱을 잡으세요<br>
+                    - 완벽한 타이밍(1초 이내)에는 추가 보너스가 주어집니다
+                </div>
+                <div class="guide-step">
+                    <span>🎮 게임 기능:</span><br>
+                    - 🏆 랭킹 버튼으로 다른 플레이어들의 기록을 확인할 수 있습니다<br>
+                    - 게임 오버 시 다시하기 버튼으로 재도전이 가능합니다
+                </div>
+            </div>
+            <button id="startGameBtn">이해했습니다! 게임 시작</button>
+        </div>
+
+        <button id="retryBtn">다시 시작</button>
+        <button id="rankingBtn">랭킹 보기</button>
+        <div id="ranking"></div>
+    </div>
+
+    <script src="../gamejs/soon.js"></script>
+</body>
+</html>
+

@@ -1,0 +1,166 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>EFG 시네마틱 인트로</title>
+  <style>
+    html, body {
+      margin: 0;
+      padding: 0;
+      background-color: black;
+      overflow: hidden;
+      font-family: 'Segoe UI', sans-serif;
+    }
+
+    canvas {
+      position: absolute;
+      top: 0;
+      left: 0;
+    }
+
+    .text-sequence {
+      position: absolute;
+      bottom: 10%;
+      width: 100%;
+      text-align: center;
+      font-size: 1.5rem;
+      color: white;
+      text-shadow: 0 0 10px red;
+      z-index: 10;
+      opacity: 0;
+      transition: opacity 1s ease;
+    }
+
+    .fade {
+      position: absolute;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      background: black;
+      opacity: 0;
+      z-index: 20;
+      transition: opacity 2s ease-in-out;
+    }
+  </style>
+
+  <script src="https://cdn.jsdelivr.net/npm/@mediapipe/holistic/holistic.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/@mediapipe/drawing_utils/drawing_utils.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/@mediapipe/camera_utils/camera_utils.js"></script>
+</head>
+<body>
+
+<canvas id="canvas"></canvas>
+<div class="text-sequence" id="textDisplay">접속 준비 중...</div>
+<div class="fade" id="fadeOut"></div>
+
+<script>
+  const canvas = document.getElementById('canvas');
+  const ctx = canvas.getContext('2d');
+  const textDisplay = document.getElementById('textDisplay');
+  const fadeOut = document.getElementById('fadeOut');
+
+  function resizeCanvas() {
+    canvas.width = window.innerWidth;
+    canvas.height = window.innerHeight;
+  }
+  window.addEventListener('resize', resizeCanvas);
+  resizeCanvas();
+
+  let lastResults = null;
+
+  const holistic = new Holistic({
+    locateFile: (file) => `https://cdn.jsdelivr.net/npm/@mediapipe/holistic/${file}`
+  });
+
+  holistic.setOptions({
+    modelComplexity: 1,
+    smoothLandmarks: true,
+    refineFaceLandmarks: true,
+    minDetectionConfidence: 0.5,
+    minTrackingConfidence: 0.5
+  });
+
+  holistic.onResults((results) => {
+    lastResults = results;
+  });
+
+  function drawLoop() {
+    requestAnimationFrame(drawLoop);
+    if (!lastResults) return;
+
+    ctx.clearRect(0, 0, canvas.width, canvas.height);
+    ctx.save();
+    ctx.translate(canvas.width, 0);
+    ctx.scale(-1, 1);
+
+    const results = lastResults;
+
+    if (results.faceLandmarks) {
+      drawConnectors(ctx, results.faceLandmarks, FACEMESH_TESSELATION, {
+        color: '#ff2d2d',
+        lineWidth: 0.5
+      });
+    }
+
+    const drawHand = (landmarks) => {
+      if (!landmarks) return;
+      drawConnectors(ctx, landmarks, HAND_CONNECTIONS, {
+        color: '#ff2d2d',
+        lineWidth: 2
+      });
+      drawLandmarks(ctx, landmarks, {
+        color: '#ffffff',
+        fillColor: '#ff2d2d',
+        radius: 3
+      });
+    };
+
+    drawHand(results.leftHandLandmarks);
+    drawHand(results.rightHandLandmarks);
+
+    ctx.restore();
+  }
+
+  drawLoop();
+
+  const videoElement = document.createElement('video');
+  videoElement.style.display = 'none';
+  document.body.appendChild(videoElement);
+
+  const camera = new Camera(videoElement, {
+    onFrame: async () => {
+      await holistic.send({ image: videoElement });
+    },
+    width: 960,
+    height: 540
+  });
+
+  camera.start();
+
+  const messages = [
+    "생체 인식 프로토콜 가동 중...",
+    "시선 고정 확인...",
+    "식별 완료. EFG 접근 권한 승인됨"
+  ];
+
+  messages.forEach((msg, i) => {
+    setTimeout(() => {
+      textDisplay.innerText = msg;
+      textDisplay.style.opacity = 1;
+      setTimeout(() => textDisplay.style.opacity = 0, 1800);
+    }, 2000 * i);
+  });
+
+  setTimeout(() => {
+    fadeOut.style.opacity = 1;
+  }, 8000);
+
+  setTimeout(() => {
+    window.location.href = "fotal.html";
+  }, 10000);
+</script>
+
+</body>
+</html>

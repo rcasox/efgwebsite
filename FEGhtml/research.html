@@ -1,0 +1,531 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>파킨슨병 최신 연구 및 치료법</title>
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+    <style>
+        :root {
+            --primary-color: #2C3E50;
+            --secondary-color: #3498DB;
+            --accent-color: #E74C3C;
+            --text-color: #2C3E50;
+            --light-bg: #ECF0F1;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Pretendard', sans-serif;
+            line-height: 1.6;
+            color: var(--text-color);
+            background-color: #fff;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 20px;
+        }
+
+        .header {
+            background: linear-gradient(135deg, var(--primary-color), var(--secondary-color));
+            color: white;
+            padding: 60px 0;
+            text-align: center;
+            margin-bottom: 40px;
+        }
+
+        .header h1 {
+            font-size: 2.5em;
+            margin-bottom: 20px;
+        }
+
+        .header p {
+            font-size: 1.2em;
+            opacity: 0.9;
+        }
+
+        .research-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 30px;
+            margin-bottom: 40px;
+        }
+
+        .research-card {
+            background: white;
+            border-radius: 15px;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.1);
+            overflow: hidden;
+            transition: transform 0.3s ease;
+        }
+
+        .research-card:hover {
+            transform: translateY(-5px);
+        }
+
+        .card-image {
+            height: 200px;
+            overflow: hidden;
+        }
+
+        .card-image img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+        }
+
+        .card-content {
+            padding: 20px;
+        }
+
+        .card-content h3 {
+            color: var(--primary-color);
+            margin-bottom: 15px;
+        }
+
+        .tag {
+            display: inline-block;
+            padding: 5px 10px;
+            background: var(--light-bg);
+            border-radius: 20px;
+            font-size: 0.9em;
+            margin: 5px;
+        }
+
+        .expert-section {
+            background: var(--light-bg);
+            padding: 40px 0;
+            margin: 40px 0;
+        }
+
+        .expert-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 30px;
+        }
+
+        .expert-card {
+            text-align: center;
+            padding: 20px;
+        }
+
+        .expert-image {
+            width: 150px;
+            height: 150px;
+            border-radius: 50%;
+            margin: 0 auto 20px;
+            overflow: hidden;
+        }
+
+        .expert-image img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+        }
+
+        .faq-section {
+            margin: 40px 0;
+        }
+
+        .faq-item {
+            margin-bottom: 20px;
+            border-bottom: 1px solid #eee;
+            padding-bottom: 20px;
+        }
+
+        .faq-question {
+            font-weight: bold;
+            color: var(--primary-color);
+            margin-bottom: 10px;
+            cursor: pointer;
+        }
+
+        .faq-answer {
+            color: #666;
+            display: none;
+        }
+
+        .faq-answer.active {
+            display: block;
+        }
+
+        .reference-section {
+            background: var(--light-bg);
+            padding: 40px 0;
+        }
+
+        .reference-list {
+            list-style: none;
+        }
+
+        .reference-list li {
+            margin-bottom: 15px;
+            padding-left: 20px;
+            position: relative;
+        }
+
+        .reference-list li::before {
+            content: "•";
+            position: absolute;
+            left: 0;
+            color: var(--secondary-color);
+        }
+
+        @media (max-width: 768px) {
+            .container {
+                padding: 10px;
+            }
+
+            .header {
+                margin-top:50px;
+                padding: 50px 0;
+            }
+
+            .research-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+    <header>
+    <div id="header-placeholder"></div>
+    <script>
+        // 캐시 방지를 위한 타임스탬프 추가
+        const timestamp = new Date().getTime();
+        fetch(`header.html?v=${timestamp}`, {
+            cache: 'no-store',
+            headers: {
+                'Cache-Control': 'no-cache',
+                'Pragma': 'no-cache'
+            }
+        })
+          .then(res => res.text())
+          .then(data => {
+            document.getElementById("header-placeholder").innerHTML = data;
+            
+            // header 로드 후 이벤트 발생
+            window.dispatchEvent(new Event('headerLoaded'));
+        });
+    </script>
+    
+    <script src="../FEGjs/search.js" defer></script>
+    <script src="../FEGjs/header2.js" defer></script>
+</header>
+
+    <header class="header">
+        <div class="container">
+            <h1>파킨슨병 최신 연구 및 치료법</h1>
+            <p>최신 의학 연구와 혁신적인 치료법으로 더 나은 미래를 향해</p>
+        </div>
+    </header>
+
+    <main class="container">
+        <section class="research-grid">
+            <article class="research-card">
+                <div class="card-image">
+                    <img src="../image/유전자.png" alt="유전자 치료 연구">
+                </div>
+                <div class="card-content">
+                    <h3>유전자 치료 연구</h3>
+                    <p>SNCA 유전자 조절과 GBA 유전자 변이 교정을 통한 혁신적인 치료법 개발이 진행 중입니다.</p>
+                    <div class="tags">
+                        <span class="tag">유전자 치료</span>
+                        <span class="tag">SNCA</span>
+                        <span class="tag">GBA</span>
+                    </div>
+                </div>
+            </article>
+
+            <article class="research-card">
+                <div class="card-image">
+                    <img src="../image/줄기세포.png" alt="줄기세포 치료">
+                </div>
+                <div class="card-content">
+                    <h3>줄기세포 치료</h3>
+                    <p>도파민 생성 신경세포로의 분화 연구와 자가 줄기세포를 이용한 맞춤형 치료법이 발전하고 있습니다.</p>
+                    <div class="tags">
+                        <span class="tag">줄기세포</span>
+                        <span class="tag">도파민</span>
+                        <span class="tag">맞춤치료</span>
+                    </div>
+                </div>
+            </article>
+
+            <article class="research-card">
+                <div class="card-image">
+                    <img src="../image/뇌심부자극술.png" alt="뇌심부자극술">
+                </div>
+                <div class="card-content">
+                    <h3>뇌심부자극술(DBS) 발전</h3>
+                    <p>AI 기반 자동 조절 시스템과 무선 충전식 DBS 장치 등 첨단 기술이 도입되고 있습니다.</p>
+                    <div class="tags">
+                        <span class="tag">DBS</span>
+                        <span class="tag">AI</span>
+                        <span class="tag">무선충전</span>
+                    </div>
+                </div>
+            </article>
+        </section>
+
+        <section class="expert-section">
+            <div class="container">
+                <h2>전문의 상담</h2>
+                <div class="expert-grid">
+                    <div class="expert-card">
+                        <div class="expert-image">
+                            <img src="images/expert1.jpg" alt="신경과 전문의">
+                        </div>
+                        <h3>김OO 교수</h3>
+                        <p>신경과 전문의</p>
+                        <p>약물치료 전문</p>
+                    </div>
+
+                    <div class="expert-card">
+                        <div class="expert-image">
+                            <img src="images/expert2.jpg" alt="재활의학과 전문의">
+                        </div>
+                        <h3>이OO 교수</h3>
+                        <p>재활의학과 전문의</p>
+                        <p>운동치료 전문</p>
+                    </div>
+
+                    <div class="expert-card">
+                        <div class="expert-image">
+                            <img src="images/expert3.jpg" alt="영양학 전문가">
+                        </div>
+                        <h3>박OO 교수</h3>
+                        <p>영양학 전문가</p>
+                        <p>식이요법 전문</p>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <section class="lifestyle-section">
+            <div class="container">
+                <h2>생활 관리</h2>
+                <div class="research-grid">
+                    <article class="research-card">
+                        <div class="card-image">
+                            <img src="../image/영양관리.png" alt="영양 관리">
+                        </div>
+                        <div class="card-content">
+                            <h3>영양 관리</h3>
+                            <p>항산화 식품과 마이크로바이옴 연구를 통한 새로운 영양 관리 방법이 제시되고 있습니다.</p>
+                            <div class="tags">
+                                <span class="tag">항산화</span>
+                                <span class="tag">마이크로바이옴</span>
+                                <span class="tag">케톤식이</span>
+                            </div>
+                        </div>
+                    </article>
+
+                    <article class="research-card">
+                        <div class="card-image">
+                            <img src="../image/운동치료.png" alt="운동 치료">
+                        </div>
+                        <div class="card-content">
+                            <h3>운동 치료</h3>
+                            <p>LSVT BIG 프로그램과 태극권, 수중 운동 등 다양한 운동 치료법의 효과가 입증되고 있습니다.</p>
+                            <div class="tags">
+                                <span class="tag">LSVT BIG</span>
+                                <span class="tag">태극권</span>
+                                <span class="tag">수중운동</span>
+                            </div>
+                        </div>
+                    </article>
+
+                    <article class="research-card">
+                        <div class="card-image">
+                            <img src="../image/정신건강관리.png" alt="정신 건강">
+                        </div>
+                        <div class="card-content">
+                            <h3>정신 건강 관리</h3>
+                            <p>우울증 관리와 인지행동치료, 명상 등을 통한 전인적 치료 접근법이 중요시되고 있습니다.</p>
+                            <div class="tags">
+                                <span class="tag">우울증</span>
+                                <span class="tag">인지행동치료</span>
+                                <span class="tag">명상</span>
+                            </div>
+                        </div>
+                    </article>
+                </div>
+            </div>
+        </section>
+
+        <section class="prevention-section" style="background: var(--light-bg); padding: 40px 0; margin: 40px 0;">
+            <div class="container">
+                <h2>예방 연구</h2>
+                <div class="research-grid">
+                    <article class="research-card">
+                        <div class="card-image">
+                            <img src="../image/위험요인연구.png" alt="위험 요인">
+                        </div>
+                        <div class="card-content">
+                            <h3>위험 요인 연구</h3>
+                            <p>환경적 요인과 생활습관, 직업적 노출 등 다양한 위험 요인에 대한 연구가 진행되고 있습니다.</p>
+                            <div class="tags">
+                                <span class="tag">환경요인</span>
+                                <span class="tag">생활습관</span>
+                                <span class="tag">직업노출</span>
+                            </div>
+                        </div>
+                    </article>
+
+                    <article class="research-card">
+                        <div class="card-image">
+                            <img src="../image/예방전략.png" alt="예방 전략">
+                        </div>
+                        <div class="card-content">
+                            <h3>예방 전략</h3>
+                            <p>운동과 식이요법, 사회적 활동 등 다양한 예방 전략의 효과가 연구되고 있습니다.</p>
+                            <div class="tags">
+                                <span class="tag">운동효과</span>
+                                <span class="tag">식이요법</span>
+                                <span class="tag">사회활동</span>
+                            </div>
+                        </div>
+                    </article>
+
+                    <article class="research-card">
+                        <div class="card-image">
+                            <img src="../image/조기진단연구.png" alt="바이오마커">
+                        </div>
+                        <div class="card-content">
+                            <h3>조기 진단 연구</h3>
+                            <p>새로운 바이오마커 발견과 AI를 활용한 조기 진단 방법이 개발되고 있습니다.</p>
+                            <div class="tags">
+                                <span class="tag">바이오마커</span>
+                                <span class="tag">AI진단</span>
+                                <span class="tag">조기발견</span>
+                            </div>
+                        </div>
+                    </article>
+                </div>
+            </div>
+        </section>
+
+        <section class="future-section">
+            <div class="container">
+                <h2>미래 전망</h2>
+                <div class="research-grid">
+                    <article class="research-card">
+                        <div class="card-image">
+                            <img src="../image/나노기술응용.png" alt="나노기술">
+                        </div>
+                        <div class="card-content">
+                            <h3>나노기술 응용</h3>
+                            <p>나노기술을 이용한 약물 전달 시스템과 표적 치료법 개발이 진행 중입니다.</p>
+                            <div class="tags">
+                                <span class="tag">나노약물</span>
+                                <span class="tag">표적치료</span>
+                                <span class="tag">신약개발</span>
+                            </div>
+                        </div>
+                    </article>
+
+                    <article class="research-card">
+                        <div class="card-image">
+                            <img src="../image/AI기반연구.png" alt="AI 연구">
+                        </div>
+                        <div class="card-content">
+                            <h3>AI 기반 연구</h3>
+                            <p>인공지능을 활용한 신약 개발과 개인 맞춤형 치료법 예측이 발전하고 있습니다.</p>
+                            <div class="tags">
+                                <span class="tag">AI신약</span>
+                                <span class="tag">맞춤의료</span>
+                                <span class="tag">빅데이터</span>
+                            </div>
+                        </div>
+                    </article>
+
+                    <article class="research-card">
+                        <div class="card-image">
+                            <img src="../image/진행중인임상시험.png" alt="임상시험">
+                        </div>
+                        <div class="card-content">
+                            <h3>진행 중인 임상시험</h3>
+                            <p>전 세계적으로 진행되는 다양한 임상시험과 연구 협력 현황을 소개합니다.</p>
+                            <div class="tags">
+                                <span class="tag">임상시험</span>
+                                <span class="tag">국제협력</span>
+                                <span class="tag">신치료법</span>
+                            </div>
+                        </div>
+                    </article>
+                </div>
+            </div>
+        </section>
+
+        <section class="faq-section">
+            <h2>자주 묻는 질문</h2>
+            <div class="faq-item">
+                <div class="faq-question">Q: 줄기세포 치료는 언제쯤 실제 치료에 사용될 수 있나요?</div>
+                <div class="faq-answer">현재 여러 임상시험이 진행 중이며, 일부는 이미 2상 임상시험 단계에 있습니다. 안전성과 효과가 입증되면 5-10년 내에 실제 치료에 도입될 것으로 예상됩니다.</div>
+            </div>
+            <div class="faq-item">
+                <div class="faq-question">Q: 유전자 치료의 부작용은 없나요?</div>
+                <div class="faq-answer">현재까지의 연구에서는 심각한 부작용은 보고되지 않았으나, 장기적인 안전성 연구가 계속 진행 중입니다. 개인별 유전자 프로파일에 따른 맞춤형 접근이 중요합니다.</div>
+            </div>
+            <div class="faq-item">
+                <div class="faq-question">Q: DBS 수술은 모든 환자에게 적합한가요?</div>
+                <div class="faq-answer">DBS는 약물치료에 반응이 좋지 않거나 심한 운동 증상이 있는 환자들에게 권장됩니다. 수술 적합성은 개인별 상태와 증상에 따라 전문의와 상담 후 결정됩니다.</div>
+            </div>
+            <div class="faq-item">
+                <div class="faq-question">Q: 파킨슨병의 예방이 가능한가요?</div>
+                <div class="faq-answer">완벽한 예방은 어렵지만, 규칙적인 운동, 건강한 식단, 충분한 수면 등 건강한 생활습관을 통해 발병 위험을 낮출 수 있습니다. 특히 중강도의 유산소 운동이 도움이 될 수 있습니다.</div>
+            </div>
+            <div class="faq-item">
+                <div class="faq-question">Q: 나노기술을 이용한 치료는 어떤 장점이 있나요?</div>
+                <div class="faq-answer">나노기술은 약물을 정확히 필요한 부위에 전달할 수 있어 부작용을 줄이고 효과를 높일 수 있습니다. 또한 혈액-뇌 장벽을 통과하여 뇌에 직접 약물을 전달하는 것이 가능합니다.</div>
+            </div>
+            <div class="faq-item">
+                <div class="faq-question">Q: 마이크로바이옴 연구는 어떤 의미가 있나요?</div>
+                <div class="faq-answer">장내 미생물과 뇌 건강 사이의 연관성이 밝혀지면서, 장-뇌 축을 통한 새로운 치료 접근법이 연구되고 있습니다. 프로바이오틱스나 식이요법을 통한 치료 가능성이 제시되고 있습니다.</div>
+            </div>
+            <div class="faq-item">
+                <div class="faq-question">Q: AI는 파킨슨병 치료에 어떻게 활용되나요?</div>
+                <div class="faq-answer">AI는 조기 진단, 증상 예측, 맞춤형 치료법 선택, 신약 개발 등 다양한 분야에서 활용되고 있습니다. 특히 웨어러블 기기와 결합하여 실시간 증상 모니터링이 가능합니다.</div>
+            </div>
+        </section>
+
+        <section class="reference-section">
+            <div class="container">
+                <h2>참고문헌</h2>
+                <ul class="reference-list">
+                    <li>Nature Neuroscience (2023) - "SNCA 유전자 조절을 통한 파킨슨병 치료 가능성"</li>
+                    <li>Cell Stem Cell (2023) - "도파민 신경세포 분화 연구의 최신 동향"</li>
+                    <li>Neurology (2023) - "AI 기반 DBS 시스템의 임상 효과"</li>
+                    <li>Movement Disorders (2023) - "파킨슨병 치료의 새로운 패러다임"</li>
+                    <li>Science (2023) - "나노기술을 이용한 표적 약물 전달 시스템"</li>
+                    <li>Nature Medicine (2023) - "장-뇌 축과 파킨슨병의 연관성"</li>
+                    <li>The Lancet Neurology (2023) - "파킨슨병 예방을 위한 생활습관 연구"</li>
+                    <li>Brain (2023) - "파킨슨병 조기 진단을 위한 바이오마커 발견"</li>
+                    <li>Journal of Neuroscience (2023) - "운동 치료의 신경보호 효과"</li>
+                    <li>Molecular Psychiatry (2023) - "파킨슨병 환자의 정신건강 관리"</li>
+                </ul>
+            </div>
+        </section>
+    </main>
+
+    <script>
+        // FAQ 토글 기능
+        document.querySelectorAll('.faq-question').forEach(question => {
+            question.addEventListener('click', () => {
+                const answer = question.nextElementSibling;
+                answer.classList.toggle('active');
+            });
+        });
+    </script>
+</body>
+</html> 

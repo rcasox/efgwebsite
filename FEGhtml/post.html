@@ -1,0 +1,35 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>게시글 보기</title>
+  <link rel="stylesheet" href="../css/post.css" />
+  <script defer src="../js/post.js"></script>
+</head>
+<body>
+  <main class="post-container">
+    <article class="post-content">
+      <h1 id="post-title"></h1>
+      <div class="post-meta">
+        <span id="post-author"></span>
+        <span id="post-date"></span>
+      </div>
+      <p id="post-body"></p>
+      <div class="likes">
+        <button id="like-button">❤️ 좋아요 (<span id="like-count">0</span>)</button>
+      </div>
+    </article>
+
+    <section class="comments">
+      <h2>💬 댓글</h2>
+      <div id="comment-list"></div>
+      <form id="comment-form">
+        <input type="text" id="comment-author" placeholder="작성자" required />
+        <textarea id="comment-text" placeholder="댓글을 입력하세요" required></textarea>
+        <button type="submit">댓글 작성</button>
+      </form>
+    </section>
+  </main>
+</body>
+</html>

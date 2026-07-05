@@ -1,0 +1,202 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>인재채용 - EFG</title>
+    <link rel="stylesheet" href="../FEGcss/header.css">
+    <link rel="stylesheet" href="../FEGcss/footer.css">
+    <style>
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            line-height: 1.6;
+            color: #2c3e50;
+            background-color: #f8f9fa;
+        }
+        .careers-container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 60px 20px;
+        }
+        .careers-header {
+            text-align: center;
+            margin-bottom: 60px;
+            padding: 40px 0;
+            background: white;
+            border-radius: 8px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+        }
+        .careers-header h1 {
+            color: #2c3e50;
+            font-size: 2.8em;
+            margin-bottom: 20px;
+            font-weight: 300;
+        }
+        .careers-header p {
+            color: #7f8c8d;
+            font-size: 1.2em;
+            max-width: 600px;
+            margin: 0 auto;
+        }
+        .careers-content {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 40px;
+            margin-bottom: 60px;
+        }
+        .careers-section {
+            background: white;
+            padding: 40px;
+            border-radius: 8px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+            border: none;
+        }
+        .careers-section h2 {
+            color: #34495e;
+            margin-bottom: 25px;
+            font-size: 1.6em;
+            font-weight: 500;
+            border-bottom: 2px solid #3498db;
+            padding-bottom: 10px;
+        }
+        .careers-section p {
+            color: #555;
+            margin-bottom: 15px;
+            font-size: 1.1em;
+        }
+        .careers-section ul {
+            color: #555;
+            font-size: 1.1em;
+        }
+        .careers-section li {
+            margin-bottom: 8px;
+            padding-left: 20px;
+            position: relative;
+        }
+        .careers-section li:before {
+            content: "•";
+            color: #3498db;
+            font-weight: bold;
+            position: absolute;
+            left: 0;
+        }
+        .position-card {
+            background: white;
+            color: #2c3e50;
+            padding: 40px;
+            border-radius: 8px;
+            text-align: center;
+            grid-column: 1 / -1;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+            border-left: 4px solid #3498db;
+        }
+        .position-card h2 {
+            color: #34495e;
+            margin-bottom: 30px;
+            font-size: 1.6em;
+            font-weight: 500;
+        }
+        .position-item {
+            margin: 20px 0;
+            padding: 20px;
+            background: #f8f9fa;
+            border-radius: 8px;
+            border: 1px solid #e9ecef;
+            text-align: left;
+        }
+        .position-item h3 {
+            color: #34495e;
+            margin-bottom: 15px;
+            font-size: 1.3em;
+            font-weight: 500;
+        }
+        .position-item p {
+            color: #555;
+            margin: 8px 0;
+        }
+        .position-item strong {
+            color: #3498db;
+        }
+        .back-btn {
+            display: inline-block;
+            background: #3498db;
+            color: white;
+            padding: 15px 30px;
+            text-decoration: none;
+            border-radius: 6px;
+            margin-top: 25px;
+            transition: all 0.3s ease;
+            font-weight: 500;
+            border: none;
+        }
+        .back-btn:hover {
+            background: #2980b9;
+            transform: translateY(-2px);
+            box-shadow: 0 4px 15px rgba(52, 152, 219, 0.3);
+        }
+        @media (max-width: 768px) {
+            .careers-content {
+                grid-template-columns: 1fr;
+            }
+            .careers-container {
+                padding: 40px 15px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="careers-container">
+        <div class="careers-header">
+            <h1>인재채용</h1>
+            <p>EFG와 함께 성장할 열정적인 인재를 찾고 있습니다.</p>
+        </div>
+        
+        <div class="careers-content">
+            <div class="careers-section">
+                <h2>EFG 인재상</h2>
+                <ul>
+                    <li>창의적이고 혁신적인 사고를 가진 분</li>
+                    <li>팀워크와 협력을 중시하는 분</li>
+                    <li>지속적인 학습과 성장을 추구하는 분</li>
+                    <li>사용자 중심의 서비스를 만드는 분</li>
+                    <li>도전 정신과 열정을 가진 분</li>
+                </ul>
+            </div>
+            
+            <div class="careers-section">
+                <h2>복리후생</h2>
+                <ul>
+                    <li>경쟁력 있는 연봉 및 성과급</li>
+                    <li>4대보험 및 퇴직연금</li>
+                    <li>연차휴가 및 반차제도</li>
+                    <li>교육비 지원 및 자기계발 지원</li>
+                    <li>건강검진 및 각종 경조사 지원</li>
+                </ul>
+            </div>
+        </div>
+        
+        <div class="position-card">
+            <h2>채용 포지션</h2>
+            <div class="position-item">
+                <h3>웹 개발자 (신입/경력)</h3>
+                <p><strong>담당업무:</strong> 웹 서비스 개발 및 유지보수</p>
+                <p><strong>자격요건:</strong> HTML, CSS, JavaScript, React 등 웹 기술 숙련자</p>
+                <p><strong>우대사항:</strong> 게임 개발 경험, Firebase 경험</p>
+            </div>
+            <div class="position-item">
+                <h3>게임 개발자 (신입/경력)</h3>
+                <p><strong>담당업무:</strong> 웹 기반 게임 개발 및 최적화</p>
+                <p><strong>자격요건:</strong> 게임 개발 경험, JavaScript/Canvas API 숙련자</p>
+                <p><strong>우대사항:</strong> 물리 엔진, 애니메이션 개발 경험</p>
+            </div>
+            <div class="position-item">
+                <h3>UI/UX 디자이너 (경력)</h3>
+                <p><strong>담당업무:</strong> 사용자 인터페이스 및 경험 디자인</p>
+                <p><strong>자격요건:</strong> 3년 이상의 UI/UX 디자인 경험</p>
+                <p><strong>우대사항:</strong> 게임 UI 디자인 경험, 프로토타이핑 도구 숙련</p>
+            </div>
+            <a href="javascript:history.back()" class="back-btn">← 뒤로 가기</a>
+        </div>
+    </div>
+</body>
+</html>

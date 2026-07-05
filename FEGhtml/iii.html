@@ -1,0 +1,177 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+    <meta charset="UTF-8" />
+    <title>자주 묻는 질문</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+     <link rel="stylesheet" href="../FEGcss/footer.css">
+    <link rel="stylesheet" href="../FEGcss/header.css">
+
+    <style>
+        body {
+          font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+          background-color: #f4f6f8;
+          margin: 0;
+          padding: 0;
+        }
+        
+        /* ✅ 본문이 고정 헤더 아래로 밀리도록 보정 */
+        header + .faq-container {
+                    padding: 0 5% 0px 5%;
+        }
+
+        
+
+        .faq-container {
+          max-width: 700px;
+          margin: 0 auto;
+          padding:10%;
+          padding-top:60px;
+        }
+
+        .faq-title {
+          font-size: 28px;
+          font-weight: bold;
+          margin-bottom: 24px;
+        }
+
+          @media (max-width: 768px) {
+          header + .faq-container {
+            margin-top: 65px;
+          }
+          }
+        .accordion-item {
+          background: #fff;
+          border-radius: 10px;
+          margin-bottom: 12px;
+          box-shadow: 0 2px 6px rgba(0, 0, 0, 0.05);
+          overflow: hidden;
+          border: 1px solid #ddd;
+        }
+
+        .accordion-header {
+          padding: 18px 24px;
+          cursor: pointer;
+          font-weight: bold;
+          background: #f0f2f5;
+          border: none;
+          width: 100%;
+          text-align: left;
+          font-size: 16px;
+          transition: background 0.2s ease;
+        }
+
+        .accordion-header:hover {
+          background: #e3e6ea;
+        }
+
+        .accordion-content {
+          padding: 0 24px;
+          max-height: 0;
+          overflow: hidden;
+          transition: max-height 0.3s ease, opacity 0.3s ease;
+          opacity: 0;
+          background: #fff;
+        }
+
+        .accordion-item.active .accordion-content {
+          max-height: 200px;
+          opacity: 1;
+          padding: 16px 24px;
+        }
+
+        .accordion-content p {
+          margin: 0;
+          color: #333;
+        }
+    </style>
+</head>
+<body>
+
+<!-- ✅ 상단 헤더 -->
+<header>
+    <div id="header-placeholder"></div>
+    <script>
+        // 캐시 방지를 위한 타임스탬프 추가
+        const timestamp = new Date().getTime();
+        fetch(`header.html?v=${timestamp}`, {
+            cache: 'no-store',
+            headers: {
+                'Cache-Control': 'no-cache',
+                'Pragma': 'no-cache'
+            }
+        })
+          .then(res => res.text())
+          .then(data => {
+            document.getElementById("header-placeholder").innerHTML = data;
+            
+            // header 로드 후 이벤트 발생
+            window.dispatchEvent(new Event('headerLoaded'));
+        });
+    </script>
+    
+    <script src="../FEGjs/search.js" defer></script>
+    <script src="../FEGjs/header2.js" defer></script>
+</header>
+
+<div class="faq-container" style="padding-top:50px">
+    <div class="faq-title">자주 묻는 질문</div>
+
+    <div class="accordion-item">
+        <button class="accordion-header">게임은 모바일로도 되나요?</button>
+        <div class="accordion-content"><p>현재는 PC에서만 지원됩니다.</p></div>
+    </div>
+
+    <div class="accordion-item">
+        <button class="accordion-header">문의하면 언제 답변 오나요?</button>
+        <div class="accordion-content"><p>보통 1~2 영업일 이내 회신됩니다.</p></div>
+    </div>
+
+    <div class="accordion-item">
+        <button class="accordion-header">문의 내용은 어디서 확인하나요?</button>
+        <div class="accordion-content"><p>입력하신 이메일로 답변이 발송됩니다.</p></div>
+    </div>
+
+    <div class="accordion-item">
+        <button class="accordion-header">다른 게임은 출시 예정인가요?</button>
+        <div class="accordion-content"><p>현재 신규 콘텐츠를 준비 중입니다.</p></div>
+    </div>
+
+    <div class="accordion-item">
+        <button class="accordion-header">문의 내용 수정은 가능한가요?</button>
+        <div class="accordion-content"><p>재문의 시 이전 내용을 함께 적어주세요.</p></div>
+    </div>
+</div>
+
+ <div id="footer-placeholder"></div>
+    <script>
+        fetch("../FEGhtml/footer.html") 
+          .then(res => res.text())
+          .then(data => {
+            document.getElementById("footer-placeholder").innerHTML = data;
+          });
+    </script>
+
+<script>
+    document.addEventListener("DOMContentLoaded", () => {
+      const headers = document.querySelectorAll(".accordion-header");
+
+      headers.forEach(header => {
+        header.addEventListener("click", () => {
+          const item = header.parentElement;
+          const isOpen = item.classList.contains("active");
+
+          // 모든 아코디언 닫기
+          document.querySelectorAll(".accordion-item").forEach(i =>
+            i.classList.remove("active")
+          );
+
+          // 클릭한 것만 열기
+          if (!isOpen) item.classList.add("active");
+        });
+      });
+    });
+</script>
+
+</body>
+</html>

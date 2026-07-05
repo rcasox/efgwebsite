@@ -1,0 +1,776 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+    <meta charset="UTF-8">
+    <title>스키 재활 게임</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <!-- Three.js 라이브러리 (최신 버전) -->
+    <script src="https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/@mediapipe/pose/pose.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/@mediapipe/hands/hands.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/@mediapipe/camera_utils/camera_utils.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/@mediapipe/drawing_utils/drawing_utils.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/9.6.10/firebase-app-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/9.6.10/firebase-firestore-compat.js"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;700&display=swap" rel="stylesheet">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            margin: 0;
+            font-family: 'Noto Sans KR', sans-serif;
+            overflow: hidden;
+            background: linear-gradient(45deg, #1a1a2e, #16213e, #1a1a2e);
+            color: #00fff2;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            height: 100vh;
+        }
+
+        .game-wrapper {
+            position: relative;
+            width: 1200px;
+            height: 800px;
+            border-radius: 20px;
+            overflow: hidden;
+            box-shadow: 0 0 50px rgba(0, 255, 255, 0.2);
+        }
+
+        /* Three.js 3D 배경 컨테이너 - 전체 화면 배경 레이어 */
+        #threejs-container {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            z-index: 1; /* 배경 레이어 */
+            pointer-events: none;
+            background: #87ceeb; /* 하늘색 배경 (Three.js가 로드되기 전에도 보이도록) */
+            overflow: hidden;
+        }
+        
+        /* 멀리 있는 산 실루엣 잔상 효과 */
+        .mountain-silhouette {
+            position: absolute;
+            bottom: 0;
+            left: 0;
+            width: 100%;
+            height: 60%;
+            z-index: 0; /* Three.js 배경보다 뒤 */
+            pointer-events: none;
+            overflow: hidden;
+        }
+        
+        .mountain-layer {
+            position: absolute;
+            bottom: 0;
+            width: 120%; /* 좌우로 약간 넓게 */
+            height: 100%;
+            opacity: 0.7; /* 더 선명하게 보이도록 */
+            filter: blur(1px);
+            will-change: transform; /* 성능 최적화 */
+        }
+        
+        /* 멀리 있는 산 (가장 뒤) */
+        .mountain-layer:nth-child(1) {
+            background: linear-gradient(to top, 
+                rgba(40, 50, 70, 0.8) 0%,
+                rgba(40, 50, 70, 0.5) 30%,
+                rgba(40, 50, 70, 0.2) 50%,
+                transparent 70%
+            );
+            clip-path: polygon(
+                0% 100%,
+                5% 85%,
+                12% 75%,
+                20% 70%,
+                28% 65%,
+                35% 60%,
+                42% 55%,
+                50% 50%,
+                58% 52%,
+                65% 55%,
+                72% 58%,
+                80% 62%,
+                88% 68%,
+                95% 75%,
+                100% 80%,
+                100% 100%
+            );
+            transform: translateX(-10%);
+            animation: mountainMove1 60s linear infinite;
+        }
+        
+        /* 중간 거리 산 */
+        .mountain-layer:nth-child(2) {
+            background: linear-gradient(to top, 
+                rgba(50, 60, 80, 0.9) 0%,
+                rgba(50, 60, 80, 0.6) 25%,
+                rgba(50, 60, 80, 0.3) 45%,
+                transparent 65%
+            );
+            clip-path: polygon(
+                0% 100%,
+                8% 80%,
+                15% 70%,
+                25% 65%,
+                35% 60%,
+                45% 55%,
+                55% 52%,
+                65% 50%,
+                75% 53%,
+                85% 58%,
+                92% 65%,
+                100% 72%,
+                100% 100%
+            );
+            transform: translateX(-5%);
+            animation: mountainMove2 45s linear infinite;
+        }
+        
+        /* 가까운 산 (가장 앞) */
+        .mountain-layer:nth-child(3) {
+            background: linear-gradient(to top, 
+                rgba(70, 70, 100, 0.6) 0%,
+                rgba(70, 70, 100, 0.3) 20%,
+                transparent 50%
+            );
+            clip-path: polygon(
+                0% 100%,
+                10% 75%,
+                20% 65%,
+                30% 60%,
+                40% 55%,
+                50% 50%,
+                60% 48%,
+                70% 50%,
+                80% 55%,
+                90% 62%,
+                100% 70%,
+                100% 100%
+            );
+            transform: translateX(0%);
+            animation: mountainMove3 30s linear infinite;
+        }
+        
+        /* 산 움직임 애니메이션 (속도에 따라 느리게 이동) */
+        @keyframes mountainMove1 {
+            0% { transform: translateX(-10%); }
+            100% { transform: translateX(10%); }
+        }
+        
+        @keyframes mountainMove2 {
+            0% { transform: translateX(-5%); }
+            100% { transform: translateX(15%); }
+        }
+        
+        @keyframes mountainMove3 {
+            0% { transform: translateX(0%); }
+            100% { transform: translateX(20%); }
+        }
+        
+        /* 게임 중일 때 산 움직임 가속 */
+        .game-wrapper.playing .mountain-layer:nth-child(1) {
+            animation-duration: 20s; /* 더 빠르게 */
+        }
+        
+        .game-wrapper.playing .mountain-layer:nth-child(2) {
+            animation-duration: 15s;
+        }
+        
+        .game-wrapper.playing .mountain-layer:nth-child(3) {
+            animation-duration: 10s;
+        }
+        
+        #threejs-container canvas {
+            display: block;
+            width: 100% !important;
+            height: 100% !important;
+            position: absolute;
+            top: 0;
+            left: 0;
+        }
+
+        /* 웹캠 비디오 - 우측 상단 작은 미러 창 */
+        video {
+            position: absolute;
+            top: 10px;
+            right: 10px;
+            width: 240px;
+            height: 180px;
+            object-fit: cover;
+            border-radius: 10px;
+            border: 3px solid rgba(0, 255, 255, 0.5);
+            box-shadow: 0 4px 20px rgba(0, 0, 0, 0.5);
+            z-index: 2; /* 웹캠 레이어 */
+            transform: scaleX(-1); /* 거울 모드 */
+        }
+
+        /* MediaPipe 캔버스 - 우측 상단 작은 미러 창 */
+        canvas {
+            position: absolute;
+            top: 10px;
+            right: 10px;
+            width: 240px;
+            height: 180px;
+            border-radius: 10px;
+            border: 3px solid rgba(0, 255, 255, 0.5);
+            box-shadow: 0 4px 20px rgba(0, 0, 0, 0.5);
+            z-index: 3; /* MediaPipe 레이어 (비디오 위) */
+            background: transparent;
+        }
+
+        .status-panel {
+            position: absolute;
+            top: 20px;
+            left: 50%;
+            transform: translateX(-50%);
+            background: rgba(0,0,0,0.7);
+            padding: 15px 30px;
+            border-radius: 50px;
+            display: flex;
+            align-items: center;
+            gap: 30px;
+            border: 2px solid rgba(0,255,255,0.3);
+            z-index: 10;
+        }
+
+        .status-item {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            font-size: 1.2em;
+            color: #00fff2;
+        }
+
+        #score, #timer {
+            font-size: 1.2em;
+            text-shadow: 0 0 10px rgba(0,255,255,0.5);
+        }
+
+        #retryBtn {
+            display: none;
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            padding: 20px 60px;
+            font-size: 1.5em;
+            background: linear-gradient(45deg, #00fff2, #0099ff);
+            color: #000;
+            border: none;
+            border-radius: 50px;
+            cursor: pointer;
+            transition: all 0.3s;
+            z-index: 10;
+            text-shadow: 0 0 5px rgba(0, 0, 0, 0.3);
+        }
+
+        #retryBtn:hover {
+            transform: translate(-50%, -50%) scale(1.1);
+            box-shadow: 0 0 30px rgba(0, 255, 242, 0.7);
+            background: linear-gradient(45deg, #00fff2, #00ccff, #0099ff);
+            background-size: 200% 200%;
+            animation: gradient 3s ease infinite;
+        }
+
+        @keyframes gradient {
+            0% { background-position: 0% 50%; }
+            50% { background-position: 100% 50%; }
+            100% { background-position: 0% 50%; }
+        }
+
+        #rankingBtn {
+            position: absolute;
+            top: 20px;
+            right: 20px;
+            padding: 10px 20px;
+            font-size: 1.2em;
+            background: rgba(0,0,0,0.7);
+            color: #00fff2;
+            border: 2px solid rgba(0,255,255,0.3);
+            border-radius: 50px;
+            cursor: pointer;
+            transition: all 0.3s;
+            z-index: 11;
+        }
+
+        #rankingBtn:hover {
+            background: rgba(0,255,255,0.1);
+            box-shadow: 0 0 20px rgba(0, 255, 242, 0.3);
+        }
+
+        #ranking {
+            position: absolute;
+            right: 20px;
+            top: 80px;
+            background: rgba(0,0,0,0.8);
+            padding: 20px;
+            border-radius: 15px;
+            min-width: 250px;
+            border: 2px solid rgba(0,255,255,0.3);
+            z-index: 10;
+            transform: translateX(120%);
+            transition: transform 0.3s ease;
+        }
+
+        #ranking.show {
+            transform: translateX(0);
+        }
+
+        .ranking-title {
+            color: #00fff2;
+            font-size: 1.3em;
+            margin-bottom: 15px;
+            text-align: center;
+            text-shadow: 0 0 10px rgba(0,255,255,0.5);
+        }
+
+        .ranking-item {
+            margin: 10px 0;
+            padding: 10px;
+            background: rgba(0,255,255,0.1);
+            border-radius: 8px;
+            transition: all 0.3s;
+        }
+
+        .ranking-item:hover {
+            background: rgba(0,255,255,0.15);
+            transform: translateX(10px);
+        }
+
+        #startScreen {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0,0,0,0.7);
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            z-index: 100;
+        }
+
+        #guideScreen {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100vh;
+            background: rgba(0,0,0,0.95);
+            display: none;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            z-index: 1000;
+            padding: 0;
+            opacity: 0;
+            transition: opacity 0.5s ease;
+        }
+
+        .guide-content {
+            max-width: 1000px;
+            width: 90%;
+            text-align: center;
+            background: rgba(0, 0, 0, 0.8);
+            padding: 40px;
+            border-radius: 20px;
+            border: 2px solid rgba(0, 255, 242, 0.3);
+            margin-bottom: 40px;
+            box-shadow: 0 0 50px rgba(0, 255, 242, 0.2);
+            backdrop-filter: blur(10px);
+            max-height: 80vh;
+            overflow-y: auto;
+        }
+
+        .guide-content::-webkit-scrollbar {
+            width: 10px;
+        }
+
+        .guide-content::-webkit-scrollbar-track {
+            background: rgba(0, 255, 242, 0.1);
+            border-radius: 5px;
+        }
+
+        .guide-content::-webkit-scrollbar-thumb {
+            background: rgba(0, 255, 242, 0.3);
+            border-radius: 5px;
+        }
+
+        .guide-content::-webkit-scrollbar-thumb:hover {
+            background: rgba(0, 255, 242, 0.5);
+        }
+
+        .guide-title {
+            font-size: 3em;
+            color: #00fff2;
+            margin-bottom: 40px;
+            text-shadow: 0 0 20px rgba(0, 255, 242, 0.5);
+            letter-spacing: 2px;
+        }
+
+        .guide-step {
+            margin: 30px 0;
+            font-size: 1.3em;
+            color: #fff;
+            line-height: 1.8;
+            text-align: left;
+            padding: 25px;
+            background: rgba(0, 255, 242, 0.1);
+            border-radius: 15px;
+            border: 1px solid rgba(0, 255, 242, 0.2);
+            transition: all 0.3s ease;
+        }
+
+        .guide-step:hover {
+            background: rgba(0, 255, 242, 0.15);
+            transform: translateX(10px);
+            box-shadow: 0 0 20px rgba(0, 255, 242, 0.3);
+        }
+
+        .guide-step span {
+            color: #00fff2;
+            font-weight: bold;
+            font-size: 1.2em;
+            display: block;
+            margin-bottom: 15px;
+            text-shadow: 0 0 5px rgba(0, 255, 242, 0.5);
+        }
+
+        #startBtn, #showGuideBtn {
+            padding: 20px 60px;
+            font-size: 1.5em;
+            background: linear-gradient(45deg, #00fff2, #0099ff);
+            border: none;
+            border-radius: 50px;
+            color: #000;
+            cursor: pointer;
+            transition: all 0.3s;
+            margin-top: 30px;
+            position: relative;
+            overflow: hidden;
+            text-shadow: 0 0 5px rgba(0, 0, 0, 0.3);
+        }
+
+        #startBtn:hover, #showGuideBtn:hover {
+            transform: scale(1.1);
+            box-shadow: 0 0 30px rgba(0, 255, 242, 0.7);
+            background: linear-gradient(45deg, #00fff2, #00ccff, #0099ff);
+            background-size: 200% 200%;
+            animation: gradient 3s ease infinite;
+        }
+
+        .game-title {
+            font-size: 4em;
+            background: linear-gradient(45deg, #00fff2, #0099ff);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            margin-bottom: 40px;
+            text-align: center;
+            text-shadow: 0 0 20px rgba(0,255,255,0.5);
+        }
+
+        #startBtn {
+            padding: 20px 60px;
+            font-size: 1.5em;
+            background: linear-gradient(45deg, #00fff2, #0099ff);
+            color: #000;
+            border: none;
+            border-radius: 50px;
+            cursor: pointer;
+            transition: all 0.3s;
+            margin-bottom: 20px;
+            text-shadow: 0 0 5px rgba(0, 0, 0, 0.3);
+        }
+
+        #startBtn:hover {
+            transform: scale(1.1);
+            box-shadow: 0 0 30px rgba(0, 255, 242, 0.7);
+            background: linear-gradient(45deg, #00fff2, #00ccff, #0099ff);
+            background-size: 200% 200%;
+            animation: gradient 3s ease infinite;
+        }
+        
+        /* 가이드 화면 스타일 */
+        #guideScreen {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100vh;
+            background: rgba(0,0,0,0.95);
+            display: none;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            z-index: 1000;
+            padding: 0;
+            opacity: 0;
+            transition: opacity 0.5s ease;
+        }
+        
+        .guide-content {
+            max-width: 1000px;
+            width: 90%;
+            text-align: center;
+            background: rgba(0, 0, 0, 0.8);
+            padding: 40px;
+            border-radius: 20px;
+            border: 2px solid rgba(0, 255, 242, 0.3);
+            margin-bottom: 40px;
+            box-shadow: 0 0 50px rgba(0, 255, 242, 0.2);
+            backdrop-filter: blur(10px);
+            max-height: 80vh;
+            overflow-y: auto;
+        }
+        
+        .guide-content::-webkit-scrollbar {
+            width: 10px;
+        }
+        
+        .guide-content::-webkit-scrollbar-track {
+            background: rgba(0, 255, 242, 0.1);
+            border-radius: 5px;
+        }
+        
+        .guide-content::-webkit-scrollbar-thumb {
+            background: rgba(0, 255, 242, 0.3);
+            border-radius: 5px;
+        }
+        
+        .guide-content::-webkit-scrollbar-thumb:hover {
+            background: rgba(0, 255, 242, 0.5);
+        }
+        
+        .guide-title {
+            font-size: 3em;
+            color: #00fff2;
+            margin-bottom: 40px;
+            text-shadow: 0 0 20px rgba(0, 255, 242, 0.5);
+            letter-spacing: 2px;
+        }
+        
+        .guide-step {
+            margin: 30px 0;
+            font-size: 1.3em;
+            color: #fff;
+            line-height: 1.8;
+            text-align: left;
+            padding: 25px;
+            background: rgba(0, 255, 242, 0.1);
+            border-radius: 15px;
+            border: 1px solid rgba(0, 255, 242, 0.2);
+            transition: all 0.3s ease;
+        }
+        
+        .guide-step:hover {
+            background: rgba(0, 255, 242, 0.15);
+            transform: translateX(10px);
+            box-shadow: 0 0 20px rgba(0, 255, 242, 0.3);
+        }
+        
+        .guide-step span {
+            color: #00fff2;
+            font-weight: bold;
+            font-size: 1.2em;
+            display: block;
+            margin-bottom: 15px;
+            text-shadow: 0 0 5px rgba(0, 255, 242, 0.5);
+        }
+        
+        #closeGuideBtn {
+            padding: 20px 60px;
+            font-size: 1.5em;
+            background: linear-gradient(45deg, #00fff2, #0099ff);
+            border: none;
+            border-radius: 50px;
+            color: #000;
+            cursor: pointer;
+            transition: all 0.3s;
+            margin-top: 30px;
+            position: relative;
+            overflow: hidden;
+            text-shadow: 0 0 5px rgba(0, 0, 0, 0.3);
+        }
+        
+        #closeGuideBtn:hover {
+            transform: scale(1.1);
+            box-shadow: 0 0 30px rgba(0, 255, 242, 0.7);
+            background: linear-gradient(45deg, #00fff2, #00ccff, #0099ff);
+            background-size: 200% 200%;
+            animation: gradient 3s ease infinite;
+        }
+
+        /* 모바일 반응형 스타일 */
+        @media screen and (max-width: 768px) {
+            body {
+                height: 100vh;
+                height: 100dvh; /* 동적 뷰포트 높이 */
+            }
+
+            .game-wrapper {
+                width: 100vw;
+                height: 100vh;
+                height: 100dvh;
+                border-radius: 0;
+            }
+
+            /* Three.js 배경은 전체 화면 유지 */
+            #threejs-container {
+                width: 100%;
+                height: 100%;
+            }
+
+            /* 모바일에서 작은 미러 창 크기 조정 */
+            video, canvas {
+                width: 160px;
+                height: 120px;
+                top: 10px;
+                right: 10px;
+            }
+
+            .status-panel {
+                top: 10px;
+                padding: 10px 15px;
+                font-size: 0.9em;
+                gap: 15px;
+            }
+
+            .status-item {
+                font-size: 0.9em;
+            }
+
+            #startScreen h1 {
+                font-size: 2em;
+            }
+
+            #startBtn {
+                padding: 15px 40px;
+                font-size: 1.2em;
+            }
+        }
+
+        @media screen and (max-width: 480px) {
+            /* 작은 모바일 화면에서 더 작은 미러 창 */
+            video, canvas {
+                width: 120px;
+                height: 90px;
+                top: 5px;
+                right: 5px;
+            }
+
+            .status-panel {
+                padding: 8px 12px;
+                font-size: 0.8em;
+                gap: 10px;
+            }
+
+            .status-item {
+                font-size: 0.8em;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="game-wrapper">
+        <!-- 멀리 있는 산 실루엣 잔상 -->
+        <div class="mountain-silhouette">
+            <div class="mountain-layer"></div>
+            <div class="mountain-layer"></div>
+            <div class="mountain-layer"></div>
+        </div>
+        
+        <!-- Three.js 3D 배경 -->
+        <div id="threejs-container"></div>
+        <video id="video" playsinline></video>
+        <canvas id="canvas"></canvas>
+        
+        <div class="status-panel">
+            <div class="status-item">
+                <span id="score">점수: 0</span>
+            </div>
+            <div class="status-item">
+                <span id="timer">남은 시간: 60초</span>
+            </div>
+        </div>
+
+        <div id="startScreen">
+            <h1 style="color: #00fff2; font-size: 3em; margin-bottom: 30px; text-shadow: 0 0 20px rgba(0,255,255,0.5);">
+                ⛷️ 스키 재활 게임
+            </h1>
+            <button id="startBtn">게임 시작하기</button>
+            <p style="color: #00fff2; font-size: 1.2em; text-align: center; margin-top: 20px;">
+                3D 설원에서 팔을 휘둘러 스키를 타며 재활 운동을 하세요!
+            </p>
+        </div>
+
+        <!-- 가이드 화면 -->
+        <div id="guideScreen">
+            <div class="guide-content">
+                <h2 class="guide-title">🎵 매트로놈 스쿼트 게임 가이드</h2>
+                
+                <div class="guide-step">
+                    <span>📱 1. 카메라 설정 및 위치 조정</span>
+                    • 카메라 권한을 허용하고 전신(머리부터 발끝까지)이 화면에 잘 보이도록 조정하세요<br>
+                    • 카메라에서 1.5~2m 정도 떨어져 서시고, 충분한 공간을 확보하세요<br>
+                    • 조명이 밝은 곳에서 플레이하면 더 정확한 인식이 가능합니다
+                </div>
+                
+                <div class="guide-step">
+                    <span>🦵 2. 올바른 스쿼트 자세</span>
+                    • 발을 어깨너비만큼 벌리고 발끝을 약간 바깥쪽으로 향하게 하세요<br>
+                    • 등은 곧게 펴고 가슴을 내밀어 올바른 자세를 유지하세요<br>
+                    • 무릎이 발끝을 넘지 않도록 주의하며 엉덩이를 뒤로 빼면서 앉으세요<br>
+                    • 허벅지가 바닥과 평행해질 때까지 내려가는 것이 이상적입니다
+                </div>
+                
+                <div class="guide-step">
+                    <span>🎵 3. 매트로놈 리듬 이해하기</span>
+                    • 게임이 시작되면 "삐-" 소리가 일정한 간격으로 울립니다<br>
+                    • 이 비프음이 매트로놈 박자입니다 (Easy: 40BPM, Normal: 60BPM, Hard: 80BPM)<br>
+                    • 박자 소리가 날 때 정확히 스쿼트를 **내려가는** 동작을 해야 합니다<br>
+                    • 올라가는 동작은 점수에 반영되지 않으니 주의하세요!
+                </div>
+                
+                <div class="guide-step">
+                    <span>⏰ 4. 타이밍과 점수 시스템</span>
+                    • **PERFECT 타이밍**: 박자와 완벽히 맞을 때 → 20점 × 난이도 배수<br>
+                    • **GOOD 타이밍**: 박자와 어느 정도 맞을 때 → 10점 × 난이도 배수<br>
+                    • 타이밍이 맞지 않으면 점수를 얻을 수 없습니다<br>
+                    • 무릎 각도가 120도 미만이 되어야 스쿼트로 인식됩니다
+                </div>
+                
+                <div class="guide-step">
+                    <span>🎯 5. 게임 플레이 팁</span>
+                    • 박자 소리를 잘 듣고 일정한 리듬감을 유지하세요<br>
+                    • 처음에는 Easy 모드로 연습한 후 점차 난이도를 높여보세요<br>
+                    • 급하게 하지 말고 정확한 자세와 타이밍에 집중하세요<br>
+                    • 화면의 포즈가 초록색으로 변하면 올바른 스쿼트 자세입니다
+                </div>
+                
+                <div class="guide-step">
+                    <span>🏆 6. 난이도별 특징</span>
+                    • **Easy**: 느린 리듬(40BPM), 넉넉한 타이밍 허용, 90초 플레이<br>
+                    • **Normal**: 보통 리듬(60BPM), 적당한 타이밍 허용, 60초 플레이, 1.5배 점수<br>
+                    • **Hard**: 빠른 리듬(80BPM), 정확한 타이밍 필요, 45초 플레이, 2배 점수
+                </div>
+            </div>
+            
+            <button id="closeGuideBtn">🎮 게임 시작하기</button>
+        </div>
+
+        <button id="retryBtn">다시 시작</button>
+        <button id="rankingBtn">랭킹 보기</button>
+        <div id="ranking"></div>
+    </div>
+
+    <script src="../sargamejs/스키.js"></script>
+</body>
+</html>

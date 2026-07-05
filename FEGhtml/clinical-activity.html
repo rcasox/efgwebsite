@@ -1,0 +1,525 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>EFG 임상 활동</title>
+
+    <!-- ✅ 공통 CSS -->
+    <link rel="stylesheet" href="../FEGcss/header.css" />
+    <link rel="stylesheet" href="../FEGcss/hero.css">
+    <link rel="stylesheet" href="../FEGcss/buttons.css">
+    <link rel="stylesheet" href="../FEGcss/cards.css">
+    <link rel="stylesheet" href="../FEGcss/images.css">
+    <link rel="stylesheet" href="../FEGcss/transitions.css">
+    <link rel="stylesheet" href="../FEGcss/footer.css">
+    <link rel="stylesheet" href="../FEGcss/search.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
+    <script src="../FEGjs/search.js"></script>
+
+    <!-- ✅ 전용 CSS -->
+    <style>
+        html {
+          scroll-behavior: smooth;
+        }
+
+        body {
+          font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+          margin: 0;
+          padding: 0;
+          background-color: #fff;
+          color: #333;
+          overflow-x: hidden;
+        }
+
+        .hero-banner {
+          background-image: url('../image/PC.png');
+          background-size: cover;
+          background-position: center;
+          padding: 80px 10% 80px;
+          color: #fff;
+          text-align: center;
+          position: relative;
+        }
+
+        .hero-banner::before {
+          content: '';
+          position: absolute;
+          top: 0;
+          left: 0;
+          right: 0;
+          bottom: 0;
+          background: rgba(0,0,0,0.5);
+          z-index: 1;
+        }
+
+        .hero-banner h1, .hero-banner p {
+          position: relative;
+          z-index: 2;
+        }
+
+        .hero-banner h1 {
+          font-size: 48px;
+          margin-bottom: 20px;
+        }
+
+      
+          /* PC: 헤더와 딱 붙이기 */
+        header + section.hero-banner {
+          margin-top: 0;
+        }
+
+
+           @media (max-width: 768px) {
+          header + section.hero-banner {
+            margin-top: 65px;
+          }
+          .hero-banner{
+            padding: 110px 10% 80px;
+          }
+          .content h2 {
+            font-size: 1.0em;
+          }
+          .content h3 {
+            font-size: 1.1em;
+          }
+          
+        }
+
+        .content {
+          padding: 60px 5%;
+          background-color: #fff;
+        }
+
+        /* 3열 그리드 레이아웃 */
+        .activity-grid {
+          display: grid;
+          grid-template-columns: repeat(3, 1fr);
+          gap: 30px;
+          margin-top: 40px;
+        }
+
+        .activity-card {
+          background: #fff;
+          border-radius: 12px;
+          overflow: hidden;
+          box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+          transition: transform 0.3s ease, box-shadow 0.3s ease;
+          cursor: pointer;
+        }
+
+        .activity-card:hover {
+          transform: translateY(-5px);
+          box-shadow: 0 8px 12px rgba(0, 0, 0, 0.15);
+        }
+
+        .activity-card-image {
+          width: 100%;
+          height: 250px;
+          object-fit: cover;
+          background-color: #e0e0e0;
+        }
+
+        .activity-card-title {
+          padding: 20px;
+          font-size: 1.1em;
+          font-weight: 600;
+          color: #333;
+          text-align: center;
+          min-height: 60px;
+          display: flex;
+          align-items: center;
+          justify-content: center;
+        }
+
+        .loading-container {
+          text-align: center;
+          padding: 60px 20px;
+        }
+
+        .loading-spinner {
+          border: 4px solid #f3f3f3;
+          border-top: 4px solid #3498db;
+          border-radius: 50%;
+          width: 50px;
+          height: 50px;
+          animation: spin 1s linear infinite;
+          margin: 0 auto 20px;
+        }
+
+        @keyframes spin {
+          0% { transform: rotate(0deg); }
+          100% { transform: rotate(360deg); }
+        }
+
+        .no-data {
+          text-align: center;
+          padding: 60px 20px;
+          color: #999;
+          font-size: 1.1em;
+        }
+
+        /* 모달 스타일 */
+        .activity-modal {
+          display: none;
+          position: fixed;
+          z-index: 10000;
+          left: 0;
+          top: 0;
+          width: 100%;
+          height: 100%;
+          background-color: rgba(0, 0, 0, 0.8);
+          overflow-y: auto;
+        }
+
+        .activity-modal-content {
+          background-color: #fff;
+          margin: 50px auto;
+          padding: 40px;
+          border-radius: 12px;
+          max-width: 900px;
+          width: 90%;
+          position: relative;
+          animation: modalFadeIn 0.3s ease;
+        }
+
+        @keyframes modalFadeIn {
+          from {
+            opacity: 0;
+            transform: translateY(-20px);
+          }
+          to {
+            opacity: 1;
+            transform: translateY(0);
+          }
+        }
+
+        .activity-modal-close {
+          display: block;
+          width: 100%;
+          text-align: right;
+          font-size: 28px;
+          font-weight: bold;
+          color: #999;
+          cursor: pointer;
+          transition: color 0.3s ease;
+          padding: 10px 0;
+          margin-bottom: 10px;
+        }
+
+        .activity-modal-close:hover {
+          color: #333;
+        }
+
+        .activity-modal-image {
+          width: 100%;
+          max-height: 500px;
+          object-fit: contain;
+          border-radius: 8px;
+          margin-bottom: 30px;
+        }
+
+        .activity-modal-title {
+          font-size: 2em;
+          font-weight: 700;
+          color: #2c3e50;
+          margin-bottom: 20px;
+        }
+
+        .activity-modal-content-text {
+          font-size: 1.1em;
+          line-height: 1.8;
+          color: #555;
+          white-space: pre-wrap;
+        }
+
+        .activity-modal-date {
+          color: #999;
+          font-size: 0.9em;
+          margin-bottom: 20px;
+        }
+
+        /* 모바일 반응형 */
+        @media (max-width: 1024px) {
+          .activity-grid {
+            grid-template-columns: repeat(2, 1fr);
+            gap: 20px;
+          }
+        }
+
+        @media (max-width: 768px) {
+          .activity-grid {
+            grid-template-columns: 1fr;
+            gap: 20px;
+          }
+
+          .activity-modal-content {
+            padding: 30px 20px;
+            margin: 20px auto;
+          }
+
+          .activity-modal-title {
+            font-size: 1.5em;
+          }
+
+          
+            .hero-banner h1 {
+            font-size: 32px;
+          }
+        }
+    </style>
+</head>
+
+<body>
+
+<!-- ✅ 상단 헤더 -->
+<header>
+    <div id="header-placeholder"></div>
+    <script>
+        // 캐시 방지를 위한 타임스탬프 추가
+        const timestamp = new Date().getTime();
+        fetch(`header.html?v=${timestamp}`, {
+            cache: 'no-store',
+            headers: {
+                'Cache-Control': 'no-cache',
+                'Pragma': 'no-cache'
+            }
+        })
+          .then(res => res.text())
+          .then(data => {
+            document.getElementById("header-placeholder").innerHTML = data;
+            
+            // header 로드 후 이벤트 발생
+            window.dispatchEvent(new Event('headerLoaded'));
+            
+            // defer 스크립트가 로드되기를 기다린 후 초기화
+            setTimeout(() => {
+                if (typeof initHeaderEvents === 'function') {
+                    initHeaderEvents();
+                }
+            }, 100);
+        });
+    </script>
+    
+    <script src="../FEGjs/search.js" defer></script>
+    <script src="../FEGjs/header2.js" defer></script>
+</header>
+
+<!-- ✅ 히어로 배너 -->
+<section class="hero-banner">
+    <h1>EFG 활동</h1>
+    <p>실제 환우들과의 만남을 공유합니다</p>
+</section>
+
+<!-- ✅ 본문 콘텐츠 -->
+<section class="content" style="margin-top:-30px">
+    <div id="activityLoading" class="loading-container">
+        <div class="loading-spinner"></div>
+        <p>임상 활동 정보를 불러오는 중...</p>
+    </div>
+
+    <div id="activityNoData" class="no-data" style="display: none;">
+        등록된 임상 활동이 없습니다.
+    </div>
+
+    <div id="activityGrid" class="activity-grid" style="display: none;"></div>
+</section>
+
+<!-- 임상 활동 상세 모달 -->
+<div id="activityModal" class="activity-modal">
+    <div class="activity-modal-content">
+        <span class="activity-modal-close" onclick="closeActivityModal()">&times;</span>
+        <img id="modalImage" class="activity-modal-image" src="" alt="">
+        <h2 id="modalTitle" class="activity-modal-title"></h2>
+        <div id="modalDate" class="activity-modal-date"></div>
+        <div id="modalContent" class="activity-modal-content-text"></div>
+    </div>
+</div>
+
+<!-- Footer -->
+<footer>
+    <div id="footer-placeholder"></div>
+</footer>
+
+<script>
+    fetch("../FEGhtml/footer.html")
+      .then(res => res.text())
+      .then(data => {
+        document.getElementById("footer-placeholder").innerHTML = data;
+      });
+</script>
+
+<!-- Firebase 설정 -->
+<script type="module">
+    import { auth, db, collection, getDocs, query, orderBy, limit } from "../FEGjs/firebase-config.js";
+
+    // 임상 활동 로드 함수
+    async function loadActivities() {
+        const activityGrid = document.getElementById('activityGrid');
+        const activityLoading = document.getElementById('activityLoading');
+        const activityNoData = document.getElementById('activityNoData');
+        
+        if (!activityGrid || !activityLoading || !activityNoData) {
+            console.error('임상 활동 표시 요소를 찾을 수 없습니다.');
+            return;
+        }
+        
+        try {
+            activityLoading.style.display = 'block';
+            activityNoData.style.display = 'none';
+            activityGrid.style.display = 'none';
+            
+            // Firebase에서 임상 활동 가져오기 (clinicalActivities 컬렉션 사용)
+            let activityQuery;
+            try {
+                activityQuery = query(
+                    collection(db, 'clinicalActivities'),
+                    orderBy('createdAt', 'desc'),
+                    limit(100)
+                );
+            } catch (error) {
+                // 인덱스 오류 시 limit만 사용
+                console.warn('orderBy 쿼리 실패, limit만 사용:', error);
+                activityQuery = query(collection(db, 'clinicalActivities'), limit(100));
+            }
+            
+            const snapshot = await getDocs(activityQuery);
+            
+            const activityArray = [];
+            snapshot.forEach((doc) => {
+                const data = doc.data();
+                activityArray.push({
+                    id: doc.id,
+                    title: data.title || '제목 없음',
+                    content: data.content || '',
+                    imageUrl: data.imageUrl || data.image || '',
+                    createdAt: data.createdAt || data.timestamp || null,
+                    viewCount: data.viewCount || 0
+                });
+            });
+            
+            // 클라이언트 측에서 정렬 (createdAt 기준)
+            activityArray.sort((a, b) => {
+                const dateA = a.createdAt?.toDate ? a.createdAt.toDate() : 
+                             (a.createdAt instanceof Date ? a.createdAt : new Date(0));
+                const dateB = b.createdAt?.toDate ? b.createdAt.toDate() : 
+                             (b.createdAt instanceof Date ? b.createdAt : new Date(0));
+                return dateB - dateA; // 최신순
+            });
+            
+            activityLoading.style.display = 'none';
+            
+            if (activityArray.length === 0) {
+                activityNoData.style.display = 'block';
+                return;
+            }
+            
+            activityGrid.style.display = 'grid';
+            activityGrid.innerHTML = '';
+            
+            // 임상 활동 카드 생성
+            activityArray.forEach((activity) => {
+                const card = document.createElement('div');
+                card.className = 'activity-card';
+                card.onclick = () => openActivityModal(activity);
+                
+                const imageUrl = activity.imageUrl || '../image/default-news.jpg';
+                const title = activity.title || '제목 없음';
+                
+                card.innerHTML = `
+                    <img src="${imageUrl}" alt="${title}" class="activity-card-image" onerror="this.src='../image/default-news.jpg'">
+                    <div class="activity-card-title">${title}</div>
+                `;
+                
+                activityGrid.appendChild(card);
+            });
+            
+        } catch (error) {
+            console.error('임상 활동 로드 오류:', error);
+            activityLoading.style.display = 'none';
+            activityNoData.style.display = 'block';
+            activityNoData.textContent = '임상 활동 정보를 불러오는 중 오류가 발생했습니다.';
+        }
+    }
+    
+    // 모달 열기
+    function openActivityModal(activity) {
+        const modal = document.getElementById('activityModal');
+        const modalImage = document.getElementById('modalImage');
+        const modalTitle = document.getElementById('modalTitle');
+        const modalDate = document.getElementById('modalDate');
+        const modalContent = document.getElementById('modalContent');
+        
+        if (!modal || !modalImage || !modalTitle || !modalDate || !modalContent) {
+            console.error('모달 요소를 찾을 수 없습니다.');
+            return;
+        }
+        
+        // 이미지 설정
+        const imageUrl = activity.imageUrl || '../image/default-news.jpg';
+        modalImage.src = imageUrl;
+        modalImage.alt = activity.title || '이미지';
+        modalImage.onerror = function() {
+            this.src = '../image/default-news.jpg';
+        };
+        
+        // 제목 설정
+        modalTitle.textContent = activity.title || '제목 없음';
+        
+        // 날짜 설정
+        let dateStr = '';
+        if (activity.createdAt) {
+            const date = activity.createdAt.toDate ? activity.createdAt.toDate() : 
+                        (activity.createdAt instanceof Date ? activity.createdAt : new Date(activity.createdAt));
+            dateStr = date.toLocaleDateString('ko-KR', {
+                year: 'numeric',
+                month: 'long',
+                day: 'numeric'
+            });
+        }
+        modalDate.textContent = dateStr;
+        
+        // 내용 설정
+        modalContent.textContent = activity.content || '내용이 없습니다.';
+        
+        // 모달 표시
+        modal.style.display = 'block';
+        document.body.style.overflow = 'hidden';
+    }
+    
+    // 모달 닫기
+    function closeActivityModal() {
+        const modal = document.getElementById('activityModal');
+        if (modal) {
+            modal.style.display = 'none';
+            document.body.style.overflow = 'auto';
+        }
+    }
+    
+    // 모달 외부 클릭 시 닫기
+    window.onclick = function(event) {
+        const modal = document.getElementById('activityModal');
+        if (event.target === modal) {
+            closeActivityModal();
+        }
+    };
+    
+    // ESC 키로 모달 닫기
+    document.addEventListener('keydown', function(event) {
+        if (event.key === 'Escape') {
+            closeActivityModal();
+        }
+    });
+    
+    // 전역 함수로 등록
+    window.openActivityModal = openActivityModal;
+    window.closeActivityModal = closeActivityModal;
+    
+    // 페이지 로드 시 임상 활동 로드
+    window.addEventListener('DOMContentLoaded', () => {
+        loadActivities();
+    });
+</script>
+
+</body>
+</html>

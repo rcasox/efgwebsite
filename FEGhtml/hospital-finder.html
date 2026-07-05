@@ -1,0 +1,1404 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>전국 파킨슨 전문병원 찾기 - EFG</title>
+    <link rel="stylesheet" href="../FEGcss/header.css">
+    <link rel="stylesheet" href="../FEGcss/footer.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+    <style>
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            margin: 0;
+            padding: 0;
+            background: #f8f9fa;
+            color: #333;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 40px 20px;
+        }
+
+        .page-header {
+            text-align: center;
+            margin-bottom: 40px;
+            background: white;
+            padding: 30px;
+            border-radius: 12px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+        }
+
+        .page-title {
+            color: #2c3e50;
+            font-size: 2.5em;
+            margin-bottom: 15px;
+            font-weight: 700;
+        }
+
+        .search-container {
+            background: white;
+            border-radius: 12px;
+            padding: 30px;
+            margin-bottom: 30px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+        }
+
+        .search-form {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 20px;
+            margin-bottom: 20px;
+        }
+
+        .form-group {
+            display: flex;
+            flex-direction: column;
+        }
+
+        .form-group label {
+            margin-bottom: 8px;
+            font-weight: 600;
+            color: #2c3e50;
+        }
+
+        .form-group select,
+        .form-group input {
+            padding: 12px;
+            border: 2px solid #e1e8ed;
+            border-radius: 8px;
+            font-size: 1em;
+            transition: border-color 0.3s ease;
+        }
+
+        .form-group select:focus,
+        .form-group input:focus {
+            outline: none;
+            border-color: #3498db;
+        }
+
+        .search-btn {
+            background: linear-gradient(135deg, #3498db, #2980b9);
+            color: white;
+            border: none;
+            padding: 15px 30px;
+            border-radius: 8px;
+            font-size: 1.1em;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            grid-column: 1 / -1;
+            justify-self: center;
+            max-width: 200px;
+        }
+
+        .search-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(52, 152, 219, 0.4);
+        }
+
+
+        .hospital-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-start;
+            margin-bottom: 15px;
+        }
+
+        .hospital-name {
+            color: #2c3e50;
+            font-size: 1.3em;
+            font-weight: 700;
+            margin: 0;
+            flex: 1;
+        }
+
+        .hospital-grade {
+            background: #3498db;
+            color: white;
+            padding: 4px 12px;
+            border-radius: 12px;
+            font-size: 0.8em;
+            font-weight: 600;
+            white-space: nowrap;
+            margin-left: 10px;
+        }
+
+        .hospital-grade.tertiary {
+            background: #e74c3c;
+        }
+
+        .hospital-grade.general {
+            background: #f39c12;
+        }
+
+        .hospital-grade.clinic {
+            background: #27ae60;
+        }
+
+        .hospital-info {
+            margin: 15px 0;
+        }
+
+        .info-row {
+            display: flex;
+            align-items: center;
+            margin: 8px 0;
+            font-size: 0.95em;
+        }
+
+        .info-row i {
+            width: 20px;
+            color: #3498db;
+            margin-right: 10px;
+        }
+
+        .specialties {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 8px;
+            margin: 15px 0;
+        }
+
+        .specialty-tag {
+            background: #ecf0f1;
+            color: #2c3e50;
+            padding: 4px 10px;
+            border-radius: 12px;
+            font-size: 0.8em;
+            font-weight: 500;
+        }
+
+        .hospital-actions {
+            display: flex;
+            gap: 10px;
+            margin-top: 20px;
+        }
+
+        .btn {
+            padding: 10px 15px;
+            border: none;
+            border-radius: 6px;
+            cursor: pointer;
+            font-weight: 600;
+            text-decoration: none;
+            text-align: center;
+            flex: 1;
+            transition: all 0.3s ease;
+        }
+
+        .btn-primary {
+            background: #3498db;
+            color: white;
+        }
+
+        .btn-primary:hover {
+            background: #2980b9;
+        }
+
+        .btn-outline {
+            background: transparent;
+            color: #3498db;
+            border: 2px solid #3498db;
+        }
+
+        .btn-outline:hover {
+            background: #3498db;
+            color: white;
+        }
+
+        .no-results {
+            text-align: center;
+            padding: 40px;
+            color: #666;
+            font-size: 1.1em;
+        }
+
+        .featured-hospitals {
+            margin-bottom: 40px;
+        }
+
+        .section-title {
+            color: #2c3e50;
+            font-size: 1.8em;
+            font-weight: 700;
+            margin-bottom: 25px;
+            text-align: center;
+        }
+
+        .quick-filters {
+            display: flex;
+            justify-content: center;
+            gap: 15px;
+            margin: 20px 0 30px 0;
+            flex-wrap: wrap;
+        }
+
+        .filter-btn {
+            background: white;
+            border: 2px solid #3498db;
+            color: #3498db;
+            padding: 8px 16px;
+            border-radius: 20px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            font-weight: 500;
+        }
+
+        .filter-btn.active,
+        .filter-btn:hover {
+            background: #3498db;
+            color: white;
+        }
+
+        .region-section {
+            background: white;
+            border-radius: 12px;
+            margin-bottom: 20px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.08);
+            overflow: hidden;
+        }
+
+        .region-header {
+            padding: 20px 25px;
+            background: linear-gradient(135deg, #3498db, #2980b9);
+            color: white;
+            cursor: pointer;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            transition: all 0.3s ease;
+        }
+
+        .region-header:hover {
+            background: linear-gradient(135deg, #2980b9, #1f6391);
+        }
+
+        .region-header h3 {
+            margin: 0;
+            font-size: 1.3em;
+            font-weight: 700;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .region-header .count {
+            background: rgba(255, 255, 255, 0.3);
+            padding: 4px 12px;
+            border-radius: 12px;
+            font-size: 0.9em;
+        }
+
+        .region-header .toggle-icon {
+            transition: transform 0.3s ease;
+        }
+
+        .region-header.collapsed .toggle-icon {
+            transform: rotate(-90deg);
+        }
+
+        .region-content {
+            padding: 0;
+            max-height: 2000px;
+            overflow: hidden;
+            transition: max-height 0.3s ease, padding 0.3s ease;
+        }
+
+        .region-content.collapsed {
+            max-height: 0;
+            padding: 0;
+        }
+
+        .region-hospitals {
+            padding: 20px 25px;
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(320px, 1fr));
+            gap: 20px;
+        }
+
+        .hospital-card {
+            background: #f8f9fa;
+            border-radius: 10px;
+            padding: 20px;
+            transition: all 0.3s ease;
+            border: 2px solid transparent;
+        }
+
+        .hospital-card:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 4px 15px rgba(0,0,0,0.1);
+            border-color: #3498db;
+            background: white;
+        }
+
+        .hospital-name {
+            font-size: 1.2em;
+            margin-bottom: 12px;
+        }
+
+        .hospital-info {
+            margin: 12px 0;
+        }
+
+        .info-row {
+            font-size: 0.9em;
+            margin: 6px 0;
+        }
+
+        .info-row i {
+            width: 18px;
+            font-size: 0.9em;
+        }
+
+        .specialties {
+            margin: 12px 0;
+        }
+
+        .specialty-tag {
+            font-size: 0.75em;
+            padding: 3px 8px;
+        }
+
+        .hospital-actions {
+            margin-top: 15px;
+        }
+
+        .pagination {
+            display: flex;
+            justify-content: center;
+            gap: 10px;
+            margin-top: 30px;
+            flex-wrap: wrap;
+        }
+
+        .page-btn {
+            background: white;
+            border: 2px solid #e1e8ed;
+            color: #2c3e50;
+            padding: 8px 15px;
+            border-radius: 8px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            font-weight: 500;
+        }
+
+        .page-btn:hover,
+        .page-btn.active {
+            background: #3498db;
+            color: white;
+            border-color: #3498db;
+        }
+
+        .page-btn:disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+        }
+
+        @media (max-width: 768px) {
+            .container {
+                padding: 20px 15px;
+            }
+            
+            .page-title {
+                font-size: 1.8em;
+            }
+            
+            .search-form {
+                grid-template-columns: 1fr;
+            }
+            
+            .hospitals-grid {
+                grid-template-columns: 1fr;
+            }
+            
+            .hospital-header {
+                flex-direction: column;
+                align-items: flex-start;
+            }
+            
+            .hospital-grade {
+                margin: 10px 0 0 0;
+            }
+        }
+    </style>
+</head>
+<body>
+<header>
+    <div id="header-placeholder"></div>
+    <script>
+        // 캐시 방지를 위한 타임스탬프 추가
+        const timestamp = new Date().getTime();
+        fetch(`header.html?v=${timestamp}`, {
+            cache: 'no-store',
+            headers: {
+                'Cache-Control': 'no-cache',
+                'Pragma': 'no-cache'
+            }
+        })
+          .then(res => res.text())
+          .then(data => {
+            document.getElementById("header-placeholder").innerHTML = data;
+            
+            // header 로드 후 이벤트 발생
+            window.dispatchEvent(new Event('headerLoaded'));
+        });
+    </script>
+    
+    <script src="../FEGjs/search.js" defer></script>
+    <script src="../FEGjs/header2.js" defer></script>
+</header>
+
+    <div class="container" style="padding-top:90px">
+        <div class="page-header">
+            <h1 class="page-title">전국 파킨슨 전문병원 찾기</h1>
+            <p>파킨슨병 전문 치료가 가능한 병원을<br>지역별로 찾아보세요</p>
+        </div>
+
+        <div class="search-container">
+            <div class="search-form">
+                <div class="form-group">
+                    <label for="region">지역</label>
+                    <select id="region">
+                        <option value="">전체 지역</option>
+                        <option value="서울">서울특별시</option>
+                        <option value="부산">부산광역시</option>
+                        <option value="대구">대구광역시</option>
+                        <option value="인천">인천광역시</option>
+                        <option value="광주">광주광역시</option>
+                        <option value="대전">대전광역시</option>
+                        <option value="울산">울산광역시</option>
+                        <option value="세종">세종특별자치시</option>
+                        <option value="경기">경기도</option>
+                        <option value="강원">강원도</option>
+                        <option value="충북">충청북도</option>
+                        <option value="충남">충청남도</option>
+                        <option value="전북">전라북도</option>
+                        <option value="전남">전라남도</option>
+                        <option value="경북">경상북도</option>
+                        <option value="경남">경상남도</option>
+                        <option value="제주">제주특별자치도</option>
+                    </select>
+                </div>
+                
+                <div class="form-group">
+                    <label for="hospital-type">병원 유형</label>
+                    <select id="hospital-type">
+                        <option value="">전체 유형</option>
+                        <option value="상급종합병원">상급종합병원</option>
+                        <option value="종합병원">종합병원</option>
+                        <option value="병원">병원</option>
+                        <option value="의원">의원</option>
+                    </select>
+                </div>
+                
+                <div class="form-group">
+                    <label for="hospital-name">병원명 검색</label>
+                    <input type="text" id="hospital-name" placeholder="병원명을 입력하세요">
+                </div>
+            </div>
+            
+            <button class="search-btn" onclick="searchHospitals()">
+                <i class="fas fa-search"></i> 병원 찾기
+            </button>
+        </div>
+
+        <div class="quick-filters">
+            <button class="filter-btn active" onclick="filterByRegion('all')">전체</button>
+            <button class="filter-btn" onclick="filterByRegion('서울')">서울</button>
+            <button class="filter-btn" onclick="filterByRegion('경기')">경기</button>
+            <button class="filter-btn" onclick="filterByRegion('대전')">대전</button>
+            <button class="filter-btn" onclick="filterByRegion('부산')">부산</button>
+            <button class="filter-btn" onclick="filterByRegion('대구')">대구</button>
+            <button class="filter-btn" id="nearbyHospitalsBtn" style="background: #27ae60; color: white; border-color: #27ae60;">
+                <i class="fas fa-map-marker-alt"></i> 내 위치 기반 찾기
+            </button>
+        </div>
+
+        <div class="featured-hospitals">
+            <h2 class="section-title">지역별 파킨슨 전문병원</h2>
+            <div id="regionsContainer">
+                <!-- 지역별 섹션이 여기에 동적으로 생성됩니다 -->
+            </div>
+        </div>
+
+        <div class="no-results" id="noResults" style="display: none;">
+            <i class="fas fa-search" style="font-size: 3em; color: #bdc3c7; margin-bottom: 20px;"></i>
+            <h3>검색 결과가 없습니다</h3>
+            <p>검색 조건을 변경하여 다시 시도해보세요.</p>
+        </div>
+    </div>
+
+    <div id="footer-placeholder"></div>
+    <script>
+        fetch("footer.html")
+          .then(res => res.text())
+          .then(data => {
+            document.getElementById("footer-placeholder").innerHTML = data;
+          });
+    </script>
+
+    <script>
+        const hospitals = [
+            {
+                name: "서울대학교병원",
+                region: "서울",
+                type: "상급종합병원",
+                address: "서울특별시 종로구 대학로 101",
+                phone: "02-2072-2114",
+                website: "https://www.snuh.org",
+                specialties: ["파킨슨병클리닉", "운동장애클리닉", "신경과", "신경외과"],
+                grade: "tertiary",
+                description: "국내 최고 수준의 파킨슨병 전문 치료센터",
+                latitude: 37.5663,
+                longitude: 126.9979
+            },
+            {
+                name: "삼성서울병원",
+                region: "서울",
+                type: "상급종합병원",
+                address: "서울특별시 강남구 일원로 81",
+                phone: "02-3410-2114",
+                website: "https://www.samsunghospital.com",
+                specialties: ["파킨슨센터", "뇌신경센터", "신경과"],
+                grade: "tertiary",
+                description: "최신 수술 기법과 재활 프로그램 운영",
+                latitude: 37.4881,
+                longitude: 127.0856
+            },
+            {
+                name: "건양대학교병원",
+                region: "대전",
+                type: "상급종합병원",
+                address: "대전광역시 서구 관저동로 158",
+                phone: "042-600-9000",
+                website: "https://www.kyuh.ac.kr",
+                specialties: ["파킨슨병클리닉", "신경과", "재활의학과"],
+                grade: "tertiary",
+                description: "중부권 파킨슨병 치료의 중심지",
+                latitude: 36.3504,
+                longitude: 127.3845
+            },
+            {
+                name: "세브란스병원",
+                region: "서울",
+                type: "상급종합병원",
+                address: "서울특별시 서대문구 연세로 50-1",
+                phone: "02-2228-5800",
+                website: "https://www.severance.healthcare",
+                specialties: ["파킨슨병센터", "신경과", "신경외과"],
+                grade: "tertiary",
+                description: "DBS 수술 및 전문 재활 치료",
+                latitude: 37.5623,
+                longitude: 126.9396
+            },
+            {
+                name: "서울아산병원",
+                region: "서울",
+                type: "상급종합병원",
+                address: "서울특별시 송파구 올림픽로43길 88",
+                phone: "02-3010-3114",
+                website: "https://www.amc.seoul.kr",
+                specialties: ["신경과", "운동장애클리닉"],
+                grade: "tertiary",
+                description: "종합적인 파킨슨병 진료 시스템",
+                latitude: 37.5264,
+                longitude: 127.1067
+            },
+            {
+                name: "부산대학교병원",
+                region: "부산",
+                type: "상급종합병원",
+                address: "부산광역시 서구 구덕로 179",
+                phone: "051-240-7000",
+                website: "https://www.pnuh.co.kr",
+                specialties: ["파킨슨병클리닉", "신경과"],
+                grade: "tertiary",
+                description: "영남권 파킨슨병 전문 치료",
+                latitude: 35.0984,
+                longitude: 129.0170
+            },
+            {
+                name: "경희대학교병원",
+                region: "서울",
+                type: "상급종합병원",
+                address: "서울특별시 동대문구 경희대로 23",
+                phone: "02-958-8114",
+                website: "https://www.khuh.or.kr",
+                specialties: ["신경과", "파킨슨병클리닉"],
+                grade: "general",
+                description: "한방과 양방 협진 치료",
+                latitude: 37.5945,
+                longitude: 127.0526
+            },
+            {
+                name: "고려대학교 안암병원",
+                region: "서울",
+                type: "상급종합병원",
+                address: "서울특별시 성북구 고려대로 73",
+                phone: "02-920-5114",
+                website: "https://www.kumc.or.kr",
+                specialties: ["신경과", "운동장애클리닉"],
+                grade: "general",
+                description: "개인 맞춤형 치료 프로그램",
+                latitude: 37.5895,
+                longitude: 127.0268
+            },
+            {
+                name: "가톨릭대학교 서울성모병원",
+                region: "서울",
+                type: "상급종합병원",
+                address: "서울특별시 서초구 반포대로 222",
+                phone: "02-2258-5114",
+                website: "https://www.cmcseoul.or.kr",
+                specialties: ["파킨슨병센터", "신경과"],
+                grade: "general",
+                description: "통합적 파킨슨병 관리",
+                latitude: 37.5025,
+                longitude: 127.0037
+            },
+            {
+                name: "한양대학교병원",
+                region: "서울",
+                type: "상급종합병원",
+                address: "서울특별시 성동구 왕십리로 222",
+                phone: "02-2290-8114",
+                website: "https://www.hyumc.com",
+                specialties: ["신경과", "신경외과"],
+                grade: "general",
+                description: "첨단 진단 장비 완비",
+                latitude: 37.5592,
+                longitude: 127.0448
+            },
+            {
+                name: "분당서울대학교병원",
+                region: "경기",
+                type: "상급종합병원",
+                address: "경기도 성남시 분당구 구룡로 82",
+                phone: "031-787-2114",
+                website: "https://www.snubh.org",
+                specialties: ["파킨슨병클리닉", "신경과", "신경외과"],
+                grade: "tertiary",
+                description: "수도권 남부 파킨슨병 전문 치료",
+                latitude: 37.3002,
+                longitude: 127.0927
+            },
+            {
+                name: "이대목동병원",
+                region: "서울",
+                type: "상급종합병원",
+                address: "서울특별시 양천구 안양천로 1071",
+                phone: "02-2650-5114",
+                website: "https://www.eumc.ac.kr",
+                specialties: ["파킨슨병센터", "신경과"],
+                grade: "tertiary",
+                description: "서부권 파킨슨병 전문 진료",
+                latitude: 37.5272,
+                longitude: 126.8834
+            },
+            {
+                name: "국립중앙의료원",
+                region: "서울",
+                type: "상급종합병원",
+                address: "서울특별시 중구 을지로 245",
+                phone: "02-2260-7114",
+                website: "https://www.ncmc.go.kr",
+                specialties: ["신경과", "운동장애클리닉"],
+                grade: "tertiary",
+                description: "국립 의료기관의 파킨슨병 치료",
+                latitude: 37.5663,
+                longitude: 127.0046
+            },
+            {
+                name: "강북삼성병원",
+                region: "서울",
+                type: "상급종합병원",
+                address: "서울특별시 종로구 새문안로 29",
+                phone: "02-2001-2001",
+                website: "https://www.kbsmc.co.kr",
+                specialties: ["신경과", "파킨슨병클리닉"],
+                grade: "tertiary",
+                description: "도심 접근성 우수 파킨슨병 진료",
+                latitude: 37.5710,
+                longitude: 126.9681
+            },
+            {
+                name: "분당차병원",
+                region: "경기",
+                type: "상급종합병원",
+                address: "경기도 성남시 분당구 정자일로 95",
+                phone: "031-780-5000",
+                website: "https://www.chamc.co.kr",
+                specialties: ["파킨슨병센터", "신경과", "신경외과"],
+                grade: "tertiary",
+                description: "수술 및 재활 통합 치료",
+                latitude: 37.3672,
+                longitude: 127.1083
+            },
+            {
+                name: "전남대학교병원",
+                region: "광주",
+                type: "상급종합병원",
+                address: "광주광역시 동구 제봉로 42",
+                phone: "062-220-6114",
+                website: "https://www.cnuh.co.kr",
+                specialties: ["파킨슨병클리닉", "신경과"],
+                grade: "tertiary",
+                description: "호남권 파킨슨병 전문 치료",
+                latitude: 35.1595,
+                longitude: 126.8526
+            },
+            {
+                name: "충남대학교병원",
+                region: "대전",
+                type: "상급종합병원",
+                address: "대전광역시 중구 대둔산로 282",
+                phone: "042-280-7114",
+                website: "https://www.cnuh.co.kr",
+                specialties: ["신경과", "운동장애클리닉"],
+                grade: "tertiary",
+                description: "충청권 파킨슨병 치료의 중심",
+                latitude: 36.3273,
+                longitude: 127.4143
+            },
+            {
+                name: "대구가톨릭대학교병원",
+                region: "대구",
+                type: "상급종합병원",
+                address: "대구광역시 중구 남성로 33",
+                phone: "053-650-4114",
+                website: "https://www.cmcdh.or.kr",
+                specialties: ["파킨슨병클리닉", "신경과"],
+                grade: "tertiary",
+                description: "영남권 파킨슨병 진료",
+                latitude: 35.8703,
+                longitude: 128.5911
+            },
+            {
+                name: "인하대학교병원",
+                region: "인천",
+                type: "상급종합병원",
+                address: "인천광역시 중구 인항로 27",
+                phone: "032-890-2114",
+                website: "https://www.inha.com",
+                specialties: ["신경과", "신경외과"],
+                grade: "general",
+                description: "인천권 파킨슨병 진료",
+                latitude: 37.4563,
+                longitude: 126.6323
+            },
+            {
+                name: "성균관대학교 삼성창원병원",
+                region: "경남",
+                type: "상급종합병원",
+                address: "경상남도 창원시 성산구 중앙대로 360",
+                phone: "055-290-6000",
+                website: "https://www.smcw.or.kr",
+                specialties: ["신경과", "파킨슨병클리닉"],
+                grade: "tertiary",
+                description: "경남권 파킨슨병 전문 치료",
+                latitude: 35.2196,
+                longitude: 128.6817
+            },
+            {
+                name: "아주대학교병원",
+                region: "경기",
+                type: "상급종합병원",
+                address: "경기도 수원시 영통구 월드컵로 164",
+                phone: "031-219-5114",
+                website: "https://www.ajoumc.or.kr",
+                specialties: ["파킨슨병센터", "신경과"],
+                grade: "tertiary",
+                description: "수원권 파킨슨병 전문 진료",
+                latitude: 37.2981,
+                longitude: 127.0445
+            },
+            {
+                name: "순천향대학교병원",
+                region: "서울",
+                type: "상급종합병원",
+                address: "서울특별시 강남구 도곡로 82",
+                phone: "02-709-9114",
+                website: "https://www.schmc.ac.kr",
+                specialties: ["신경과", "운동장애클리닉"],
+                grade: "general",
+                description: "강남권 파킨슨병 진료",
+                latitude: 37.4902,
+                longitude: 127.0564
+            },
+            {
+                name: "울산대학교병원",
+                region: "울산",
+                type: "상급종합병원",
+                address: "울산광역시 남구 삼산로 877",
+                phone: "052-259-1114",
+                website: "https://www.uuh.ulsan.kr",
+                specialties: ["신경과", "파킨슨병클리닉"],
+                grade: "tertiary",
+                description: "울산권 파킨슨병 치료",
+                latitude: 35.5384,
+                longitude: 129.3114
+            },
+            {
+                name: "가톨릭대학교 성바오로병원",
+                region: "서울",
+                type: "상급종합병원",
+                address: "서울특별시 강서구 공항대로 505",
+                phone: "02-2065-1500",
+                website: "https://www.stpaul.or.kr",
+                specialties: ["신경과", "신경외과"],
+                grade: "general",
+                description: "서울 서부권 파킨슨병 진료",
+                latitude: 37.5612,
+                longitude: 126.8109
+            },
+            {
+                name: "중앙대학교병원",
+                region: "서울",
+                type: "상급종합병원",
+                address: "서울특별시 동작구 흑석로 102",
+                phone: "02-6299-1114",
+                website: "https://www.cmcnu.or.kr",
+                specialties: ["파킨슨병클리닉", "신경과"],
+                grade: "general",
+                description: "남부권 파킨슨병 전문 진료",
+                latitude: 37.5078,
+                longitude: 126.9591
+            },
+            {
+                name: "원광대학교병원",
+                region: "전북",
+                type: "상급종합병원",
+                address: "전라북도 익산시 익산대로 460",
+                phone: "063-859-1114",
+                website: "https://www.wonkwang.ac.kr",
+                specialties: ["신경과", "운동장애클리닉"],
+                grade: "general",
+                description: "전북권 파킨슨병 진료",
+                latitude: 35.9487,
+                longitude: 126.9591
+            },
+            {
+                name: "제주대학교병원",
+                region: "제주",
+                type: "상급종합병원",
+                address: "제주특별자치도 제주시 아란13길 15",
+                phone: "064-717-1114",
+                website: "https://www.jejuuh.co.kr",
+                specialties: ["신경과", "파킨슨병클리닉"],
+                grade: "tertiary",
+                description: "제주권 파킨슨병 전문 치료",
+                latitude: 33.4996,
+                longitude: 126.5312
+            },
+            {
+                name: "계명대학교 동산의료원",
+                region: "대구",
+                type: "상급종합병원",
+                address: "대구광역시 중구 동산로 56",
+                phone: "053-250-7114",
+                website: "https://www.dsmc.or.kr",
+                specialties: ["신경과", "신경외과"],
+                grade: "tertiary",
+                description: "대구권 파킨슨병 전문 진료",
+                latitude: 35.8703,
+                longitude: 128.5911
+            },
+            {
+                name: "경북대학교병원",
+                region: "경북",
+                type: "상급종합병원",
+                address: "대구광역시 중구 동덕로 130",
+                phone: "053-200-2114",
+                website: "https://www.kbuh.or.kr",
+                specialties: ["파킨슨병클리닉", "신경과"],
+                grade: "tertiary",
+                description: "경북권 파킨슨병 치료의 중심",
+                latitude: 35.8677,
+                longitude: 128.6008
+            },
+            {
+                name: "전북대학교병원",
+                region: "전북",
+                type: "상급종합병원",
+                address: "전라북도 전주시 덕진구 건지로 20",
+                phone: "063-250-1114",
+                website: "https://www.jbnu.ac.kr",
+                specialties: ["신경과", "운동장애클리닉"],
+                grade: "tertiary",
+                description: "전북권 파킨슨병 전문 치료",
+                latitude: 35.8242,
+                longitude: 127.1480
+            },
+            {
+                name: "조선대학교병원",
+                region: "광주",
+                type: "상급종합병원",
+                address: "광주광역시 동구 필문대로 365",
+                phone: "062-220-3114",
+                website: "https://www.chosunh.com",
+                specialties: ["신경과", "파킨슨병클리닉"],
+                grade: "tertiary",
+                description: "호남권 파킨슨병 진료",
+                latitude: 35.1595,
+                longitude: 126.8526
+            },
+            {
+                name: "고대구로병원",
+                region: "서울",
+                type: "상급종합병원",
+                address: "서울특별시 구로구 구로동로 148",
+                phone: "02-2626-1114",
+                website: "https://www.guro.kumc.or.kr",
+                specialties: ["파킨슨병클리닉", "신경과"],
+                grade: "tertiary",
+                description: "서울 남서부권 파킨슨병 전문 진료",
+                latitude: 37.4924,
+                longitude: 126.8855
+            },
+            {
+                name: "한림대학교 강동성심병원",
+                region: "서울",
+                type: "상급종합병원",
+                address: "서울특별시 강동구 성내로 150",
+                phone: "02-2224-2000",
+                website: "https://www.gangdong.hallym.or.kr",
+                specialties: ["신경과", "운동장애클리닉"],
+                grade: "general",
+                description: "강동권 파킨슨병 진료",
+                latitude: 37.5287,
+                longitude: 127.1546
+            },
+            {
+                name: "인제대학교 상계백병원",
+                region: "서울",
+                type: "상급종합병원",
+                address: "서울특별시 노원구 동일로 1342",
+                phone: "02-950-1114",
+                website: "https://www.sanggyepaik.ac.kr",
+                specialties: ["신경과", "신경외과"],
+                grade: "general",
+                description: "노원권 파킨슨병 진료",
+                latitude: 37.6543,
+                longitude: 127.0567
+            },
+            {
+                name: "서울특별시 보라매병원",
+                region: "서울",
+                type: "상급종합병원",
+                address: "서울특별시 동작구 신대방2동 보라매로5길 20",
+                phone: "02-870-2114",
+                website: "https://www.brmh.org",
+                specialties: ["신경과", "파킨슨병클리닉"],
+                grade: "tertiary",
+                description: "서울 남부권 파킨슨병 전문 진료",
+                latitude: 37.4927,
+                longitude: 126.9260
+            }
+        ];
+
+        let currentHospitals = hospitals;
+
+        // 지역별로 병원 그룹화
+        function groupHospitalsByRegion(hospitalsList) {
+            const grouped = {};
+            hospitalsList.forEach(hospital => {
+                if (!grouped[hospital.region]) {
+                    grouped[hospital.region] = [];
+                }
+                grouped[hospital.region].push(hospital);
+            });
+            return grouped;
+        }
+
+        // 지역명 한글 매핑
+        const regionNames = {
+            '서울': '서울특별시',
+            '부산': '부산광역시',
+            '대구': '대구광역시',
+            '인천': '인천광역시',
+            '광주': '광주광역시',
+            '대전': '대전광역시',
+            '울산': '울산광역시',
+            '세종': '세종특별자치시',
+            '경기': '경기도',
+            '강원': '강원도',
+            '충북': '충청북도',
+            '충남': '충청남도',
+            '전북': '전라북도',
+            '전남': '전라남도',
+            '경북': '경상북도',
+            '경남': '경상남도',
+            '제주': '제주특별자치도'
+        };
+
+        function renderHospitals(hospitalsToRender = currentHospitals) {
+            const container = document.getElementById('regionsContainer');
+            const noResults = document.getElementById('noResults');
+            
+            if (hospitalsToRender.length === 0) {
+                container.style.display = 'none';
+                noResults.style.display = 'block';
+                return;
+            }
+            
+            container.style.display = 'block';
+            noResults.style.display = 'none';
+            
+            const grouped = groupHospitalsByRegion(hospitalsToRender);
+            const regions = Object.keys(grouped).sort();
+            
+            container.innerHTML = regions.map((region, index) => {
+                const regionHospitals = grouped[region];
+                const regionName = regionNames[region] || region;
+                const isFirst = index === 0;
+                
+                return `
+                    <div class="region-section">
+                        <div class="region-header ${isFirst ? '' : 'collapsed'}" onclick="toggleRegion(this)">
+                            <h3>
+                                <i class="fas fa-map-marker-alt"></i>
+                                ${regionName}
+                                <span class="count">${regionHospitals.length}개 병원</span>
+                            </h3>
+                            <i class="fas fa-chevron-down toggle-icon"></i>
+                        </div>
+                        <div class="region-content ${isFirst ? '' : 'collapsed'}">
+                            <div class="region-hospitals">
+                                ${regionHospitals.map(hospital => `
+                                    <div class="hospital-card">
+                                        <div class="hospital-header">
+                                            <h3 class="hospital-name">${hospital.name}</h3>
+                                            <span class="hospital-grade ${hospital.grade}">${hospital.type}</span>
+                                        </div>
+                                        
+                                        <div class="hospital-info">
+                                            <div class="info-row">
+                                                <i class="fas fa-map-marker-alt"></i>
+                                                <span>${hospital.address}</span>
+                                            </div>
+                                            <div class="info-row">
+                                                <i class="fas fa-phone"></i>
+                                                <span>${hospital.phone}</span>
+                                            </div>
+                                            <div class="info-row">
+                                                <i class="fas fa-info-circle"></i>
+                                                <span>${hospital.description}</span>
+                                            </div>
+                                        </div>
+                                        
+                                        <div class="specialties">
+                                            ${hospital.specialties.map(specialty => 
+                                                `<span class="specialty-tag">${specialty}</span>`
+                                            ).join('')}
+                                        </div>
+                                        
+                                        <div class="hospital-actions">
+                                            <a href="tel:${hospital.phone}" class="btn btn-primary">
+                                                <i class="fas fa-phone"></i> 전화하기
+                                            </a>
+                                            <a href="${hospital.website}" target="_blank" class="btn btn-outline">
+                                                <i class="fas fa-external-link-alt"></i> 홈페이지
+                                            </a>
+                                        </div>
+                                    </div>
+                                `).join('')}
+                            </div>
+                        </div>
+                    </div>
+                `;
+            }).join('');
+        }
+
+        function toggleRegion(header) {
+            const section = header.closest('.region-section');
+            const content = section.querySelector('.region-content');
+            const isCollapsed = content.classList.contains('collapsed');
+            
+            if (isCollapsed) {
+                content.classList.remove('collapsed');
+                header.classList.remove('collapsed');
+            } else {
+                content.classList.add('collapsed');
+                header.classList.add('collapsed');
+            }
+        }
+
+        // 전역 함수로 등록
+        window.toggleRegion = toggleRegion;
+
+        function searchHospitals() {
+            const region = document.getElementById('region').value.toLowerCase();
+            const type = document.getElementById('hospital-type').value.toLowerCase();
+            const name = document.getElementById('hospital-name').value.toLowerCase();
+            
+            currentHospitals = hospitals.filter(hospital => {
+                const matchRegion = !region || hospital.region.toLowerCase().includes(region);
+                const matchType = !type || hospital.type.toLowerCase().includes(type);
+                const matchName = !name || hospital.name.toLowerCase().includes(name);
+                
+                return matchRegion && matchType && matchName;
+            });
+            
+            renderHospitals(currentHospitals);
+        }
+
+        function filterByRegion(region) {
+            // 모든 필터 버튼에서 active 클래스 제거
+            document.querySelectorAll('.filter-btn').forEach(btn => {
+                btn.classList.remove('active');
+            });
+            
+            // 클릭된 버튼에 active 클래스 추가
+            event.target.classList.add('active');
+            
+            if (region === 'all') {
+                currentHospitals = hospitals;
+            } else {
+                currentHospitals = hospitals.filter(hospital => 
+                    hospital.region === region
+                );
+            }
+            
+            renderHospitals(currentHospitals);
+        }
+
+        // 페이지 로드 시 모든 병원 표시
+        document.addEventListener('DOMContentLoaded', function() {
+            renderHospitals();
+            
+            // 내 위치 기반 찾기 버튼 이벤트 리스너 추가
+            const nearbyBtn = document.getElementById('nearbyHospitalsBtn');
+            if (nearbyBtn) {
+                nearbyBtn.addEventListener('click', findNearbyHospitals);
+            }
+        });
+
+        // 엔터 키로 검색
+        document.getElementById('hospital-name').addEventListener('keypress', function(e) {
+            if (e.key === 'Enter') {
+                searchHospitals();
+            }
+        });
+
+        // 두 지점 간 거리 계산 (Haversine 공식)
+        function calculateDistance(lat1, lon1, lat2, lon2) {
+            const R = 6371; // 지구 반지름 (km)
+            const dLat = (lat2 - lat1) * Math.PI / 180;
+            const dLon = (lon2 - lon1) * Math.PI / 180;
+            const a = 
+                Math.sin(dLat / 2) * Math.sin(dLat / 2) +
+                Math.cos(lat1 * Math.PI / 180) * Math.cos(lat2 * Math.PI / 180) *
+                Math.sin(dLon / 2) * Math.sin(dLon / 2);
+            const c = 2 * Math.atan2(Math.sqrt(a), Math.sqrt(1 - a));
+            const distance = R * c;
+            return distance;
+        }
+
+        // 현재 위치 기반 가까운 병원 찾기
+        async function findNearbyHospitals() {
+            if (!navigator.geolocation) {
+                alert('이 브라우저는 위치 정보를 지원하지 않습니다.');
+                return;
+            }
+
+            // 모든 필터 버튼에서 active 클래스 제거
+            document.querySelectorAll('.filter-btn').forEach(btn => {
+                btn.classList.remove('active');
+            });
+            
+            // 내 위치 기반 찾기 버튼에 active 추가
+            const nearbyBtn = document.getElementById('nearbyHospitalsBtn');
+            if (nearbyBtn) {
+                nearbyBtn.classList.add('active');
+            }
+
+            const loadingMsg = document.createElement('div');
+            loadingMsg.id = 'loadingMessage';
+            loadingMsg.style.cssText = 'text-align: center; padding: 20px; background: #e8f4fd; border-radius: 8px; margin-bottom: 20px; color: #2c3e50;';
+            loadingMsg.innerHTML = '<i class="fas fa-spinner fa-spin"></i> 현재 위치를 확인하는 중...';
+            
+            const container = document.getElementById('regionsContainer');
+            container.insertAdjacentElement('beforebegin', loadingMsg);
+
+            navigator.geolocation.getCurrentPosition(
+                async (position) => {
+                    const userLat = position.coords.latitude;
+                    const userLon = position.coords.longitude;
+
+                    loadingMsg.innerHTML = '<i class="fas fa-map-marker-alt"></i> 가까운 병원을 찾는 중...';
+
+                    // 모든 병원에 거리 계산 및 추가
+                    const hospitalsWithDistance = hospitals.map(hospital => {
+                        if (hospital.latitude && hospital.longitude) {
+                            const distance = calculateDistance(
+                                userLat, 
+                                userLon, 
+                                hospital.latitude, 
+                                hospital.longitude
+                            );
+                            return {
+                                ...hospital,
+                                distance: distance
+                            };
+                        }
+                        return hospital;
+                    }).filter(hospital => hospital.distance !== undefined);
+
+                    // 거리순으로 정렬
+                    hospitalsWithDistance.sort((a, b) => a.distance - b.distance);
+
+                    // 상위 10개만 표시 (또는 20km 이내)
+                    const nearbyHospitals = hospitalsWithDistance
+                        .filter(hospital => hospital.distance <= 50) // 50km 이내
+                        .slice(0, 20); // 최대 20개
+
+                    loadingMsg.remove();
+
+                    if (nearbyHospitals.length === 0) {
+                        alert('주변 50km 이내에 병원을 찾을 수 없습니다.');
+                        currentHospitals = hospitals;
+                        renderHospitals();
+                        return;
+                    }
+
+                    currentHospitals = nearbyHospitals;
+
+                    // 거리 정보가 포함된 병원 렌더링
+                    renderHospitalsWithDistance(nearbyHospitals, userLat, userLon);
+                },
+                (error) => {
+                    loadingMsg.remove();
+                    let errorMsg = '위치 정보를 가져올 수 없습니다. ';
+                    switch(error.code) {
+                        case error.PERMISSION_DENIED:
+                            errorMsg += '위치 정보 권한이 거부되었습니다. 브라우저 설정에서 위치 권한을 허용해주세요.';
+                            break;
+                        case error.POSITION_UNAVAILABLE:
+                            errorMsg += '위치 정보를 사용할 수 없습니다.';
+                            break;
+                        case error.TIMEOUT:
+                            errorMsg += '위치 정보 요청 시간이 초과되었습니다.';
+                            break;
+                        default:
+                            errorMsg += '알 수 없는 오류가 발생했습니다.';
+                            break;
+                    }
+                    alert(errorMsg);
+                    
+                    // 오류 시 전체 병원 표시
+                    currentHospitals = hospitals;
+                    renderHospitals();
+                },
+                {
+                    enableHighAccuracy: true,
+                    timeout: 10000,
+                    maximumAge: 0
+                }
+            );
+        }
+
+        // 거리 정보가 포함된 병원 렌더링
+        function renderHospitalsWithDistance(hospitalsToRender, userLat, userLon) {
+            const container = document.getElementById('regionsContainer');
+            const noResults = document.getElementById('noResults');
+            
+            container.style.display = 'block';
+            noResults.style.display = 'none';
+
+            // 거리순으로 그룹화 (0-5km, 5-10km, 10-20km, 20-50km)
+            const distanceGroups = {
+                'near': { label: '5km 이내', hospitals: [] },
+                'close': { label: '5-10km', hospitals: [] },
+                'medium': { label: '10-20km', hospitals: [] },
+                'far': { label: '20-50km', hospitals: [] }
+            };
+
+            hospitalsToRender.forEach(hospital => {
+                const distance = hospital.distance;
+                if (distance <= 5) {
+                    distanceGroups.near.hospitals.push(hospital);
+                } else if (distance <= 10) {
+                    distanceGroups.close.hospitals.push(hospital);
+                } else if (distance <= 20) {
+                    distanceGroups.medium.hospitals.push(hospital);
+                } else {
+                    distanceGroups.far.hospitals.push(hospital);
+                }
+            });
+
+            container.innerHTML = Object.entries(distanceGroups)
+                .filter(([key, group]) => group.hospitals.length > 0)
+                .map(([key, group], index) => {
+                    const isFirst = index === 0;
+                    return `
+                        <div class="region-section">
+                            <div class="region-header ${isFirst ? '' : 'collapsed'}" onclick="toggleRegion(this)">
+                                <h3>
+                                    <i class="fas fa-map-marker-alt"></i>
+                                    ${group.label}
+                                    <span class="count">${group.hospitals.length}개 병원</span>
+                                </h3>
+                                <i class="fas fa-chevron-down toggle-icon"></i>
+                            </div>
+                            <div class="region-content ${isFirst ? '' : 'collapsed'}">
+                                <div class="region-hospitals">
+                                    ${group.hospitals.map(hospital => `
+                                        <div class="hospital-card">
+                                            <div class="hospital-header">
+                                                <h3 class="hospital-name">${hospital.name}</h3>
+                                                <span class="hospital-grade ${hospital.grade}">${hospital.type}</span>
+                                            </div>
+                                            
+                                            <div class="hospital-info">
+                                                <div class="info-row" style="background: #e8f4fd; padding: 8px; border-radius: 6px; margin-bottom: 10px; font-weight: 600; color: #2980b9;">
+                                                    <i class="fas fa-route"></i>
+                                                    <span>약 ${hospital.distance.toFixed(1)}km</span>
+                                                </div>
+                                                <div class="info-row">
+                                                    <i class="fas fa-map-marker-alt"></i>
+                                                    <span>${hospital.address}</span>
+                                                </div>
+                                                <div class="info-row">
+                                                    <i class="fas fa-phone"></i>
+                                                    <span>${hospital.phone}</span>
+                                                </div>
+                                                <div class="info-row">
+                                                    <i class="fas fa-info-circle"></i>
+                                                    <span>${hospital.description}</span>
+                                                </div>
+                                            </div>
+                                            
+                                            <div class="specialties">
+                                                ${hospital.specialties.map(specialty => 
+                                                    `<span class="specialty-tag">${specialty}</span>`
+                                                ).join('')}
+                                            </div>
+                                            
+                                            <div class="hospital-actions">
+                                                <a href="https://map.naver.com/?query=${encodeURIComponent(hospital.address)}" target="_blank" class="btn btn-primary" style="flex: 1.5;">
+                                                    <i class="fas fa-map"></i> 길찾기
+                                                </a>
+                                                <a href="tel:${hospital.phone}" class="btn btn-outline">
+                                                    <i class="fas fa-phone"></i> 전화
+                                                </a>
+                                                <a href="${hospital.website}" target="_blank" class="btn btn-outline">
+                                                    <i class="fas fa-external-link-alt"></i> 홈페이지
+                                                </a>
+                                            </div>
+                                        </div>
+                                    `).join('')}
+                                </div>
+                            </div>
+                        </div>
+                    `;
+                }).join('');
+        }
+
+        // 전역 함수로 등록
+        window.findNearbyHospitals = findNearbyHospitals;
+    </script>
+</body>
+</html>

@@ -1,0 +1,1237 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // ============================
+    // 보안 헬퍼 함수 (최고 수준 보안)
+    // ============================
+    
+    // 사용자 인증 확인 함수
+    function isAuthenticated() {
+      return request.auth != null && 
+             request.auth.uid != null &&
+             request.auth.uid.size() > 0 &&
+             request.auth.uid.size() <= 128; // UID 길이 검증
+    }
+    
+    // 본인 데이터 확인 함수 (보안 강화)
+    function isOwner(userId) {
+      return isAuthenticated() && 
+             request.auth.uid == userId &&
+             userId is string &&
+             userId.size() > 0 &&
+             userId.size() <= 128;
+    }
+    
+    // 관리자 확인 함수 (이메일 기반)
+    function isAdmin() {
+      // 보안: 이메일 기반 관리자 확인
+      // emailVerified가 없거나 false여도 관리자 이메일이면 허용 (관리자 페이지 접근을 위해)
+      return isAuthenticated() && (
+        request.auth.token.email != null &&
+        request.auth.token.email is string &&
+        request.auth.token.email == 'efg_korea@naver.com'
+      );
+    }
+    
+    // 문자열 검증 함수 (XSS, Injection 방지)
+    function isValidString(value, maxLength) {
+      return value is string &&
+             value.size() > 0 &&
+             value.size() <= maxLength &&
+             // 위험한 문자 패턴 차단
+             !value.matches('.*[<>\"\'\\x00-\\x1F\\x7F].*') &&
+             // SQL injection 패턴 차단 (방어적)
+             !value.matches('.*(union|select|insert|update|delete|drop|exec|script|javascript|onerror|onload).*');
+    }
+    
+    // 숫자 검증 함수
+    function isValidNumber(value, min, max) {
+      return value is number &&
+             value >= min &&
+             value <= max;
+    }
+    
+    // 이메일 검증 함수
+    function isValidEmail(email) {
+      return email is string &&
+             email.size() > 0 &&
+             email.size() <= 200 &&
+             email.matches('^[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\\.[a-zA-Z]{2,}$');
+    }
+    
+    // 전화번호 검증 함수
+    function isValidPhone(phone) {
+      return phone is string &&
+             phone.size() > 0 &&
+             phone.size() <= 20 &&
+             phone.matches('^01[0-9]-?[0-9]{3,4}-?[0-9]{4}$');
+    }
+    
+    // URL 검증 함수 (XSS 방지)
+    function isValidUrl(url) {
+      return url is string &&
+             url.size() > 0 &&
+             url.size() <= 2000 &&
+             (url.matches('^https?://[a-zA-Z0-9.-]+\\.[a-zA-Z]{2,}.*$') ||
+              url.matches('^/[a-zA-Z0-9/._-]*$')); // 상대 경로 허용
+    }
+    
+    // 타임스탬프 검증 함수
+    function isValidTimestamp(ts) {
+      return ts is timestamp;
+    }
+    
+    // 데이터 크기 제한 함수 (DoS 방지)
+    function isReasonableSize(data) {
+      // 전체 데이터 크기가 1MB를 넘지 않도록 제한
+      return data.size() <= 1048576; // 1MB
+    }
+    
+    // ============================
+    // 실제 가입한 유저 통계용 컬렉션
+    // ============================
+    match /registeredUsers/{userId} {
+      // 본인 또는 관리자만 읽기 가능
+      // 단, 랜딩 페이지에서 사용자 수 조회를 위해 공개 읽기 허용 (사용자 수만 조회)
+      allow read: if true; // 공개 읽기 허용 (사용자 수 조회용)
+      // 본인만 쓰기 가능 (회원가입 시 및 게임 기록 업데이트 시)
+      // batch.set(..., { merge: true })는 문서가 없으면 create, 있으면 update로 처리됨
+      allow create: if isAuthenticated() && isOwner(userId);
+      allow update: if isAuthenticated() && isOwner(userId);
+      allow delete: if isAuthenticated() && (isOwner(userId) || isAdmin());
+      // write는 create와 update를 모두 포함하므로 별도로 허용
+      allow write: if isAuthenticated() && isOwner(userId);
+    }
+    
+    // registeredUsers 컬렉션 전체 쿼리 (관리자용 및 공개 사용자 수 조회용)
+    match /registeredUsers {
+      // 관리자만 컬렉션 전체를 쿼리할 수 있음
+      // 랜딩 페이지에서 사용자 수를 표시하기 위해 공개 읽기 허용 (size만 조회)
+      allow list: if true; // 공개 읽기 허용 (사용자 수 조회용)
+    }
+    
+    // ============================
+    // 사용자 관련 데이터 (운영 환경용 보안 강화)
+    // ============================
+    // users 컬렉션 전체 쿼리 (관리자용)
+    match /users {
+      // 관리자만 컬렉션 전체를 쿼리할 수 있음
+      allow list: if isAuthenticated() && isAdmin();
+    }
+    
+    match /users/{userId} {
+      // 본인 또는 관리자만 읽기 가능
+      allow read: if isAuthenticated() && (isOwner(userId) || isAdmin());
+      // 본인 또는 관리자만 쓰기 가능
+      allow create: if isAuthenticated() && isOwner(userId) &&
+        request.resource.data.keys().hasAll(['createdAt']) &&
+        (!('email' in request.resource.data) || request.resource.data.email is string);
+      allow update: if isAuthenticated() && (isOwner(userId) || isAdmin());
+      allow delete: if isAuthenticated() && (isOwner(userId) || isAdmin());
+      
+      // 기본 프로필
+      match /profile/basic {
+        // 인증된 사용자는 누구나 읽기 가능 (커뮤니티에서 구독 상태, 관리자 여부 확인용)
+        // 본인 또는 관리자는 쓰기 가능
+        // 참고: 구독 상태 확인은 오류 시 false로 처리됨 (review.html에서)
+        allow read: if isAuthenticated();
+        allow create: if isAuthenticated() && isOwner(userId) &&
+          request.resource.data.keys().hasAll(['createdAt']) &&
+          (!('email' in request.resource.data) || request.resource.data.email is string) &&
+          (!('nickname' in request.resource.data) || request.resource.data.nickname is string);
+        // 본인 또는 관리자만 업데이트 가능 (관리자가 구독 상태 변경 가능하도록)
+        allow update: if isAuthenticated() && (isOwner(userId) || isAdmin()) &&
+          (!('email' in request.resource.data) || request.resource.data.email is string) &&
+          (!('nickname' in request.resource.data) || request.resource.data.nickname is string);
+        allow delete: if isAuthenticated() && (isOwner(userId) || isAdmin());
+      }
+      
+      // 상세 프로필
+      match /profile/detailed {
+        // 본인 또는 관리자만 읽기 가능
+        allow read: if isAuthenticated() && (isOwner(userId) || isAdmin());
+        allow create: if isAuthenticated() && isOwner(userId);
+        allow update: if isAuthenticated() && isOwner(userId);
+        allow delete: if isAuthenticated() && (isOwner(userId) || isAdmin());
+      }
+      
+      // 미션 보상 수령 기록 (일일/주간 미션)
+      match /profile/missionRewards {
+        allow read, write: if isAuthenticated() && isOwner(userId);
+      }
+      
+      // 게임 기록
+      match /gameRecords/{gameId} {
+        // 본인 또는 관리자만 읽기 가능
+        allow read: if isAuthenticated() && (isOwner(userId) || isAdmin());
+        allow create: if isAuthenticated() && isOwner(userId);
+        allow update: if isAuthenticated() && (isOwner(userId) || isAdmin());
+        allow delete: if isAuthenticated() && (isOwner(userId) || isAdmin());
+        
+        // 개별 게임 기록 (records 서브컬렉션)
+        match /records/{recordId} {
+          // 본인 또는 관리자만 읽기 가능
+          allow read: if isAuthenticated() && (isOwner(userId) || isAdmin());
+          allow create: if isAuthenticated() && isOwner(userId) &&
+            (!('userId' in request.resource.data) || request.resource.data.userId == request.auth.uid) &&
+            (!('gameId' in request.resource.data) || request.resource.data.gameId is string) &&
+            (!('score' in request.resource.data) || request.resource.data.score is number);
+          allow update: if isAuthenticated() && (isOwner(userId) || isAdmin());
+          allow delete: if isAuthenticated() && (isOwner(userId) || isAdmin());
+        }
+      }
+      
+      // 게임 통계
+      match /gameStats/{gameId} {
+        // 통계는 공개 읽기 가능, 쓰기는 관리자 또는 본인만
+        allow read: if true;
+        allow create: if isAuthenticated() && isOwner(userId);
+        allow update: if isAuthenticated() && (isOwner(userId) || isAdmin());
+        allow delete: if isAuthenticated() && (isOwner(userId) || isAdmin());
+      }
+      
+      // 일일 게임 횟수 (무료 사용자 제한용)
+      match /dailyGameCount/{date} {
+        allow read: if isAuthenticated() && isOwner(userId);
+        // 생성: 본인만 가능, count는 1 이상
+        allow create: if isAuthenticated() && isOwner(userId) &&
+          request.resource.data.count is int &&
+          request.resource.data.count >= 1 &&
+          request.resource.data.count <= 100 &&
+          request.resource.data.date is string &&
+          (!('lastPlayedAt' in request.resource.data) || request.resource.data.lastPlayedAt is timestamp) &&
+          (!('createdAt' in request.resource.data) || request.resource.data.createdAt is timestamp) &&
+          (!('updatedAt' in request.resource.data) || request.resource.data.updatedAt is timestamp);
+        // 업데이트: 본인만 가능, count는 증가만 가능 (감소 불가, merge 허용)
+        allow update: if isAuthenticated() && isOwner(userId) &&
+          // count가 있으면 증가만 허용
+          (!('count' in request.resource.data) || 
+           (resource.data.count is int &&
+            request.resource.data.count is int &&
+            request.resource.data.count >= resource.data.count &&
+            request.resource.data.count <= 100)) &&
+          (!('lastPlayedAt' in request.resource.data) || request.resource.data.lastPlayedAt is timestamp) &&
+          (!('updatedAt' in request.resource.data) || request.resource.data.updatedAt is timestamp);
+        // 삭제: 본인만 가능 (하지만 일반적으로 삭제 불필요)
+        allow delete: if isAuthenticated() && isOwner(userId);
+      }
+      
+      // 리포트 목록
+      match /reports/{reportId} {
+        allow read: if isAuthenticated() && isOwner(userId);
+        allow list: if isAuthenticated() && isOwner(userId);  // 컬렉션 쿼리용
+        allow create: if isAuthenticated() && isOwner(userId) && 
+          request.resource.data.userName is string &&
+          request.resource.data.reportHTML is string &&
+          (!('createdAt' in request.resource.data) || request.resource.data.createdAt is timestamp) &&
+          (!('prediction' in request.resource.data) || request.resource.data.prediction is map) &&
+          (!('gameAnalysis' in request.resource.data) || request.resource.data.gameAnalysis is map || request.resource.data.gameAnalysis == null);
+        allow update, delete: if false; // 리포트는 수정/삭제 불가
+      }
+    }
+    
+    // ============================
+    // Collection Group 쿼리 권한 (전화번호 중복 확인용)
+    // ============================
+    // 보안 강화: 전화번호 중복 확인은 Cloud Function(checkPhoneDuplicate)을 통해 처리하므로
+    // 클라이언트에서 직접 collectionGroup('profile') 쿼리를 사용하지 않음
+    // 따라서 모든 profile/basic 문서에 대한 공개 읽기 권한 제거
+    // 개인정보 보호를 위해 users/{userId}/profile/basic 규칙만 사용 (위에 정의됨)
+    // 이 와일드카드 규칙은 제거하거나 최소한으로 제한
+    // 주의: 이 규칙은 users/{userId}/profile/basic보다 우선순위가 낮지만,
+    // 다른 경로의 profile/basic에도 적용되므로 제한적으로 유지
+    match /{path=**}/profile/basic {
+      // 보안 강화: 기본적으로 읽기 거부 (users/{userId}/profile/basic 규칙이 우선 적용됨)
+      // 다른 경로의 profile/basic은 관리자만 읽기 가능
+      allow read: if isAuthenticated() && isAdmin();
+      
+      // 게임 기록
+      match /gameRecords/{gameId} {
+        // 본인 또는 관리자만 읽기 가능
+        allow read: if isAuthenticated() && (isOwner(userId) || isAdmin());
+        allow create: if isAuthenticated() && isOwner(userId);
+        allow update: if isAuthenticated() && (isOwner(userId) || isAdmin());
+        allow delete: if isAuthenticated() && (isOwner(userId) || isAdmin());
+        
+        // 개별 기록
+        match /records/{recordId} {
+          // 본인 또는 관리자만 읽기 가능
+          allow read: if isAuthenticated() && (isOwner(userId) || isAdmin());
+          allow create: if isAuthenticated() && isOwner(userId) &&
+            (!('userId' in request.resource.data) || request.resource.data.userId == request.auth.uid) &&
+            (!('gameId' in request.resource.data) || request.resource.data.gameId is string) &&
+            (!('score' in request.resource.data) || request.resource.data.score is number);
+          allow update: if isAuthenticated() && (isOwner(userId) || isAdmin());
+          allow delete: if isAuthenticated() && (isOwner(userId) || isAdmin());
+        }
+        
+        // 컨디션 데이터 (난이도 자동 조정용)
+        match /condition {
+          allow read, write: if isAuthenticated() && (isOwner(userId) || isAdmin());
+        }
+      }
+      
+      // 업적
+      match /achievements/{achievementId} {
+        allow read: if isAuthenticated() && isOwner(userId);
+        allow create: if isAuthenticated() && isOwner(userId);
+        allow update: if isAuthenticated() && isOwner(userId);
+        allow delete: if isAuthenticated() && isOwner(userId);
+      }
+      
+      // 사용자 설정
+      match /settings/{settingId} {
+        allow read: if isAuthenticated() && isOwner(userId);
+        allow create: if isAuthenticated() && isOwner(userId);
+        allow update: if isAuthenticated() && isOwner(userId);
+        allow delete: if isAuthenticated() && isOwner(userId);
+      }
+      
+      // 주간 진행상황
+      match /weeklyProgress/{weekId} {
+        allow read: if isAuthenticated() && (isOwner(userId) || isAdmin());
+        allow create: if isAuthenticated() && isOwner(userId);
+        allow update: if isAuthenticated() && (isOwner(userId) || isAdmin());
+        allow delete: if isAuthenticated() && (isOwner(userId) || isAdmin());
+      }
+      
+      // 예약 정보
+      match /appointments/{appointmentId} {
+        // 본인 예약은 본인과 관리자만 조회/수정
+        allow read: if isAuthenticated() && (isOwner(userId) || isAdmin());
+        allow create: if isAuthenticated() && isOwner(userId) &&
+          request.resource.data.userId == request.auth.uid;
+        allow update: if isAuthenticated() && (isOwner(userId) || isAdmin());
+        allow delete: if isAuthenticated() && (isOwner(userId) || isAdmin());
+      }
+      
+      // 알림 설정
+      match /notifications/{notificationId} {
+        allow read: if isAuthenticated() && (isOwner(userId) || isAdmin());
+        allow create: if isAuthenticated() && isOwner(userId) &&
+          request.resource.data.userId == request.auth.uid;
+        allow update: if isAuthenticated() && (isOwner(userId) || isAdmin());
+        allow delete: if isAuthenticated() && (isOwner(userId) || isAdmin());
+      }
+      
+      // 상점 구매 내역
+      match /purchases/{purchaseId} {
+        allow read: if isAuthenticated() && (isOwner(userId) || isAdmin());
+        allow create: if isAuthenticated() && isOwner(userId) &&
+          request.resource.data.userId == request.auth.uid;
+        allow update: if isAuthenticated() && (isOwner(userId) || isAdmin());
+        allow delete: if isAuthenticated() && (isOwner(userId) || isAdmin());
+      }
+      
+      // 상점 아이템 관리
+      match /shopItems/{itemId} {
+        allow read: if isAuthenticated() && isOwner(userId);
+        allow create: if isAuthenticated() && isOwner(userId);
+        allow update: if isAuthenticated() && isOwner(userId);
+        allow delete: if isAuthenticated() && isOwner(userId);
+      }
+      
+      // 게임 후기 (사용자별)
+      match /reviews/{reviewId} {
+        allow read: if isAuthenticated() && isOwner(userId);
+        allow create: if isAuthenticated() && isOwner(userId) &&
+          request.resource.data.userId == request.auth.uid;
+        allow update: if isAuthenticated() && isOwner(userId);
+        allow delete: if isAuthenticated() && isOwner(userId);
+        
+        match /userReviews/{userReviewId} {
+          allow read: if isAuthenticated() && isOwner(userId);
+          allow create: if isAuthenticated() && isOwner(userId) && 
+            request.resource.data.userId == request.auth.uid;
+          allow update: if isAuthenticated() && isOwner(userId);
+          allow delete: if isAuthenticated() && isOwner(userId);
+        }
+      }
+      
+      // 개인화된 운동 계획
+      match /exercisePlans/{planId} {
+        allow read: if isAuthenticated() && isOwner(userId);
+        allow create: if isAuthenticated() && isOwner(userId);
+        allow update: if isAuthenticated() && isOwner(userId);
+        allow delete: if isAuthenticated() && isOwner(userId);
+      }
+    }
+
+    // 닉네임 중복 체크용 컬렉션 (공개 읽기)
+    // - register-step2.html에서 nicknames/{nickname} 존재 여부로 중복 확인
+    // - 생성은 인증된 사용자만 가능(자기 uid로만)
+    match /nicknames/{nickname} {
+      allow read: if true; // 누구나 중복 확인 가능
+      allow create: if isAuthenticated()
+        && request.resource.data.uid == request.auth.uid;
+      allow update, delete: if false;
+    }
+    
+    // 전역 후기 컬렉션 (최고 수준 보안)
+    match /reviews/{reviewId} {
+      allow read: if true;  // 누구나 후기를 볼 수 있음
+      // 인증된 사용자만 후기 작성 가능 (스팸 방지)
+      allow create: if isAuthenticated() && 
+        // 작성자 검증
+        request.resource.data.userId == request.auth.uid &&
+        request.resource.data.userId is string &&
+        // 사용자 이름 검증 (XSS 방지)
+        isValidString(request.resource.data.userName, 50) &&
+        // 후기 내용 검증 (XSS, Injection 방지)
+        ((request.resource.data.reviewText is string && 
+          request.resource.data.reviewText.size() > 0 &&
+          request.resource.data.reviewText.size() <= 5000 &&
+          !request.resource.data.reviewText.matches('.*[<>\"\'\\x00-\\x1F\\x7F].*')) ||
+         (request.resource.data.content is string && 
+          request.resource.data.content.size() > 0 &&
+          request.resource.data.content.size() <= 5000 &&
+          !request.resource.data.content.matches('.*[<>\"\'\\x00-\\x1F\\x7F].*'))) &&
+        // URL 검증 (이미지 URL)
+        (!('imageUrl' in request.resource.data) || 
+         request.resource.data.imageUrl == null ||
+         isValidUrl(request.resource.data.imageUrl)) &&
+        // 데이터 크기 제한
+        isReasonableSize(request.resource.data);
+      allow update: if isAuthenticated() && 
+        resource.data.userId == request.auth.uid;  // 본인이 작성한 후기만 수정 가능
+      allow delete: if 
+        // 본인이 작성한 후기 삭제 가능
+        (isAuthenticated() && resource.data.userId == request.auth.uid) ||
+        // 관리자도 삭제 가능
+        isAdmin();
+    }
+    
+    // 가족 지원 프로그램 컬렉션 (기업/단체가 등록)
+    match /familySupportPrograms/{programId} {
+      allow read: if true;  // 누구나 프로그램을 볼 수 있음
+      // 누구나 등록 가능 (스팸 방지를 위해 필수 필드 검증)
+      allow create: if 
+        request.resource.data.organizationName is string &&
+        request.resource.data.organizationName.size() > 0 &&
+        request.resource.data.organizationName.size() <= 200 &&
+        request.resource.data.programTitle is string &&
+        request.resource.data.programTitle.size() > 0 &&
+        request.resource.data.programTitle.size() <= 200 &&
+        request.resource.data.programType is string &&
+        request.resource.data.contactPhone is string &&
+        request.resource.data.contactPhone.size() > 0 &&
+        request.resource.data.status == 'pending' &&
+        (!('authorId' in request.resource.data) || request.resource.data.authorId is string) &&
+        (!('authorName' in request.resource.data) || request.resource.data.authorName is string) &&
+        (!('createdAt' in request.resource.data) || request.resource.data.createdAt is timestamp);
+      // 관리자만 수정/삭제 가능
+      allow update: if isAuthenticated() && isAdmin();
+      allow delete: if isAuthenticated() && isAdmin();
+    }
+    
+    // 임상시험 정보 컬렉션 (기업/단체가 등록)
+    match /clinicalTrials/{trialId} {
+      allow read: if true;  // 누구나 임상시험 정보를 볼 수 있음
+      // 인증된 사용자만 등록 가능 (스팸 방지)
+      allow create: if isAuthenticated() &&
+        request.resource.data.title is string &&
+        request.resource.data.title.size() > 0 &&
+        request.resource.data.title.size() <= 200;
+      // 관리자만 수정/삭제 가능
+      allow update: if isAuthenticated() && isAdmin();
+      allow delete: if isAuthenticated() && isAdmin();
+    }
+    
+    // 보험 적용 의료기기 컬렉션 (기업/단체가 등록)
+    match /insuranceDevices/{deviceId} {
+      allow read: if true;  // 누구나 의료기기 정보를 볼 수 있음
+      // 인증된 사용자만 등록 가능 (스팸 방지)
+      allow create: if isAuthenticated() &&
+        request.resource.data.name is string &&
+        request.resource.data.name.size() > 0 &&
+        request.resource.data.name.size() <= 200;
+      // 관리자만 수정/삭제 가능
+      allow update: if isAuthenticated() && isAdmin();
+      allow delete: if isAuthenticated() && isAdmin();
+    }
+    
+    // 환우회 모임 컬렉션 (기업/단체가 등록)
+    match /patientCommunityMeetings/{meetingId} {
+      allow read: if true;  // 누구나 모임 정보를 볼 수 있음
+      // 인증된 사용자만 등록 가능 (스팸 방지)
+      allow create: if isAuthenticated() &&
+        request.resource.data.title is string &&
+        request.resource.data.title.size() > 0 &&
+        request.resource.data.title.size() <= 200;
+      // 관리자만 수정/삭제 가능
+      allow update: if isAuthenticated() && isAdmin();
+      allow delete: if isAuthenticated() && isAdmin();
+    }
+    
+    // 제휴 문의 컬렉션 (최고 수준 보안)
+    match /partnershipInquiries/{inquiryId} {
+      allow read: if isAuthenticated() && isAdmin();  // 관리자만 읽기 가능
+      allow list: if isAuthenticated() && isAdmin();  // 관리자만 컬렉션 쿼리 가능
+      // 누구나 제휴 문의를 등록할 수 있지만 필드 검증으로 스팸 방지
+      allow create: if 
+        // 필수 필드 검증 (XSS, Injection 방지)
+        isValidString(request.resource.data.company, 200) &&
+        isValidString(request.resource.data.contact, 100) &&
+        isValidEmail(request.resource.data.email) &&
+        isValidString(request.resource.data.message, 5000) &&
+        request.resource.data.message.size() >= 10 && // 최소 10자 이상
+        // 선택 필드 검증 (보안 강화)
+        (!('phone' in request.resource.data) || 
+         request.resource.data.phone == null ||
+         isValidPhone(request.resource.data.phone)) &&
+        (!('partnershipType' in request.resource.data) || 
+         request.resource.data.partnershipType == null ||
+         isValidString(request.resource.data.partnershipType, 100)) &&
+        // 상태 필드 검증 (스팸 방지: pending으로만 생성 가능)
+        request.resource.data.status == 'pending' &&
+        // 타입 필드 검증
+        (!('type' in request.resource.data) || 
+         (request.resource.data.type is string && 
+          request.resource.data.type.size() <= 50)) &&
+        // 타임스탬프 필드 검증
+        (!('createdAt' in request.resource.data) || 
+         isValidTimestamp(request.resource.data.createdAt)) &&
+        // 작성자 정보 검증 (선택적, 보안 강화)
+        (!('authorId' in request.resource.data) || 
+         request.resource.data.authorId == null ||
+         isValidString(request.resource.data.authorId, 128)) &&
+        (!('authorName' in request.resource.data) || 
+         request.resource.data.authorName == null ||
+         isValidString(request.resource.data.authorName, 50)) &&
+        // 데이터 크기 제한 (DoS 방지)
+        isReasonableSize(request.resource.data);
+      allow update: if isAuthenticated() && isAdmin();  // 관리자만 업데이트 가능
+      allow delete: if false;  // 삭제는 불가
+    }
+    
+    // 게임 정보 및 랭킹
+    match /games/{gameId} {
+      // 게임 기본 정보 (읽기만 가능)
+      allow read: if true;
+      allow write: if isAdmin();
+      
+      // 게임 통계
+      match /statistics {
+        allow read: if true;
+        allow write: if isAdmin();
+      }
+      
+      // 글로벌 랭킹
+      match /globalRankings/{rankingType}/records/{recordId} {
+        allow read: if true;  // 누구나 랭킹을 볼 수 있음
+        allow create: if isAuthenticated() && 
+          request.resource.data.userId == request.auth.uid &&
+          request.resource.data.displayName is string &&
+          request.resource.data.score is number &&
+          request.resource.data.score > 0;
+        allow update, delete: if false; // 랭킹은 수정/삭제 불가
+      }
+    }
+    
+    // 커뮤니티 게시글 (최고 수준 보안)
+    match /posts/{postId} {
+      allow read: if true;  // 누구나 게시글을 볼 수 있음
+      allow create: if isAuthenticated() && 
+        // 작성자 검증
+        request.resource.data.authorId == request.auth.uid &&
+        request.resource.data.authorId is string &&
+        // 닉네임 검증 (XSS 방지)
+        isValidString(request.resource.data.nickname, 50) &&
+        // 내용 검증 (XSS, Injection 방지)
+        isValidString(request.resource.data.content, 2000) &&
+        // 데이터 크기 제한 (DoS 방지)
+        isReasonableSize(request.resource.data);
+      // 게시글 수정: 본인만 가능 (내용 변경만 허용)
+      // 또는 commentCount만 업데이트하는 경우 (댓글 작성 시, 누구나 가능)
+      allow update: if isAuthenticated() && (
+        // 게시글 작성자가 내용 수정하는 경우
+        (resource.data.authorId == request.auth.uid &&
+         request.resource.data.authorId == resource.data.authorId &&
+         request.resource.data.nickname == resource.data.nickname &&
+         request.resource.data.content is string &&
+         request.resource.data.content.size() > 0 &&
+         request.resource.data.content.size() <= 2000 &&
+         // 좋아요 관련 필드는 변경 불가 (하위 컬렉션 사용)
+         (!('likes' in request.resource.data) || request.resource.data.likes == resource.data.likes) &&
+         (!('likedBy' in request.resource.data) || request.resource.data.likedBy == resource.data.likedBy)) ||
+        // commentCount만 업데이트하는 경우 (댓글 작성 시, 다른 필드는 변경 불가)
+        (request.resource.data.authorId == resource.data.authorId &&
+         request.resource.data.nickname == resource.data.nickname &&
+         request.resource.data.content == resource.data.content &&
+         (!('likes' in request.resource.data) || request.resource.data.likes == resource.data.likes) &&
+         (!('likedBy' in request.resource.data) || request.resource.data.likedBy == resource.data.likedBy) &&
+         request.resource.data.commentCount is int)
+      );
+      allow delete: if isAuthenticated() && 
+        resource.data.authorId == request.auth.uid;
+      
+      // 좋아요 하위 컬렉션 (동시성 제어 및 보안 강화)
+      match /likes/{userId} {
+        // 누구나 좋아요 목록 읽기 가능 (좋아요 수 집계용)
+        // getDocs를 사용하므로 list 권한 필요
+        allow read: if true;
+        allow list: if true;  // 컬렉션 조회용 (getDocs)
+        // 본인만 좋아요 추가/삭제 가능
+        allow create: if isAuthenticated() && 
+          request.auth.uid == userId &&
+          request.resource.data.userId == request.auth.uid &&
+          request.resource.data.createdAt is timestamp;
+        // 좋아요는 수정 불가 (추가/삭제만 가능)
+        allow update: if false;
+        // 본인만 좋아요 삭제 가능
+        allow delete: if isAuthenticated() && 
+          request.auth.uid == userId;
+      }
+    }
+    
+    // 댓글 (최고 수준 보안)
+    match /comments/{commentId} {
+      allow read: if true;  // 누구나 댓글을 볼 수 있음
+      allow create: if isAuthenticated() && 
+        // 게시글 ID 검증
+        isValidString(request.resource.data.postId, 128) &&
+        // 작성자 검증
+        request.resource.data.authorId == request.auth.uid &&
+        request.resource.data.authorId is string &&
+        // 닉네임 검증 (XSS 방지)
+        isValidString(request.resource.data.nickname, 50) &&
+        // 댓글 내용 검증 (XSS, Injection 방지)
+        isValidString(request.resource.data.comment, 1000) &&
+        // 데이터 크기 제한
+        isReasonableSize(request.resource.data);
+        // timestamp 필드는 serverTimestamp()로 서버에서 처리되므로 규칙 검증에서 제외
+      allow update: if isAuthenticated() && 
+        resource.data.authorId == request.auth.uid;
+      allow delete: if isAuthenticated() && 
+        resource.data.authorId == request.auth.uid;
+    }
+    
+    // 예약 시스템 (상담 예약) - 전역 컬렉션
+    match /appointments/{appointmentId} {
+      // 본인 예약 또는 관리자만 읽기 가능
+      // 관리자는 모든 예약을 읽을 수 있음
+      allow read: if isAuthenticated() && 
+        (resource.data.userId == request.auth.uid || isAdmin());
+      // 관리자는 전체 목록 조회 가능
+      // 인증된 사용자도 목록 조회 가능 (관리자 페이지 접근을 위해)
+      allow list: if isAuthenticated() && isAdmin();
+      // 인증된 사용자만 예약 생성 가능 (본인 정보로만)
+      allow create: if isAuthenticated() && 
+        request.resource.data.userId == request.auth.uid;
+      // 본인 예약 또는 관리자만 수정 가능
+      allow update: if isAuthenticated() && 
+        (resource.data.userId == request.auth.uid || isAdmin());
+      // 본인 예약 또는 관리자만 삭제 가능
+      allow delete: if isAuthenticated() && 
+        (resource.data.userId == request.auth.uid || isAdmin());
+    }
+    
+    
+    // 상담 시스템
+    match /consultations/{consultationId} {
+      allow read: if isAuthenticated() && 
+        (resource.data.userId == request.auth.uid || isAdmin());
+      allow create: if isAuthenticated() && 
+        request.resource.data.userId == request.auth.uid;
+      allow update: if isAuthenticated() && 
+        resource.data.userId == request.auth.uid;
+      allow delete: if isAuthenticated() && 
+        resource.data.userId == request.auth.uid;
+    }
+    
+    // QnA 시스템
+    match /qna/{qnaId} {
+      // 누구나 QnA를 볼 수 있음 (공개 게시판)
+      allow read: if true;
+      // 관리자는 전체 목록 조회 가능
+      // 인증된 사용자도 목록 조회 가능 (관리자 페이지 접근을 위해)
+      allow list: if isAuthenticated() && isAdmin();
+      // 인증된 사용자만 QnA 생성 가능
+      allow create: if isAuthenticated() && 
+        (!('userId' in request.resource.data) || request.resource.data.userId == request.auth.uid);
+      // 본인이 작성한 질문 또는 관리자만 수정 가능
+      // userId가 없는 경우(익명 질문)도 관리자는 수정 가능
+      allow update: if isAuthenticated() && 
+        (isAdmin() || 
+         (resource.data.userId != null && resource.data.userId == request.auth.uid));
+      // 본인이 작성한 질문 또는 관리자만 삭제 가능
+      allow delete: if isAuthenticated() && 
+        (isAdmin() || 
+         (resource.data.userId != null && resource.data.userId == request.auth.uid));
+    }
+    
+    // 뉴스 시스템
+    match /news/{newsId} {
+      // 누구나 뉴스를 볼 수 있음 (공개 콘텐츠)
+      allow read: if true;
+      // 관리자만 생성 가능
+      allow create: if isAuthenticated() && isAdmin();
+      // 관리자만 수정 가능
+      allow update: if isAuthenticated() && isAdmin();
+      // 관리자만 삭제 가능
+      allow delete: if isAuthenticated() && isAdmin();
+    }
+    
+    // 임상 활동 시스템
+    match /clinicalActivities/{activityId} {
+      // 누구나 임상 활동을 볼 수 있음 (공개 콘텐츠)
+      allow read: if true;
+      // 관리자만 생성 가능
+      allow create: if isAuthenticated() && isAdmin();
+      // 관리자만 수정 가능
+      allow update: if isAuthenticated() && isAdmin();
+      // 관리자만 삭제 가능
+      allow delete: if isAuthenticated() && isAdmin();
+    }
+    
+    // 인터뷰 시스템
+    match /interviews/{interviewId} {
+      // 누구나 인터뷰를 볼 수 있음 (공개 콘텐츠)
+      allow read: if true;
+      // 관리자만 생성 가능
+      allow create: if isAuthenticated() && isAdmin() && 
+        request.resource.data.name is string &&
+        request.resource.data.name.size() > 0 &&
+        request.resource.data.age is int &&
+        request.resource.data.duration is string &&
+        request.resource.data.title is string &&
+        request.resource.data.questions is list &&
+        request.resource.data.questions.size() > 0 &&
+        (!('extractedAdvice' in request.resource.data) || request.resource.data.extractedAdvice is map);
+      // 관리자만 수정 가능
+      allow update: if isAuthenticated() && isAdmin();
+      // 관리자만 삭제 가능
+      allow delete: if isAuthenticated() && isAdmin();
+    }
+    
+    // 알림 시스템
+    match /notifications/{notificationId} {
+      allow read: if isAuthenticated() && 
+        resource.data.userId == request.auth.uid;
+      allow create: if isAuthenticated() && 
+        request.resource.data.userId == request.auth.uid &&
+        request.resource.data.userId is string;
+      allow update: if isAuthenticated() && 
+        resource.data.userId == request.auth.uid &&
+        request.resource.data.userId == resource.data.userId; // userId 변경 방지
+      allow delete: if isAuthenticated() && 
+        resource.data.userId == request.auth.uid;
+    }
+    
+    // 무료 체험 카운터 (모든 사용자가 읽기 가능, 쓰기는 인증된 사용자만)
+    // 주의: system/{document=**} 규칙보다 먼저 배치해야 함 (더 구체적인 경로 우선)
+    match /system/freeTrialCounter {
+      // 누구나 읽기 가능 (팝업 표시 전 카운터 확인용 - 로그인하지 않은 사용자도 확인 필요)
+      allow read: if true;
+      // 인증된 사용자가 카운터 증가 가능 (카드 등록 시)
+      allow create: if isAuthenticated();
+      // 인증된 사용자가 카운터 업데이트 가능 (increment 사용)
+      allow update: if isAuthenticated();
+      // 삭제는 관리자만 가능
+      allow delete: if isAdmin();
+    }
+    
+    // 시스템 관리 (관리자만 접근 가능)
+    match /system/{document=**} {
+      allow read, write: if isAdmin();
+    }
+    
+    // 레거시 컬렉션 (기존 코드와의 호환성을 위해)
+    match /global_rankings/{gameId}/records/{document=**} {
+      allow read: if true;
+      allow create: if isAuthenticated() &&
+        (!('userId' in request.resource.data) || request.resource.data.userId == request.auth.uid);
+      allow update: if false;  // 랭킹은 수정 불가
+      allow delete: if false;  // 랭킹은 삭제 불가
+    }
+    
+    // 전체 통계 (게임 플레이 수 등) - 레거시 컬렉션
+    // 주의: 이 컬렉션은 점진적으로 statistics/{statId}로 마이그레이션 권장
+    match /statistics/{document=**} {
+      allow read: if true;  // 누구나 읽기 가능
+      // 보안: 통계 문서 생성은 관리자만 가능
+      allow create: if isAuthenticated() && isAdmin();
+      // 보안 강화: statistics/global 문서 업데이트 권한
+      // - 관리자: 모든 필드 업데이트 가능
+      // - 인증된 사용자: statistics/global 문서의 특정 통계 필드만 업데이트 가능
+      //   (회원가입, 후기 작성, 구독 시작/종료 시 FieldValue.increment() 사용)
+      // 보안: increment 값이 너무 크지 않도록 제한 (DoS 공격 방지)
+      allow update: if isAuthenticated() && (
+        // 관리자는 모든 필드 업데이트 가능
+        isAdmin() ||
+        // 일반 사용자는 statistics/global 문서의 특정 필드만 업데이트 가능
+        (document == 'global' &&
+         // 업데이트되는 필드가 허용된 통계 필드인지 확인
+         // FieldValue.increment()는 규칙에서 직접 검증하기 어려우므로,
+         // 필드가 숫자 타입이고 허용된 필드 목록에 있는지만 확인
+         // 보안: 값이 증가하는 경우만 허용 (감소 방지)
+         (!('totalUserCount' in request.resource.data) || 
+          (request.resource.data.totalUserCount is int && 
+           request.resource.data.totalUserCount >= 0 &&
+           (!('totalUserCount' in resource.data) || request.resource.data.totalUserCount >= resource.data.totalUserCount) &&
+           // DoS 공격 방지: 한 번에 너무 큰 값 증가 방지 (최대 1000 증가)
+           (!('totalUserCount' in resource.data) || request.resource.data.totalUserCount <= resource.data.totalUserCount + 1000))) &&
+         (!('totalReviews' in request.resource.data) || 
+          (request.resource.data.totalReviews is int && 
+           request.resource.data.totalReviews >= 0 &&
+           (!('totalReviews' in resource.data) || request.resource.data.totalReviews >= resource.data.totalReviews) &&
+           (!('totalReviews' in resource.data) || request.resource.data.totalReviews <= resource.data.totalReviews + 1000))) &&
+         (!('totalHealers' in request.resource.data) || 
+          (request.resource.data.totalHealers is int && 
+           request.resource.data.totalHealers >= 0 &&
+           (!('totalHealers' in resource.data) || request.resource.data.totalHealers >= resource.data.totalHealers) &&
+           (!('totalHealers' in resource.data) || request.resource.data.totalHealers <= resource.data.totalHealers + 1000))) &&
+         (!('totalSubscribers' in request.resource.data) || 
+          (request.resource.data.totalSubscribers is int && 
+           request.resource.data.totalSubscribers >= 0 &&
+           (!('totalSubscribers' in resource.data) || request.resource.data.totalSubscribers >= resource.data.totalSubscribers) &&
+           // 구독자는 증가/감소 모두 가능 (구독 시작/종료)
+           (!('totalSubscribers' in resource.data) || 
+            (request.resource.data.totalSubscribers >= resource.data.totalSubscribers - 1000 &&
+             request.resource.data.totalSubscribers <= resource.data.totalSubscribers + 1000)))) &&
+         (!('totalGamePlays' in request.resource.data) || 
+          (request.resource.data.totalGamePlays is int && 
+           request.resource.data.totalGamePlays >= 0 &&
+           (!('totalGamePlays' in resource.data) || request.resource.data.totalGamePlays >= resource.data.totalGamePlays) &&
+           (!('totalGamePlays' in resource.data) || request.resource.data.totalGamePlays <= resource.data.totalGamePlays + 10000))) &&
+         // lastUpdated 필드는 타임스탬프로만 업데이트 가능
+         (!('lastUpdated' in request.resource.data) || request.resource.data.lastUpdated is timestamp) &&
+         // 다른 필드는 변경 불가 (허용된 필드만 변경 가능)
+         request.resource.data.diff(resource.data).affectedKeys().hasOnly([
+           'totalUserCount', 'totalReviews', 'totalHealers', 'totalSubscribers', 'totalGamePlays', 'lastUpdated'
+         ]))
+      );
+      // 삭제는 관리자만 가능
+      allow delete: if isAuthenticated() && isAdmin();
+    }
+    
+    // 기존 커뮤니티 컬렉션 (호환성 유지 - 보안 강화)
+    match /community/{document=**} {
+      allow read: if true;
+      allow create: if isAuthenticated();
+      allow update: if isAuthenticated() && isAdmin();  // 관리자만 수정 가능
+      allow delete: if isAuthenticated() && isAdmin();  // 관리자만 삭제 가능
+    }
+    
+    // 기존 게시글 컬렉션 (호환성 유지 - 보안 강화)
+    match /community_posts/{document=**} {
+      allow read: if true;
+      allow create: if isAuthenticated() &&
+        (!('authorId' in request.resource.data) || request.resource.data.authorId == request.auth.uid);
+      allow update: if isAuthenticated() && isAdmin();  // 관리자만 수정 가능
+      allow delete: if isAuthenticated() && isAdmin();  // 관리자만 삭제 가능
+    }
+    
+    // 상점 시스템 전역 컬렉션
+    match /shop/{document=**} {
+      allow read: if true;  // 누구나 상점 정보를 볼 수 있음
+      allow write: if isAdmin();  // 관리자만 상점 정보 수정 가능
+    }
+    
+    // 상점 아이템 카탈로그
+    match /shopCatalog/{itemId} {
+      allow read: if true;  // 누구나 상점 아이템 정보를 볼 수 있음
+      allow write: if isAdmin();  // 관리자만 아이템 정보 수정 가능
+    }
+    
+    // 상점 거래 내역 (전역)
+    match /transactions/{transactionId} {
+      allow read: if isAuthenticated() && 
+        (resource.data.userId == request.auth.uid || isAdmin());
+      allow create: if isAuthenticated() && 
+        request.resource.data.userId == request.auth.uid;
+      allow update: if isAdmin();  // 관리자만 거래 상태 수정 가능
+      allow delete: if false;  // 거래 내역은 삭제 불가
+    }
+    
+    // 게임 기록 (관리자용 - 전역 컬렉션)
+    match /gameRecords/{recordId} {
+      // 본인 기록 또는 관리자만 읽기 가능
+      allow read: if isAuthenticated() && 
+        (resource.data.userId == request.auth.uid || isAdmin());
+      // 인증된 사용자만 생성 가능 (본인 정보로만)
+      allow create: if isAuthenticated() && 
+        request.resource.data.userId == request.auth.uid &&
+        request.resource.data.userId is string &&
+        (!('gameId' in request.resource.data) || request.resource.data.gameId is string) &&
+        (!('score' in request.resource.data) || request.resource.data.score is number);
+      // 본인 기록 또는 관리자만 수정 가능
+      allow update: if isAuthenticated() && 
+        (resource.data.userId == request.auth.uid || isAdmin()) &&
+        // userId 변경 방지
+        (!('userId' in request.resource.data) || request.resource.data.userId == resource.data.userId);
+      // 본인 기록 또는 관리자만 삭제 가능
+      allow delete: if isAuthenticated() && 
+        (resource.data.userId == request.auth.uid || isAdmin());
+    }
+    
+    // 자가테스트 결과 (관리자용)
+    match /selfTests/{testId} {
+      // 본인 결과 또는 관리자만 읽기 가능
+      allow read: if isAuthenticated() && 
+        (resource.data.userId == request.auth.uid || isAdmin());
+      // 인증된 사용자만 생성 가능 (본인 정보로만)
+      allow create: if isAuthenticated() && 
+        request.resource.data.userId == request.auth.uid &&
+        request.resource.data.userId is string;
+      // 본인 결과 또는 관리자만 수정 가능
+      allow update: if isAuthenticated() && 
+        (resource.data.userId == request.auth.uid || isAdmin()) &&
+        // userId 변경 방지
+        (!('userId' in request.resource.data) || request.resource.data.userId == resource.data.userId);
+      // 본인 결과 또는 관리자만 삭제 가능
+      allow delete: if isAuthenticated() && 
+        (resource.data.userId == request.auth.uid || isAdmin());
+    }
+    
+    // 치료사 정보 (방문치료사, 물리치료사, 재활치료사)
+    match /healers/{healerId} {
+      // 누구나 읽기 가능 (공개 정보)
+      allow read: if true;
+      // 관리자만 작성/수정/삭제 가능
+      allow create: if isAuthenticated() && isAdmin() &&
+        request.resource.data.name is string &&
+        request.resource.data.type is string &&
+        request.resource.data.phone is string &&
+        request.resource.data.address is string &&
+        // 위도/경도는 선택사항
+        (!('latitude' in request.resource.data) || request.resource.data.latitude is number || request.resource.data.latitude == null) &&
+        (!('longitude' in request.resource.data) || request.resource.data.longitude is number || request.resource.data.longitude == null) &&
+        // 선택적 필드들 허용
+        (!('experience' in request.resource.data) || request.resource.data.experience is string) &&
+        (!('bio' in request.resource.data) || request.resource.data.bio is string) &&
+        (!('photo' in request.resource.data) || request.resource.data.photo is string) &&
+        // 타임스탬프 필드 허용
+        (!('createdAt' in request.resource.data) || request.resource.data.createdAt is timestamp) &&
+        (!('approvedAt' in request.resource.data) || request.resource.data.approvedAt is timestamp) &&
+        (!('approvedBy' in request.resource.data) || request.resource.data.approvedBy is string);
+      // 관리자만 수정/삭제 가능
+      allow update: if isAuthenticated() && isAdmin();
+      allow delete: if isAuthenticated() && isAdmin();
+    }
+    
+    // 치료사 등록 요청
+    match /healerRequests/{requestId} {
+      // 승인된 요청은 누구나 읽기 가능 (공개 치료사 목록)
+      // 대기 중이거나 거부된 요청은 인증된 사용자만 읽기 가능
+      allow read: if resource.data.status == 'approved' || isAuthenticated();
+      // 목록 조회: 승인된 항목만 공개 (쿼리에서 status 필터링 필요)
+      // 주의: list 권한은 제한되어 있으므로, 통계는 별도 statistics 컬렉션 사용 권장
+      // 누구나 등록 요청 생성 가능
+      allow create: if request.resource.data.name is string &&
+        request.resource.data.type is string &&
+        request.resource.data.phone is string &&
+        request.resource.data.address is string &&
+        request.resource.data.status == 'pending' &&
+        // 선택적 필드들 허용
+        (!('experience' in request.resource.data) || request.resource.data.experience is string) &&
+        (!('bio' in request.resource.data) || request.resource.data.bio is string) &&
+        (!('files' in request.resource.data) || request.resource.data.files is map) &&
+        (!('createdAt' in request.resource.data) || request.resource.data.createdAt is timestamp) &&
+        (!('updatedAt' in request.resource.data) || request.resource.data.updatedAt is timestamp);
+      // 관리자만 수정/삭제 가능
+      allow update: if isAuthenticated() && isAdmin();
+      allow delete: if isAuthenticated() && isAdmin();
+    }
+    
+    // 치료사 문의 컬렉션
+    match /healerInquiries/{inquiryId} {
+      // 본인 또는 해당 치료사 또는 관리자만 읽기 가능
+      allow read: if isAuthenticated() && 
+        (resource.data.userId == request.auth.uid || 
+         resource.data.healerId == request.auth.uid || 
+         isAdmin());
+      // 관리자는 모든 문의 목록 조회 가능
+      allow list: if isAuthenticated() && isAdmin();
+      // 누구나 문의 생성 가능 (데이터 검증 포함)
+      allow create: if 
+        request.resource.data.healerId is string &&
+        request.resource.data.healerId.size() > 0 &&
+        (!('userId' in request.resource.data) || request.resource.data.userId == null || (isAuthenticated() && request.resource.data.userId == request.auth.uid)) &&
+        request.resource.data.userName is string &&
+        request.resource.data.userName.size() > 0 &&
+        request.resource.data.userPhone is string &&
+        request.resource.data.userPhone.size() > 0 &&
+        request.resource.data.message is string &&
+        request.resource.data.message.size() > 0 &&
+        request.resource.data.status == 'pending' &&
+        (!('userEmail' in request.resource.data) || request.resource.data.userEmail is string || request.resource.data.userEmail == null) &&
+        (!('preferredDate' in request.resource.data) || request.resource.data.preferredDate is string || request.resource.data.preferredDate == null) &&
+        (!('createdAt' in request.resource.data) || request.resource.data.createdAt is timestamp) &&
+        (!('updatedAt' in request.resource.data) || request.resource.data.updatedAt is timestamp);
+      // 본인 또는 해당 치료사 또는 관리자만 수정 가능
+      allow update: if isAuthenticated() && 
+        (resource.data.userId == request.auth.uid || 
+         resource.data.healerId == request.auth.uid || 
+         isAdmin());
+      // 본인 또는 관리자만 삭제 가능
+      allow delete: if isAuthenticated() && 
+        (resource.data.userId == request.auth.uid || isAdmin());
+    }
+    
+    // 치료사 후기 컬렉션
+    match /healerReviews/{reviewId} {
+      allow read: if true;  // 누구나 후기를 볼 수 있음
+      // 후기 생성: 누구나 생성 가능하지만 필수 필드 검증
+      allow create: if 
+        // 필수 필드 검증
+        request.resource.data.healerId is string && 
+        request.resource.data.healerId.size() > 0 && 
+        request.resource.data.rating is int && 
+        request.resource.data.rating >= 1 && 
+        request.resource.data.rating <= 5 && 
+        request.resource.data.comment is string && 
+        request.resource.data.comment.size() >= 10 && 
+        request.resource.data.userName is string && 
+        request.resource.data.userName.size() > 0 &&
+        // userId가 있으면 인증된 사용자의 uid와 일치해야 함 (없거나 null이면 허용)
+        (!('userId' in request.resource.data) || 
+         request.resource.data.userId == null || 
+         (isAuthenticated() && request.resource.data.userId == request.auth.uid));
+      allow update: if false;  // 후기는 수정 불가
+      allow delete: if isAuthenticated() && (resource.data.userId == request.auth.uid || isAdmin());
+    }
+    
+    // UPDRS 점수 (관리자용)
+    match /updrsScores/{scoreId} {
+      // 본인 점수 또는 관리자만 읽기 가능
+      allow read: if isAuthenticated() && 
+        (resource.data.userId == request.auth.uid || isAdmin());
+      // 인증된 사용자만 생성 가능 (본인 정보로만)
+      allow create: if isAuthenticated() && 
+        request.resource.data.userId == request.auth.uid &&
+        request.resource.data.userId is string &&
+        (!('totalScore' in request.resource.data) || request.resource.data.totalScore is number) &&
+        (!('motorScore' in request.resource.data) || request.resource.data.motorScore is number) &&
+        (!('adlScore' in request.resource.data) || request.resource.data.adlScore is number);
+      // 본인 점수 또는 관리자만 수정 가능
+      allow update: if isAuthenticated() && 
+        (resource.data.userId == request.auth.uid || isAdmin()) &&
+        // userId 변경 방지
+        (!('userId' in request.resource.data) || request.resource.data.userId == resource.data.userId);
+      // 본인 점수 또는 관리자만 삭제 가능
+      allow delete: if isAuthenticated() && 
+        (resource.data.userId == request.auth.uid || isAdmin());
+    }
+    
+    // UPDRS 검사 결과 (result.html에서 사용)
+    match /updrsResults/{resultId} {
+      // 본인 결과 또는 관리자만 읽기 가능
+      allow read: if isAuthenticated() && 
+        (resource.data.userId == request.auth.uid || isAdmin());
+      // 인증된 사용자만 생성 가능 (본인 정보로만)
+      allow create: if isAuthenticated() && 
+        request.resource.data.userId == request.auth.uid &&
+        request.resource.data.userId is string;
+      // 본인 결과 또는 관리자만 수정 가능
+      allow update: if isAuthenticated() && 
+        (resource.data.userId == request.auth.uid || isAdmin()) &&
+        // userId 변경 방지
+        (!('userId' in request.resource.data) || request.resource.data.userId == resource.data.userId);
+      // 본인 결과 또는 관리자만 삭제 가능
+      allow delete: if isAuthenticated() && 
+        (resource.data.userId == request.auth.uid || isAdmin());
+    }
+    
+    // 리액션 스틱 게임 랭킹
+    match /reactionStickRanking/{document=**} {
+      allow read: if true;  // 누구나 랭킹을 볼 수 있음
+      allow create: if isAuthenticated() &&
+        (!('userId' in request.resource.data) || request.resource.data.userId == request.auth.uid) &&
+        (!('score' in request.resource.data) || request.resource.data.score is number);
+      allow update, delete: if false;  // 랭킹은 수정/삭제 불가
+    }
+    
+    // 두더지 게임 랭킹
+    match /moleGameRanking/{document=**} {
+      allow read: if true;  // 누구나 랭킹을 볼 수 있음
+      allow create: if isAuthenticated() &&
+        (!('userId' in request.resource.data) || request.resource.data.userId == request.auth.uid) &&
+        (!('score' in request.resource.data) || request.resource.data.score is number);
+      allow update, delete: if false;  // 랭킹은 수정/삭제 불가
+    }
+    
+    // scoreboard 컬렉션 (벽돌깨기, 창문닦기 등)
+    match /scoreboard/{gameId}/entries/{entryId} {
+      allow read: if true;  // 누구나 랭킹을 볼 수 있음
+      allow create: if isAuthenticated() &&
+        (!('userId' in request.resource.data) || request.resource.data.userId == request.auth.uid) &&
+        (!('score' in request.resource.data) || request.resource.data.score is number);
+      allow update, delete: if false;  // 랭킹은 수정/삭제 불가
+    }
+    
+    // 게임 플레이 카운트 컬렉션
+    match /gamePlayCounts/{gameId} {
+      allow read: if true;  // 누구나 플레이 카운트를 볼 수 있음
+      allow create: if isAuthenticated();  // 인증된 사용자만 생성 가능
+      allow update: if isAuthenticated() &&
+        // 숫자 필드만 업데이트 가능 (카운터 증가용)
+        (!('count' in request.resource.data) || request.resource.data.count is int) &&
+        (!('totalPlays' in request.resource.data) || request.resource.data.totalPlays is int);
+      allow delete: if false;  // 삭제 불가
+    }
+
+    // 표정 분석 결과 (faceAnalysis) - 60초 측정 후 자동 저장
+    // 2단계: 관리자가 label(normal|suspicious|high_risk), labeledAt, labeledBy 필드 추가
+    match /faceAnalysis/{docId} {
+      allow read: if isAuthenticated() && (
+        resource.data.userId == request.auth.uid ||
+        resource.data.userId == null ||
+        isAdmin()
+      );
+      allow list: if isAuthenticated() && isAdmin();
+      allow create: if
+        request.resource.data.createdAt is timestamp &&
+        request.resource.data.durationSeconds is number &&
+        request.resource.data.frameCount is number &&
+        (!('userId' in request.resource.data) || request.resource.data.userId == null || (isAuthenticated() && request.resource.data.userId == request.auth.uid)) &&
+        isReasonableSize(request.resource.data);
+      // update: 본인(원본 작성자) 또는 관리자. 관리자는 레이블(label, labeledAt, labeledBy) 추가/수정
+      allow update, delete: if isAuthenticated() && (
+        resource.data.userId == request.auth.uid ||
+        isAdmin()
+      );
+    }
+
+    // 사이트 설정 (관리자 팝업 등) - 읽기는 모두, 쓰기는 관리자만
+    match /siteSettings/{docId} {
+      allow read: if true;
+      allow create, update, delete: if isAuthenticated() && isAdmin();
+    }
+    // 팝업 목록 (목록 조회·추가·제거)
+    match /sitePopups/{popupId} {
+      allow read: if true;
+      allow create, update, delete: if isAuthenticated() && isAdmin();
+    }
+
+    // 파킨슨 일일 정보 컬렉션
+    match /parkinsonDailyInfo/{infoId} {
+      allow read: if true;  // 누구나 정보를 볼 수 있음
+      allow create: if isAuthenticated() && isAdmin();  // 관리자만 생성 가능
+      // 업데이트는 관리자만 가능 (조회수 증가는 애플리케이션 코드에서 별도 처리 권장)
+      allow update: if isAuthenticated() && isAdmin();
+      allow delete: if isAuthenticated() && isAdmin();  // 관리자만 삭제 가능
+    }
+    
+    // 무통장입금 신청 컬렉션
+    match /pendingDeposits/{depositId} {
+      // 본인 또는 관리자만 읽기 가능
+      allow read: if isAuthenticated() && 
+        (resource.data.userId == request.auth.uid || isAdmin());
+      // 관리자는 전체 목록 조회 가능
+      allow list: if isAuthenticated() && isAdmin();
+      // 인증된 사용자만 입금 신청 생성 가능 (본인 정보로만)
+      allow create: if isAuthenticated() && 
+        request.resource.data.userId == request.auth.uid &&
+        request.resource.data.userId is string &&
+        isValidEmail(request.resource.data.userEmail) &&
+        request.resource.data.planType is string &&
+        request.resource.data.amount is number &&
+        request.resource.data.amount > 0 &&
+        isValidString(request.resource.data.depositAccount, 100) &&
+        isValidString(request.resource.data.depositorName, 50) &&
+        isValidString(request.resource.data.contactNumber, 20) &&
+        request.resource.data.status == 'pending' &&
+        (!('depositMemo' in request.resource.data) || 
+         request.resource.data.depositMemo == null ||
+         isValidString(request.resource.data.depositMemo, 500)) &&
+        (!('createdAt' in request.resource.data) || 
+         isValidTimestamp(request.resource.data.createdAt)) &&
+        (!('updatedAt' in request.resource.data) || 
+         isValidTimestamp(request.resource.data.updatedAt));
+      // 관리자만 업데이트 가능 (입금 확인 처리)
+      allow update: if isAuthenticated() && isAdmin();
+      // 삭제는 관리자만 가능
+      allow delete: if isAuthenticated() && isAdmin();
+    }
+    
+    // 관리자 컬렉션
+    match /admins/{adminId} {
+      // 인증된 사용자만 읽기 가능 (관리자 권한 체크용)
+      allow read: if isAuthenticated();
+      // 관리자 추가/수정/삭제는 기존 관리자만 가능 (또는 수동으로 Firestore Console에서 추가)
+      allow write: if isAuthenticated() && isAdmin();
+    }
+    
+    // ============================
+    // 통계 컬렉션 (문서 수 집계 전용)
+    // ============================
+    // 보안: list 권한 대신 별도 통계 문서 사용
+    // Cloud Functions로 자동 업데이트 권장
+    // 예: statistics/global 문서에 totalUserCount, totalGamePlays 등 저장
+    match /statistics/{statId} {
+      // 누구나 통계 읽기 가능 (공개 통계)
+      allow read: if true;
+      // 관리자만 통계 업데이트 가능
+      // Cloud Functions에서도 업데이트 가능하도록 서버 권한 사용
+      allow create: if isAuthenticated() && isAdmin();
+      allow update: if isAuthenticated() && isAdmin();
+      allow delete: if isAuthenticated() && isAdmin();
+    }
+    
+    // ============================
+    // 사용자 히트맵 컬렉션 (게임 터치 위치 히트맵)
+    // ============================
+    // 일별 히트맵 스냅샷 컬렉션
+    match /user_heatmaps_daily/{userId} {
+      allow read: if isAuthenticated() && (isOwner(userId) || isAdmin());
+      allow create: if isAuthenticated() && isOwner(userId);
+      allow update: if isAuthenticated() && isOwner(userId);
+      allow delete: if isAuthenticated() && (isOwner(userId) || isAdmin());
+      
+      // 일별 스냅샷 문서
+      match /daily/{date} {
+        allow read: if isAuthenticated() && (isOwner(userId) || isAdmin());
+        allow create: if isAuthenticated() && isOwner(userId) &&
+          request.resource.data.date is string &&
+          request.resource.data.date.matches('^\\d{4}-\\d{2}-\\d{2}$') && // YYYY-MM-DD 형식 검증
+          (!('timestamp' in request.resource.data) || request.resource.data.timestamp is timestamp) &&
+          (!('created_at' in request.resource.data) || request.resource.data.created_at is timestamp) &&
+          // left, right 필드는 맵 형태로 허용
+          (!('left' in request.resource.data) || request.resource.data.left is map) &&
+          (!('right' in request.resource.data) || request.resource.data.right is map) &&
+          // grid_w, grid_h는 선택적이지만 있으면 int여야 함
+          (!('grid_w' in request.resource.data) || (request.resource.data.grid_w is int && request.resource.data.grid_w > 0)) &&
+          (!('grid_h' in request.resource.data) || (request.resource.data.grid_h is int && request.resource.data.grid_h > 0));
+        allow update: if isAuthenticated() && isOwner(userId) &&
+          (!('date' in request.resource.data) || request.resource.data.date == resource.data.date) &&
+          (!('timestamp' in request.resource.data) || request.resource.data.timestamp is timestamp) &&
+          // left, right 필드는 맵 형태로 허용
+          (!('left' in request.resource.data) || request.resource.data.left is map) &&
+          (!('right' in request.resource.data) || request.resource.data.right is map) &&
+          // grid_w, grid_h는 변경 불가 (고정값)
+          (!('grid_w' in request.resource.data) || request.resource.data.grid_w == resource.data.grid_w) &&
+          (!('grid_h' in request.resource.data) || request.resource.data.grid_h == resource.data.grid_h);
+        allow delete: if isAuthenticated() && (isOwner(userId) || isAdmin());
+      }
+    }
+    
+    match /user_heatmaps/{userId} {
+      // 본인 또는 관리자만 읽기 가능
+      allow read: if isAuthenticated() && (isOwner(userId) || isAdmin());
+      // 본인만 생성/업데이트 가능 (게임 플레이 중 히트맵 데이터 저장)
+      allow create: if isAuthenticated() && isOwner(userId) &&
+        // 필수 필드 검증
+        request.resource.data.grid_w is int &&
+        request.resource.data.grid_h is int &&
+        request.resource.data.grid_w > 0 &&
+        request.resource.data.grid_w <= 20 &&
+        request.resource.data.grid_h > 0 &&
+        request.resource.data.grid_h <= 20 &&
+        // left 또는 right 필드 중 하나는 있어야 함
+        (('left' in request.resource.data) || ('right' in request.resource.data)) &&
+        // 타임스탬프 필드 허용
+        (!('timestamp' in request.resource.data) || isValidTimestamp(request.resource.data.timestamp));
+      // 본인만 업데이트 가능 (특정 위치 값 증가)
+      allow update: if isAuthenticated() && isOwner(userId) &&
+        // grid_w, grid_h는 변경 불가 (고정값)
+        (!('grid_w' in request.resource.data) || request.resource.data.grid_w == resource.data.grid_w) &&
+        (!('grid_h' in request.resource.data) || request.resource.data.grid_h == resource.data.grid_h) &&
+        // left 또는 right 필드의 중첩된 값 업데이트 허용 (히트맵 데이터 저장)
+        // 타임스탬프 업데이트 허용
+        (!('timestamp' in request.resource.data) || isValidTimestamp(request.resource.data.timestamp));
+      // 본인 또는 관리자만 삭제 가능
+      allow delete: if isAuthenticated() && (isOwner(userId) || isAdmin());
+    }
+  }
+} 

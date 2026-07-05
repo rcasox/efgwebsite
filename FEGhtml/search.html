@@ -1,0 +1,25 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Search Box</title>
+    <link rel="stylesheet" href="../FEGcss/search.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
+</head>
+<body>
+
+<!-- 검색창 박스 -->
+<div class="search">
+    <form onsubmit="return false;"> <!-- 새로고침 방지 -->
+        <label for="search-input" class="visually-hidden">검색어 입력</label>
+        <input type="search" id="search-input" placeholder="search here ..." autocomplete="off">
+        <ul id="autocomplete-list" class="autocomplete-items"></ul> <!-- ✅ 자동완성 리스트 -->
+        <i class="fa fa-search" id="search-btn"></i> <!-- ✅ 클릭 이벤트를 위한 id -->
+    </form>
+</div>
+
+<script src="../FEGjs/search.js"></script> <!-- ✅ JS 포함 -->
+
+</body>
+</html>

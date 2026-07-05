@@ -1,0 +1,1528 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>방문치료 문의 - EFG</title>
+    <link rel="stylesheet" href="../FEGcss/header.css">
+    <link rel="stylesheet" href="../FEGcss/footer.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+    <script type="module" src="../FEGjs/firebase-config.js"></script>
+    <style>
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            margin: 0;
+            padding: 0;
+            background: #f8f9fa;
+            color: #333;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 40px 20px;
+        }
+
+        .hero-banner {
+            background-image: url('../image/Visit.png');
+            background-size: cover;
+            background-position: center center;
+            padding: 80px 10% 80px;
+            color: #000;
+            text-align: center;
+        }
+
+        .hero-banner h1 {
+            font-size: 48px;
+            margin-bottom: 20px;
+            color: #000;
+            text-shadow: 1px 1px 3px rgba(255, 255, 255, 0.8);
+        }
+
+        .hero-banner p {
+            color: #111;
+            text-shadow: 1px 1px 2px rgba(255, 255, 255, 0.6);
+        }
+
+        /* 본문이 고정 헤더 아래로 밀리도록 보정 */
+        header + section.hero-banner {
+            margin-top: 0px;
+        }
+
+
+        /* 치료사 카드 그리드 - 가로형 레이아웃 */
+        .healers-grid {
+            display: flex;
+            flex-direction: column;
+            gap: 20px;
+            margin: 40px 0;
+        }
+
+        .healer-card {
+            background: white;
+            border-radius: 12px;
+            padding: 25px;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.1);
+            transition: transform 0.3s, box-shadow 0.3s;
+            display: flex;
+            flex-direction: column;
+            gap: 25px;
+            cursor: pointer;
+        }
+
+        .healer-card:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 8px 25px rgba(0,0,0,0.15);
+        }
+
+        .healer-card-main {
+            display: flex;
+            flex-direction: row;
+            align-items: flex-start;
+            gap: 25px;
+        }
+
+        .healer-card-expandable {
+            max-height: 0;
+            overflow: hidden;
+            transition: max-height 0.4s ease-out, padding 0.4s ease-out;
+            padding: 0 0 0 0;
+        }
+
+        .healer-card.expanded .healer-card-expandable {
+            max-height: 1000px;
+            padding: 20px 0 0 0;
+        }
+
+        .healer-card-toggle {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin-top: 15px;
+            padding-top: 15px;
+            border-top: 2px solid #f0f0f0;
+            color: #2c5aa0;
+            font-weight: 600;
+            font-size: 0.95em;
+        }
+
+        .healer-card-toggle i {
+            margin-left: 8px;
+            transition: transform 0.3s;
+        }
+
+        .healer-card.expanded .healer-card-toggle i {
+            transform: rotate(180deg);
+        }
+
+        .healer-header {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 15px;
+            min-width: 150px;
+            padding-right: 25px;
+            border-right: 2px solid #f0f0f0;
+        }
+
+        .healer-photo {
+            width: 120px;
+            height: 120px;
+            border-radius: 50%;
+            object-fit: cover;
+            border: 3px solid #2c5aa0;
+        }
+
+        .healer-info {
+            text-align: center;
+            width: 100%;
+        }
+
+        .healer-name {
+            font-size: 1.3em;
+            font-weight: 700;
+            color: #2c3e50;
+            margin-bottom: 8px;
+            word-break: break-word;
+        }
+
+        .healer-type {
+            color: #2c5aa0;
+            font-size: 0.95em;
+            font-weight: 600;
+        }
+
+        .healer-details {
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            gap: 15px;
+        }
+
+        .healer-details-basic {
+            display: flex;
+            flex-direction: column;
+            gap: 15px;
+        }
+
+        .healer-detail-item {
+            display: flex;
+            align-items: flex-start;
+            gap: 12px;
+            color: #555;
+            line-height: 1.6;
+        }
+
+        .healer-detail-item i {
+            color: #2c5aa0;
+            width: 20px;
+            margin-top: 3px;
+            flex-shrink: 0;
+        }
+
+        .healer-detail-item span {
+            flex: 1;
+        }
+
+        .healer-experience {
+            background: #f8f9fa;
+            padding: 15px;
+            border-radius: 8px;
+            margin-top: 10px;
+        }
+
+        .healer-experience-title {
+            font-weight: 600;
+            color: #2c3e50;
+            margin-bottom: 8px;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .healer-experience-text {
+            color: #666;
+            line-height: 1.6;
+            font-size: 0.95em;
+        }
+
+        .healer-contact {
+            display: flex;
+            align-items: center;
+            justify-content: flex-end;
+            margin-top: auto;
+            padding-top: 15px;
+            border-top: 2px solid #f0f0f0;
+        }
+
+        .contact-btn {
+            padding: 12px 30px;
+            background: #2c5aa0;
+            color: white;
+            border: none;
+            border-radius: 8px;
+            font-size: 1em;
+            font-weight: 600;
+            cursor: pointer;
+            transition: background 0.3s;
+            white-space: nowrap;
+        }
+
+        .contact-btn:hover {
+            background: #1e3f73;
+        }
+
+        .contact-btn i {
+            margin-right: 8px;
+        }
+
+        .review-btn {
+            padding: 12px 30px;
+            background: #ffc107;
+            color: #333;
+            border: none;
+            border-radius: 8px;
+            font-size: 1em;
+            font-weight: 600;
+            cursor: pointer;
+            transition: background 0.3s;
+            white-space: nowrap;
+        }
+
+        .review-btn:hover {
+            background: #ffb300;
+        }
+
+        .review-btn i {
+            margin-right: 8px;
+        }
+
+        .healer-rating {
+            display: flex;
+            align-items: center;
+            gap: 5px;
+            justify-content: center;
+            margin-top: 8px;
+        }
+
+        .rating-stars {
+            display: inline-flex;
+            gap: 2px;
+        }
+
+        .rating-stars i {
+            font-size: 0.9em;
+        }
+
+        @media (max-width: 768px) {
+            .healer-card-main {
+                flex-direction: column;
+            }
+
+            .healer-header {
+                border-right: none;
+                border-bottom: 2px solid #f0f0f0;
+                padding-right: 0;
+                padding-bottom: 20px;
+                min-width: auto;
+            }
+
+            .healer-contact {
+                justify-content: center;
+            }
+
+            .contact-btn {
+                width: 100%;
+            }
+        }
+
+        .no-healers {
+            text-align: center;
+            padding: 60px 20px;
+            color: #999;
+        }
+
+        .no-healers i {
+            font-size: 4em;
+            margin-bottom: 20px;
+            color: #ddd;
+        }
+
+        .no-healers h3 {
+            color: #666;
+            margin-bottom: 10px;
+        }
+
+        .loading {
+            text-align: center;
+            padding: 60px 20px;
+        }
+
+        .loading i {
+            font-size: 3em;
+            color: #2c5aa0;
+            animation: spin 1s linear infinite;
+        }
+
+        @keyframes spin {
+            from { transform: rotate(0deg); }
+            to { transform: rotate(360deg); }
+        }
+
+        .distance-badge {
+            display: inline-block;
+            background: #2c5aa0;
+            color: white;
+            padding: 4px 12px;
+            border-radius: 12px;
+            font-size: 0.85em;
+            font-weight: 600;
+            margin-left: 10px;
+        }
+
+        /* 문의하기 모달 */
+        .inquiry-modal {
+            display: none;
+            position: fixed;
+            z-index: 10002;
+            left: 0;
+            top: 0;
+            width: 100%;
+            height: 100%;
+            background-color: rgba(0,0,0,0.5);
+            overflow-y: auto;
+        }
+
+        .inquiry-modal.active {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 20px;
+        }
+
+        .inquiry-modal-content {
+            background-color: white;
+            padding: 30px;
+            border-radius: 15px;
+            max-width: 600px;
+            width: 100%;
+            box-shadow: 0 10px 40px rgba(0,0,0,0.3);
+            position: relative;
+            max-height: 90vh;
+            overflow-y: auto;
+        }
+
+        .inquiry-modal-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 25px;
+            padding-bottom: 15px;
+            border-bottom: 2px solid #e1e8ed;
+        }
+
+        .inquiry-modal-header h2 {
+            color: #2c3e50;
+            margin: 0;
+            font-size: 1.8em;
+            font-weight: 600;
+        }
+
+        .inquiry-modal-close {
+            background: none;
+            border: none;
+            font-size: 2em;
+            color: #999;
+            cursor: pointer;
+            padding: 0;
+            width: 40px;
+            height: 40px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            border-radius: 50%;
+            transition: all 0.3s;
+        }
+
+        .inquiry-modal-close:hover {
+            background: #f0f0f0;
+            color: #333;
+        }
+
+        .inquiry-form-group {
+            margin-bottom: 20px;
+        }
+
+        .inquiry-form-group label {
+            display: block;
+            margin-bottom: 8px;
+            font-weight: 600;
+            color: #333;
+        }
+
+        .inquiry-form-group label .required {
+            color: #e74c3c;
+            margin-left: 3px;
+        }
+
+        .inquiry-form-group input,
+        .inquiry-form-group textarea {
+            width: 100%;
+            padding: 12px;
+            border: 2px solid #e0e0e0;
+            border-radius: 8px;
+            font-size: 1em;
+            font-family: inherit;
+            box-sizing: border-box;
+            transition: border-color 0.3s;
+        }
+
+        .inquiry-form-group input:focus,
+        .inquiry-form-group textarea:focus {
+            outline: none;
+            border-color: #2c5aa0;
+        }
+
+        .inquiry-form-group textarea {
+            min-height: 120px;
+            resize: vertical;
+        }
+
+        .inquiry-form-group small {
+            display: block;
+            margin-top: 5px;
+            color: #666;
+            font-size: 0.9em;
+        }
+
+        .inquiry-submit-btn {
+            width: 100%;
+            padding: 15px;
+            background: #2c5aa0;
+            color: white;
+            border: none;
+            border-radius: 8px;
+            font-size: 1.1em;
+            font-weight: 600;
+            cursor: pointer;
+            transition: background 0.3s;
+            margin-top: 10px;
+        }
+
+        .inquiry-submit-btn:hover {
+            background: #1e3f73;
+        }
+
+        .inquiry-submit-btn:disabled {
+            background: #ccc;
+            cursor: not-allowed;
+        }
+
+        /* 등록문의 모달 */
+        .register-modal {
+            display: none;
+            position: fixed;
+            z-index: 10001;
+            left: 0;
+            top: 0;
+            width: 100%;
+            height: 100%;
+            background-color: rgba(0,0,0,0.5);
+            overflow-y: auto;
+        }
+
+        .register-modal.active {
+            display: block;
+        }
+
+        .register-modal-content {
+            background-color: white;
+            margin: 50px auto;
+            padding: 30px;
+            border-radius: 15px;
+            max-width: 800px;
+            width: 90%;
+            box-shadow: 0 10px 40px rgba(0,0,0,0.3);
+            position: relative;
+        }
+
+        .register-modal-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 25px;
+            padding-bottom: 15px;
+            border-bottom: 2px solid #e1e8ed;
+        }
+
+        .register-modal-header h2 {
+            color: #2c3e50;
+            margin: 0;
+            font-size: 1.8em;
+            font-weight: 600;
+        }
+
+        .register-modal-close {
+            background: none;
+            border: none;
+            font-size: 2em;
+            color: #999;
+            cursor: pointer;
+            transition: color 0.3s;
+            padding: 0;
+            width: 30px;
+            height: 30px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            line-height: 1;
+        }
+
+        .register-modal-close:hover {
+            color: #333;
+        }
+
+        .register-form-group {
+            margin-bottom: 20px;
+        }
+
+        .register-form-group label {
+            display: block;
+            margin-bottom: 8px;
+            color: #2c3e50;
+            font-weight: 600;
+            font-size: 0.95em;
+        }
+
+        .register-form-group input,
+        .register-form-group select,
+        .register-form-group textarea {
+            width: 100%;
+            padding: 12px;
+            border: 2px solid #e1e8ed;
+            border-radius: 8px;
+            font-size: 1em;
+            font-family: inherit;
+            transition: border-color 0.3s;
+            box-sizing: border-box;
+        }
+
+        .register-form-group input:focus,
+        .register-form-group select:focus,
+        .register-form-group textarea:focus {
+            outline: none;
+            border-color: #2c5aa0;
+        }
+
+        .register-form-group textarea {
+            min-height: 100px;
+            resize: vertical;
+        }
+
+        .register-form-row {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 15px;
+        }
+
+        .submit-register-btn {
+            width: 100%;
+            padding: 15px;
+            background: #2c5aa0;
+            color: white;
+            border: none;
+            border-radius: 8px;
+            font-size: 1.1em;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s;
+            margin-top: 10px;
+        }
+
+        .submit-register-btn:hover {
+            background: #1e3f73;
+        }
+
+        .submit-register-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 4px 15px rgba(102, 126, 234, 0.4);
+        }
+
+        .submit-register-btn:disabled {
+            opacity: 0.6;
+            cursor: not-allowed;
+            transform: none;
+        }
+
+        .submit-register-btn i {
+            margin-right: 8px;
+        }
+
+        @media (max-width: 768px) {
+            .healers-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .page-title {
+                font-size: 2em;
+            }
+
+            .location-buttons {
+                flex-direction: column;
+            }
+
+            .location-btn {
+                width: 100%;
+            }
+
+            .register-form-row {
+                grid-template-columns: 1fr;
+            }
+        }
+
+          /* PC: 헤더와 딱 붙이기 */
+        header + section.hero-banner {
+          margin-top: 0;
+        }
+
+
+           @media (max-width: 768px) {
+          header + section.hero-banner {
+            margin-top: 65px;
+          }
+          .hero-banner{
+            padding: 110px 10% 80px;
+          }
+          .content h2 {
+            font-size: 1.0em;
+          }
+          .content h3 {
+            font-size: 1.1em;
+          }
+
+             .hero-banner h1 {
+            font-size: 32px;
+          }
+          
+        }
+    </style>
+</head>
+<body>
+    <!-- 헤더 포함 -->
+<header>
+    <div id="header-placeholder"></div>
+    <script>
+        // 캐시 방지를 위한 타임스탬프 추가
+        const timestamp = new Date().getTime();
+        fetch(`header.html?v=${timestamp}`, {
+            cache: 'no-store',
+            headers: {
+                'Cache-Control': 'no-cache',
+                'Pragma': 'no-cache'
+            }
+        })
+          .then(res => res.text())
+          .then(data => {
+            document.getElementById("header-placeholder").innerHTML = data;
+            
+            // header 로드 후 이벤트 발생
+            window.dispatchEvent(new Event('headerLoaded'));
+        });
+    </script>
+    
+    <script src="../FEGjs/search.js" defer></script>
+    <script src="../FEGjs/header2.js" defer></script>
+</header>
+
+
+    <!-- 히어로 배너 -->
+    <section class="hero-banner">
+        <h1>방문치료 문의</h1>
+        <p>주변의 전문 치료사를 찾아보세요</p>
+    </section>
+
+    <div class="container">
+        <div style="text-align: center; margin: 30px 0;">
+            <a href="healer-register.html" style="display: inline-block; background: #2c5aa0; color: white; border: 2px solid #2c5aa0; padding: 12px 30px; border-radius: 8px; font-weight: 600; cursor: pointer; font-size: 1em; transition: all 0.3s ease; text-decoration: none;">
+                <i class="fas fa-user-plus"></i> 치료사 등록 문의
+            </a>
+        </div>
+
+        <div id="healersContainer">
+            <div class="no-healers">
+                <i class="fas fa-user-md"></i>
+                <h3>현재 등록된 치료사가 없습니다</h3>
+                <p>더 많은 치료사가 곧 등록될 예정입니다.</p>
+            </div>
+        </div>
+    </div>
+    
+    <div id="footer-placeholder"></div>
+    <script>
+        fetch("../FEGhtml/footer.html") 
+          .then(res => res.text())
+          .then(data => {
+            document.getElementById("footer-placeholder").innerHTML = data;
+          });
+    </script>
+    
+
+    <!-- 후기 작성 모달 -->
+    <div id="reviewModal" class="inquiry-modal">
+        <div class="inquiry-modal-content">
+            <div class="inquiry-modal-header">
+                <h2><i class="fas fa-star"></i> 치료사 후기 남기기</h2>
+                <button class="inquiry-modal-close" onclick="closeReviewModal()">&times;</button>
+            </div>
+            <form id="reviewForm" onsubmit="submitReview(event)">
+                <input type="hidden" id="reviewHealerId" value="">
+                <div class="inquiry-form-group">
+                    <label>
+                        치료사 <span class="required">*</span>
+                    </label>
+                    <div style="padding: 12px; background: #f8f9fa; border-radius: 8px; color: #2c3e50; font-weight: 600;">
+                        <span id="reviewHealerName">-</span>
+                    </div>
+                </div>
+                <div class="inquiry-form-group">
+                    <label>
+                        평점 <span class="required">*</span>
+                    </label>
+                    <div class="rating-input" style="display: flex; gap: 10px; align-items: center; padding: 15px; background: #f8f9fa; border-radius: 8px;">
+                        <div class="star-rating" id="starRating">
+                            <i class="far fa-star" data-rating="1" style="font-size: 2em; color: #ddd; cursor: pointer; transition: color 0.2s;"></i>
+                            <i class="far fa-star" data-rating="2" style="font-size: 2em; color: #ddd; cursor: pointer; transition: color 0.2s;"></i>
+                            <i class="far fa-star" data-rating="3" style="font-size: 2em; color: #ddd; cursor: pointer; transition: color 0.2s;"></i>
+                            <i class="far fa-star" data-rating="4" style="font-size: 2em; color: #ddd; cursor: pointer; transition: color 0.2s;"></i>
+                            <i class="far fa-star" data-rating="5" style="font-size: 2em; color: #ddd; cursor: pointer; transition: color 0.2s;"></i>
+                        </div>
+                        <span id="ratingValue" style="font-size: 1.2em; font-weight: 600; color: #2c5aa0; min-width: 80px;">0점</span>
+                    </div>
+                    <input type="hidden" id="reviewRating" required>
+                </div>
+                <div class="inquiry-form-group">
+                    <label>
+                        후기 내용 <span class="required">*</span>
+                    </label>
+                    <textarea id="reviewComment" required placeholder="치료사에 대한 솔직한 후기를 작성해주세요.&#10;예: 치료 효과, 친절함, 시설 등"></textarea>
+                    <small>다른 사용자들에게 도움이 되는 후기를 남겨주세요.</small>
+                </div>
+                <button type="submit" class="inquiry-submit-btn" id="reviewSubmitBtn">
+                    <i class="fas fa-check"></i> 후기 등록
+                </button>
+            </form>
+        </div>
+    </div>
+
+    <!-- 문의하기 모달 -->
+    <div id="inquiryModal" class="inquiry-modal">
+        <div class="inquiry-modal-content">
+            <div class="inquiry-modal-header">
+                <h2><i class="fas fa-envelope"></i> 치료사 문의하기</h2>
+                <button class="inquiry-modal-close" onclick="closeInquiryModal()">&times;</button>
+            </div>
+            <form id="inquiryForm" onsubmit="submitInquiry(event)">
+                <input type="hidden" id="inquiryHealerId" value="">
+                <div class="inquiry-form-group">
+                    <label>
+                        치료사 <span class="required">*</span>
+                    </label>
+                    <div style="padding: 12px; background: #f8f9fa; border-radius: 8px; color: #2c3e50; font-weight: 600;">
+                        <span id="inquiryHealerName">-</span>
+                    </div>
+                </div>
+                <div class="inquiry-form-group">
+                    <label>
+                        이름 <span class="required">*</span>
+                    </label>
+                    <input type="text" id="inquiryUserName" required placeholder="홍길동">
+                </div>
+                <div class="inquiry-form-group">
+                    <label>
+                        연락처 <span class="required">*</span>
+                    </label>
+                    <input type="tel" id="inquiryUserPhone" required placeholder="010-1234-5678">
+                    <small>치료사가 연락드릴 번호입니다.</small>
+                </div>
+                <div class="inquiry-form-group">
+                    <label>
+                        이메일 (선택)
+                    </label>
+                    <input type="email" id="inquiryUserEmail" placeholder="example@email.com">
+                    <small>이메일로도 답변을 받으실 수 있습니다.</small>
+                </div>
+                <div class="inquiry-form-group">
+                    <label>
+                        희망 일정 (선택)
+                    </label>
+                    <input type="date" id="inquiryPreferredDate">
+                    <small>치료를 받고 싶은 날짜를 선택해주세요.</small>
+                </div>
+                <div class="inquiry-form-group">
+                    <label>
+                        문의 내용 <span class="required">*</span>
+                    </label>
+                    <textarea id="inquiryMessage" required placeholder="치료사에게 전달할 문의 내용을 작성해주세요.&#10;예: 방문 치료가 가능한 시간대, 치료 비용, 치료 방법 등"></textarea>
+                    <small>상세한 문의 내용을 작성해주실수록 더 정확한 답변을 받으실 수 있습니다.</small>
+                </div>
+                <button type="submit" class="inquiry-submit-btn" id="inquirySubmitBtn">
+                    <i class="fas fa-paper-plane"></i> 문의 전송
+                </button>
+            </form>
+        </div>
+    </div>
+
+
+    <script type="module">
+   
+        
+        // XSS 방지 함수
+        function escapeHtml(text) {
+            if (text == null) return '';
+            const div = document.createElement('div');
+            div.textContent = text;
+            return div.innerHTML;
+        }
+
+        // 위치 정보
+        let userLocation = null;
+        let locationAllowed = false;
+
+
+        // 치료사 데이터 로드
+        async function loadHealers() {
+            try {
+                const { db, collection, getDocs } = await import("../FEGjs/firebase-config.js");
+                const { getDocsFromServer, query, where } = await import("https://www.gstatic.com/firebasejs/9.22.1/firebase-firestore.js");
+                const container = document.getElementById('healersContainer');
+
+                // healerRequests 컬렉션에서 승인된 치료사만 가져오기
+                const healersRef = collection(db, 'healerRequests');
+                const approvedQuery = query(healersRef, where('status', '==', 'approved'));
+                // getDocsFromServer를 사용하여 항상 서버에서 가져오기 (오프라인 캐시 무시)
+                let healersSnapshot;
+                try {
+                    healersSnapshot = await getDocsFromServer(approvedQuery);
+                } catch (error) {
+                    // 인덱스 오류 시 전체 가져온 후 필터링
+                    const allSnapshot = await getDocsFromServer(healersRef);
+                    const approvedDocs = [];
+                    allSnapshot.forEach(doc => {
+                        const data = doc.data();
+                        if (data.status === 'approved') {
+                            approvedDocs.push(doc);
+                        }
+                    });
+                    // 빈 결과로 처리하기 위해 빈 배열로 설정
+                    healersSnapshot = { 
+                        docs: approvedDocs, 
+                        empty: approvedDocs.length === 0,
+                        forEach: function(callback) {
+                            approvedDocs.forEach(callback);
+                        }
+                    };
+                }
+
+                if (healersSnapshot.empty) {
+                    container.innerHTML = `
+                        <div class="no-healers">
+                            <i class="fas fa-user-md"></i>
+                            <h3>현재 등록된 치료사가 없습니다</h3>
+                            <p>더 많은 치료사가 곧 등록될 예정입니다.</p>
+                        </div>
+                    `;
+                    return;
+                }
+
+                const healers = [];
+                
+                // 각 치료사의 후기 로드 및 평점 계산
+                for (const doc of healersSnapshot.docs) {
+                    const data = doc.data();
+                    let averageRating = null;
+                    let reviewCount = 0;
+                    
+                    try {
+                        const reviewsRef = collection(db, 'healerReviews');
+                        const reviewsQuery = query(reviewsRef, where('healerId', '==', doc.id));
+                        const reviewsSnapshot = await getDocsFromServer(reviewsQuery);
+                        
+                        if (!reviewsSnapshot.empty) {
+                            let totalRating = 0;
+                            reviewsSnapshot.forEach(reviewDoc => {
+                                const reviewData = reviewDoc.data();
+                                if (reviewData.rating) {
+                                    totalRating += reviewData.rating;
+                                    reviewCount++;
+                                }
+                            });
+                            
+                            if (reviewCount > 0) {
+                                averageRating = totalRating / reviewCount;
+                            }
+                        }
+                    } catch (error) {
+                        console.error('후기 로드 오류:', error);
+                    }
+                    
+                    let healerData = {
+                        id: doc.id,
+                        ...data,
+                        averageRating: averageRating,
+                        reviewCount: reviewCount,
+                        distance: null
+                    };
+                    
+                    if (data.latitude && data.longitude && userLocation) {
+                        // 거리 계산 (Haversine 공식)
+                        const distance = calculateDistance(
+                            userLocation.latitude,
+                            userLocation.longitude,
+                            data.latitude,
+                            data.longitude
+                        );
+                        healerData.distance = distance;
+                    }
+                    
+                    healers.push(healerData);
+                }
+
+                // 거리순 정렬
+                healers.sort((a, b) => {
+                    if (a.distance === null) return 1;
+                    if (b.distance === null) return -1;
+                    return a.distance - b.distance;
+                });
+
+                // 카드 렌더링
+                if (healers.length === 0) {
+                    container.innerHTML = `
+                        <div class="no-healers">
+                            <i class="fas fa-user-md"></i>
+                            <h3>현재 등록된 치료사가 없습니다</h3>
+                            <p>더 많은 치료사가 곧 등록될 예정입니다.</p>
+                        </div>
+                    `;
+                } else {
+                    container.innerHTML = `
+                        <div class="healers-grid">
+                            ${healers.map((healer, index) => `
+                                <div class="healer-card" onclick="toggleHealerCard(${index})">
+                                    <div class="healer-card-main">
+                                        <div class="healer-header" style="position: relative;">
+                                            ${healer.averageRating ? `
+                                                <div class="healer-rating-badge" style="position: absolute; top: 0; right: 0; background: rgba(255,255,255,0.95); border-radius: 20px; padding: 5px 10px; display: flex; align-items: center; gap: 5px; box-shadow: 0 2px 8px rgba(0,0,0,0.1); z-index: 10;">
+                                                    <div class="rating-stars" style="display: flex; gap: 2px;">
+                                                        ${Array(5).fill(0).map((_, i) => 
+                                                            i < Math.round(healer.averageRating) 
+                                                                ? '<i class="fas fa-star" style="color: #ffc107; font-size: 0.85em;"></i>' 
+                                                                : '<i class="far fa-star" style="color: #ddd; font-size: 0.85em;"></i>'
+                                                        ).join('')}
+                                                    </div>
+                                                    <span style="color: #666; font-size: 0.85em; font-weight: 600;">
+                                                        ${healer.averageRating.toFixed(1)}
+                                                    </span>
+                                                    ${healer.reviewCount > 0 ? `
+                                                        <span style="color: #999; font-size: 0.75em;">
+                                                            (${healer.reviewCount})
+                                                        </span>
+                                                    ` : ''}
+                                                </div>
+                                            ` : ''}
+                                            ${healer.photo && !healer.photo.includes('firebasestorage') ? `
+                                                <img src="${escapeHtml(healer.photo)}" 
+                                                     alt="${escapeHtml(healer.name)}" 
+                                                     class="healer-photo"
+                                                     onerror="this.onerror=null; this.style.display='none'; this.nextElementSibling.style.display='flex';"
+                                                     crossorigin="anonymous">
+                                                <div class="healer-photo-placeholder" style="display: none; width: 120px; height: 120px; border-radius: 50%; background: #e1e8ed; border: 3px solid #2c5aa0; align-items: center; justify-content: center; color: #2c5aa0; font-size: 2em; font-weight: bold;">
+                                                    <i class="fas fa-user-md"></i>
+                                                </div>
+                                            ` : `
+                                                <div class="healer-photo-placeholder" style="display: flex; width: 120px; height: 120px; border-radius: 50%; background: #e1e8ed; border: 3px solid #2c5aa0; align-items: center; justify-content: center; color: #2c5aa0; font-size: 2em; font-weight: bold;">
+                                                    <i class="fas fa-user-md"></i>
+                                                </div>
+                                            `}
+                                            <div class="healer-info">
+                                                <div class="healer-name">
+                                                    ${escapeHtml(healer.name || '이름 없음')}
+                                                    ${healer.distance ? `<span class="distance-badge">${Math.round(healer.distance * 10) / 10}km</span>` : ''}
+                                                </div>
+                                                <div class="healer-type">
+                                                    ${escapeHtml(healer.type || '치료사')}
+                                                </div>
+                                                ${healer.reviewCount > 0 ? `
+                                                    <div class="healer-reviews-slider" data-healer-id="${healer.id}" style="margin-top: 10px; padding: 8px; background: rgba(255,255,255,0.9); border-radius: 6px; min-height: 40px; display: flex; align-items: center; justify-content: center; border: 1px solid #e0e0e0; overflow: hidden; width: 100%; box-sizing: border-box;">
+                                                        <div class="review-slider-content" style="font-size: 0.85em; color: #555; text-align: center; line-height: 1.4; width: 100%; position: relative;">
+                                                            <span class="review-text" style="display: block; opacity: 1; transition: opacity 0.5s ease-in-out; width: 100%; word-wrap: break-word; overflow-wrap: break-word;">로딩 중...</span>
+                                                        </div>
+                                                    </div>
+                                                ` : ''}
+                                            </div>
+                                        </div>
+                                        <div class="healer-details">
+                                            <div class="healer-details-basic">
+                                                ${healer.phone ? `
+                                                    <div class="healer-detail-item">
+                                                        <i class="fas fa-phone"></i>
+                                                        <span>${escapeHtml(healer.phone)}</span>
+                                                    </div>
+                                                ` : ''}
+                                                ${healer.address ? `
+                                                    <div class="healer-detail-item">
+                                                        <i class="fas fa-map-marker-alt"></i>
+                                                        <span>${escapeHtml(healer.address)}</span>
+                                                    </div>
+                                                ` : ''}
+                                            </div>
+                                        </div>
+                                        <div class="healer-contact">
+                                            <div style="display: flex; gap: 10px; flex-wrap: wrap;">
+                                                <button class="contact-btn" onclick="event.stopPropagation(); openInquiryModal('${healer.id}', '${escapeHtml(healer.name || '치료사')}')">
+                                                    <i class="fas fa-envelope"></i> 문의하기
+                                                </button>
+                                                <button class="review-btn" onclick="event.stopPropagation(); openReviewModal('${healer.id}', '${escapeHtml(healer.name || '치료사')}')">
+                                                    <i class="fas fa-star"></i> 후기 남기기
+                                                </button>
+                                            </div>
+                                        </div>
+                                    </div>
+                                    ${healer.experience || healer.bio ? `
+                                        <div class="healer-card-expandable">
+                                            ${healer.experience ? `
+                                                <div class="healer-experience">
+                                                    <div class="healer-experience-title">
+                                                        <i class="fas fa-briefcase"></i> 경력
+                                                    </div>
+                                                    <div class="healer-experience-text">
+                                                        ${escapeHtml(healer.experience)}
+                                                    </div>
+                                                </div>
+                                            ` : ''}
+                                            ${healer.bio ? `
+                                                <div class="healer-experience" style="margin-top: 15px;">
+                                                    <div class="healer-experience-title">
+                                                        <i class="fas fa-user"></i> 자기소개
+                                                    </div>
+                                                    <div class="healer-experience-text">
+                                                        ${escapeHtml(healer.bio)}
+                                                    </div>
+                                                </div>
+                                            ` : ''}
+                                        </div>
+                                        <div class="healer-card-toggle">
+                                            상세 경력 보기 <i class="fas fa-chevron-down"></i>
+                                        </div>
+                                    ` : ''}
+                                </div>
+                            `).join('')}
+                        </div>
+                    `;
+                }
+            } catch (error) {
+                console.error('치료사 데이터 로드 오류:', error);
+                document.getElementById('healersContainer').innerHTML = `
+                    <div class="no-healers">
+                        <i class="fas fa-exclamation-triangle"></i>
+                        <h3>데이터를 불러오는 중 오류가 발생했습니다</h3>
+                        <p>잠시 후 다시 시도해주세요.</p>
+                    </div>
+                `;
+            }
+        }
+
+        // 거리 계산 함수 (Haversine 공식)
+        function calculateDistance(lat1, lon1, lat2, lon2) {
+            const R = 6371; // 지구 반지름 (km)
+            const dLat = (lat2 - lat1) * Math.PI / 180;
+            const dLon = (lon2 - lon1) * Math.PI / 180;
+            const a = 
+                Math.sin(dLat / 2) * Math.sin(dLat / 2) +
+                Math.cos(lat1 * Math.PI / 180) * Math.cos(lat2 * Math.PI / 180) *
+                Math.sin(dLon / 2) * Math.sin(dLon / 2);
+            const c = 2 * Math.atan2(Math.sqrt(a), Math.sqrt(1 - a));
+            return R * c;
+        }
+
+        // 전화하기 함수
+        window.callHealer = function(phone) {
+            window.location.href = `tel:${phone}`;
+        };
+
+        // 치료사 카드 아코디언 토글
+        window.toggleHealerCard = function(index) {
+            const cards = document.querySelectorAll('.healer-card');
+            if (cards[index]) {
+                cards[index].classList.toggle('expanded');
+            }
+        };
+
+        // 문의하기 모달 열기
+        window.openInquiryModal = function(healerId, healerName) {
+            const modal = document.getElementById('inquiryModal');
+            const healerNameElement = document.getElementById('inquiryHealerName');
+            const healerIdInput = document.getElementById('inquiryHealerId');
+            
+            if (modal && healerNameElement && healerIdInput) {
+                healerNameElement.textContent = healerName;
+                healerIdInput.value = healerId;
+                modal.classList.add('active');
+                
+                // 로그인된 사용자 정보 자동 입력
+                const { auth } = window.firebase || {};
+                if (auth && auth.currentUser) {
+                    const userNameInput = document.getElementById('inquiryUserName');
+                    const userEmailInput = document.getElementById('inquiryUserEmail');
+                    
+                    if (userNameInput) {
+                        userNameInput.value = auth.currentUser.displayName || '';
+                    }
+                    if (userEmailInput) {
+                        userEmailInput.value = auth.currentUser.email || '';
+                    }
+                }
+            }
+        };
+
+        // 후기 모달 열기
+        window.openReviewModal = function(healerId, healerName) {
+            const modal = document.getElementById('reviewModal');
+            const healerNameElement = document.getElementById('reviewHealerName');
+            const healerIdInput = document.getElementById('reviewHealerId');
+            
+            if (modal && healerNameElement && healerIdInput) {
+                healerNameElement.textContent = healerName;
+                healerIdInput.value = healerId;
+                modal.classList.add('active');
+                
+                // 평점 초기화
+                document.getElementById('reviewRating').value = '';
+                document.getElementById('ratingValue').textContent = '0점';
+                const stars = document.querySelectorAll('#starRating i');
+                stars.forEach(star => {
+                    star.classList.remove('fas');
+                    star.classList.add('far');
+                    star.style.color = '#ddd';
+                });
+                document.getElementById('reviewComment').value = '';
+            }
+        };
+
+        // 문의하기 모달 닫기
+        window.closeInquiryModal = function() {
+            const modal = document.getElementById('inquiryModal');
+            if (modal) {
+                modal.classList.remove('active');
+                // 폼 초기화
+                const form = document.getElementById('inquiryForm');
+                if (form) {
+                    form.reset();
+                }
+            }
+        };
+
+        // 후기 모달 닫기
+        window.closeReviewModal = function() {
+            const modal = document.getElementById('reviewModal');
+            if (modal) {
+                modal.classList.remove('active');
+                const form = document.getElementById('reviewForm');
+                if (form) {
+                    form.reset();
+                }
+            }
+        };
+
+        // 후기 제출
+        window.submitReview = async function(event) {
+            event.preventDefault();
+            
+            const submitBtn = document.getElementById('reviewSubmitBtn');
+            const healerId = document.getElementById('reviewHealerId').value;
+            const rating = parseInt(document.getElementById('reviewRating').value);
+            const comment = document.getElementById('reviewComment').value.trim();
+            
+            if (!rating || rating < 1 || rating > 5) {
+                alert('평점을 선택해주세요.');
+                return;
+            }
+            
+            if (!comment) {
+                alert('후기 내용을 입력해주세요.');
+                return;
+            }
+            
+            if (comment.length < 10) {
+                alert('후기 내용은 최소 10자 이상 입력해주세요.');
+                return;
+            }
+            
+            if (submitBtn) {
+                submitBtn.disabled = true;
+                submitBtn.innerHTML = '<i class="fas fa-spinner fa-spin"></i> 등록 중...';
+            }
+            
+            try {
+                const { db, collection, addDoc, serverTimestamp, auth, query, where, getDocs, deleteDoc, doc } = await import("../FEGjs/firebase-config.js");
+                
+                const userId = auth?.currentUser?.uid || null;
+                const userName = auth?.currentUser?.displayName || auth?.currentUser?.email?.split('@')[0] || '익명';
+                
+                // 이미 작성한 후기가 있는지 확인
+                if (userId) {
+                    const existingReviewsQuery = query(
+                        collection(db, 'healerReviews'),
+                        where('healerId', '==', healerId),
+                        where('userId', '==', userId)
+                    );
+                    const existingReviews = await getDocs(existingReviewsQuery);
+                    
+                    if (!existingReviews.empty) {
+                        if (!confirm('이미 이 치료사에 대한 후기를 작성하셨습니다. 새로운 후기로 교체하시겠습니까?')) {
+                            if (submitBtn) {
+                                submitBtn.disabled = false;
+                                submitBtn.innerHTML = '<i class="fas fa-check"></i> 후기 등록';
+                            }
+                            return;
+                        }
+                        
+                        // 기존 후기 삭제
+                        existingReviews.forEach(async (reviewDoc) => {
+                            await deleteDoc(doc(db, 'healerReviews', reviewDoc.id));
+                        });
+                    }
+                }
+                
+                await addDoc(collection(db, 'healerReviews'), {
+                    healerId: healerId,
+                    userId: userId,
+                    userName: userName,
+                    rating: rating,
+                    comment: comment,
+                    createdAt: serverTimestamp(),
+                    updatedAt: serverTimestamp()
+                });
+                
+                alert('후기가 성공적으로 등록되었습니다.');
+                closeReviewModal();
+                loadHealers(); // 치료사 목록 새로고침
+                
+            } catch (error) {
+                console.error('후기 등록 오류:', error);
+                let errorMessage = '후기 등록 중 오류가 발생했습니다.';
+                if (error.message) {
+                    errorMessage += '\n\n오류 내용: ' + error.message;
+                }
+                alert(errorMessage);
+            } finally {
+                if (submitBtn) {
+                    submitBtn.disabled = false;
+                    submitBtn.innerHTML = '<i class="fas fa-check"></i> 후기 등록';
+                }
+            }
+        };
+
+        // 문의하기 제출
+        window.submitInquiry = async function(event) {
+            event.preventDefault();
+            
+            const submitBtn = document.getElementById('inquirySubmitBtn');
+            const healerId = document.getElementById('inquiryHealerId').value;
+            const userName = document.getElementById('inquiryUserName').value.trim();
+            const userPhone = document.getElementById('inquiryUserPhone').value.trim();
+            const userEmail = document.getElementById('inquiryUserEmail').value.trim();
+            const message = document.getElementById('inquiryMessage').value.trim();
+            const preferredDate = document.getElementById('inquiryPreferredDate').value;
+            
+            if (!userName || !userPhone || !message) {
+                alert('이름, 연락처, 문의 내용은 필수 입력 항목입니다.');
+                return;
+            }
+            
+            if (submitBtn) {
+                submitBtn.disabled = true;
+                submitBtn.textContent = '전송 중...';
+            }
+            
+            try {
+                const { db, collection, addDoc, serverTimestamp, auth } = await import("../FEGjs/firebase-config.js");
+                
+                const userId = auth?.currentUser?.uid || null;
+                
+                await addDoc(collection(db, 'healerInquiries'), {
+                    healerId: healerId,
+                    userId: userId,
+                    userName: userName,
+                    userPhone: userPhone,
+                    userEmail: userEmail || null,
+                    message: message,
+                    preferredDate: preferredDate || null,
+                    status: 'pending', // pending, replied, completed
+                    createdAt: serverTimestamp(),
+                    updatedAt: serverTimestamp()
+                });
+                
+                alert('문의가 성공적으로 전송되었습니다.\n치료사가 확인 후 연락드리겠습니다.');
+                closeInquiryModal();
+                
+            } catch (error) {
+                console.error('문의 전송 오류:', error);
+                let errorMessage = '문의 전송 중 오류가 발생했습니다.';
+                if (error.message) {
+                    errorMessage += '\n\n오류 내용: ' + error.message;
+                    if (error.message.includes('permission') || error.message.includes('권한')) {
+                        errorMessage += '\n\nFirebase 권한 설정을 확인해주세요.';
+                    }
+                }
+                alert(errorMessage);
+            } finally {
+                if (submitBtn) {
+                    submitBtn.disabled = false;
+                    submitBtn.innerHTML = '<i class="fas fa-paper-plane"></i> 문의 전송';
+                }
+            }
+        };
+
+        // 별점 선택 이벤트 (동적으로 추가된 요소를 위해 이벤트 위임 사용)
+        document.addEventListener('click', (e) => {
+            if (e.target.classList.contains('fa-star') && e.target.closest('#starRating')) {
+                const rating = parseInt(e.target.dataset.rating);
+                document.getElementById('reviewRating').value = rating;
+                document.getElementById('ratingValue').textContent = rating + '점';
+                
+                const stars = document.querySelectorAll('#starRating i');
+                stars.forEach((star, index) => {
+                    if (index < rating) {
+                        star.classList.remove('far');
+                        star.classList.add('fas');
+                        star.style.color = '#ffc107';
+                    } else {
+                        star.classList.remove('fas');
+                        star.classList.add('far');
+                        star.style.color = '#ddd';
+                    }
+                });
+            }
+        });
+
+        // 모달 외부 클릭 시 닫기
+        document.addEventListener('click', (e) => {
+            const inquiryModal = document.getElementById('inquiryModal');
+            if (inquiryModal && e.target === inquiryModal) {
+                closeInquiryModal();
+            }
+            const reviewModal = document.getElementById('reviewModal');
+            if (reviewModal && e.target === reviewModal) {
+                closeReviewModal();
+            }
+        });
+
+        // 후기 슬라이더 초기화
+        function initReviewSliders() {
+            const sliders = document.querySelectorAll('.healer-reviews-slider');
+            sliders.forEach(slider => {
+                const healerId = slider.dataset.healerId;
+                if (healerId) {
+                    loadReviewsForSlider(healerId, slider);
+                }
+            });
+        }
+
+        // 특정 치료사의 후기 로드 및 슬라이더 설정
+        async function loadReviewsForSlider(healerId, sliderElement) {
+            try {
+                const { db, collection, query, where, orderBy, limit } = await import("../FEGjs/firebase-config.js");
+                const { getDocsFromServer } = await import("https://www.gstatic.com/firebasejs/9.22.1/firebase-firestore.js");
+                
+                const reviewsRef = collection(db, 'healerReviews');
+                const reviewsQuery = query(
+                    reviewsRef, 
+                    where('healerId', '==', healerId),
+                    orderBy('createdAt', 'desc'),
+                    limit(10)
+                );
+                
+                let reviewsSnapshot;
+                try {
+                    reviewsSnapshot = await getDocsFromServer(reviewsQuery);
+                } catch (error) {
+                    // orderBy 실패 시 limit 없이 재시도
+                    const fallbackQuery = query(
+                        reviewsRef,
+                        where('healerId', '==', healerId)
+                    );
+                    reviewsSnapshot = await getDocsFromServer(fallbackQuery);
+                }
+                
+                const reviews = [];
+                reviewsSnapshot.forEach(doc => {
+                    const data = doc.data();
+                    if (data.comment && data.comment.trim()) {
+                        reviews.push({
+                            comment: data.comment.trim(),
+                            userName: data.userName || '익명',
+                            rating: data.rating || 0
+                        });
+                    }
+                });
+                
+                if (reviews.length === 0) {
+                    sliderElement.querySelector('.review-slider-content .review-text').textContent = '아직 후기가 없습니다.';
+                    return;
+                }
+                
+                // 후기 슬라이더 시작
+                let currentIndex = 0;
+                const reviewTextElement = sliderElement.querySelector('.review-slider-content .review-text');
+                
+                function showNextReview() {
+                    if (reviews.length === 0) return;
+                    
+                    // currentIndex가 유효한지 확인
+                    if (currentIndex >= reviews.length) {
+                        currentIndex = 0;
+                    }
+                    
+                    const review = reviews[currentIndex];
+                    if (!review) {
+                        currentIndex = 0;
+                        return;
+                    }
+                    
+                    const rating = review.rating || 0;
+                    const stars = '★'.repeat(rating) + '☆'.repeat(5 - rating);
+                    
+                    // 페이드 아웃
+                    reviewTextElement.style.opacity = '0';
+                    
+                    setTimeout(() => {
+                        reviewTextElement.innerHTML = `
+                            <span style="color: #2c5aa0; font-weight: 600;">${escapeHtml(review.userName || '익명')}</span>
+                            <span style="color: #ffc107; margin: 0 5px;">${stars}</span><br>
+                            <span style="color: #666;">${escapeHtml((review.comment || '').length > 50 ? (review.comment || '').substring(0, 50) + '...' : (review.comment || ''))}</span>
+                        `;
+                        
+                        // 페이드 인
+                        setTimeout(() => {
+                            reviewTextElement.style.opacity = '1';
+                        }, 50);
+                    }, 500);
+                    
+                    currentIndex = (currentIndex + 1) % reviews.length;
+                }
+                
+                // 첫 후기 표시 (애니메이션 없이)
+                if (reviews.length > 0) {
+                    const review = reviews[0];
+                    if (review) {
+                        const rating = review.rating || 0;
+                        const stars = '★'.repeat(rating) + '☆'.repeat(5 - rating);
+                        reviewTextElement.innerHTML = `
+                            <span style="color: #2c5aa0; font-weight: 600;">${escapeHtml(review.userName || '익명')}</span>
+                            <span style="color: #ffc107; margin: 0 5px;">${stars}</span><br>
+                            <span style="color: #666;">${escapeHtml((review.comment || '').length > 50 ? (review.comment || '').substring(0, 50) + '...' : (review.comment || ''))}</span>
+                        `;
+                        reviewTextElement.style.opacity = '1';
+                        currentIndex = 1;
+                    }
+                }
+                
+                // 3초마다 다음 후기로 변경
+                const intervalId = setInterval(showNextReview, 3000);
+                
+                // 슬라이더 요소에 interval ID 저장 (나중에 정리용)
+                sliderElement.dataset.intervalId = intervalId;
+                
+            } catch (error) {
+                console.error('후기 로드 오류:', error);
+                sliderElement.querySelector('.review-slider-content .review-text').textContent = '후기를 불러올 수 없습니다.';
+            }
+        }
+
+        // 페이지 로드 시 치료사 데이터 로드
+        document.addEventListener('DOMContentLoaded', () => {
+            loadHealers().then(() => {
+                // 치료사 목록 로드 후 후기 슬라이더 초기화
+                setTimeout(initReviewSliders, 500);
+            });
+        });
+
+        // 페이지 포커스 시 치료사 데이터 다시 로드 (캐시 방지)
+        window.addEventListener('focus', () => {
+            loadHealers().then(() => {
+                setTimeout(initReviewSliders, 500);
+            });
+        });
+
+        // 페이지 표시 시 치료사 데이터 다시 로드
+        document.addEventListener('visibilitychange', () => {
+            if (!document.hidden) {
+                loadHealers().then(() => {
+                    setTimeout(initReviewSliders, 500);
+                });
+            }
+        });
+    </script>
+</body>
+</html>
+

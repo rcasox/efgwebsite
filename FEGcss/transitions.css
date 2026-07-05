@@ -1,0 +1,16 @@
+.hero-text.fade-out {
+  opacity: 0;
+}
+
+.hero-text.fade-in {
+  opacity: 1;
+}
+
+.btn-primary,
+.btn-secondary {
+  transition: background-color 0.3s ease;
+}
+
+.hero {
+  transition: background-image 1s ease-in-out;
+}

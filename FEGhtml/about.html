@@ -1,0 +1,815 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>회사소개 - EFG</title>
+    <link rel="stylesheet" href="../FEGcss/header.css">
+    <link rel="stylesheet" href="../FEGcss/footer.css">
+    <script type="module" src="../FEGjs/firebase-config.js"></script>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', 'Noto Sans KR', sans-serif;
+            margin: 0;
+            padding: 0;
+            background: #ffffff;
+            color: #1a1a1a;
+            line-height: 1.6;
+            -webkit-font-smoothing: antialiased;
+            -moz-osx-font-smoothing: grayscale;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 0 24px;
+        }
+
+        /* 히어로 배너 */
+        .hero-banner {
+            background-image: url('../image/Visit.png');
+            background-size: cover;
+            background-position: center center;
+            padding: 180px 10% 100px;
+            color: #000;
+            text-align: center;
+            margin-top: 0px;
+        }
+
+        .hero-banner h1 {
+            font-size: 48px;
+            margin-bottom: 20px;
+            color: #000;
+            text-shadow: 1px 1px 3px rgba(255, 255, 255, 0.8);
+        }
+
+        .hero-banner p {
+            color: #111;
+            text-shadow: 1px 1px 2px rgba(255, 255, 255, 0.6);
+        }
+
+        /* 본문이 고정 헤더 아래로 밀리도록 보정 */
+        header + section.hero-banner {
+            margin-top: 0px;
+        }
+
+        /* 미션 섹션 */
+        .mission-section {
+            background: #ffffff;
+            padding: 100px 24px;
+        }
+
+        .mission-section h2 {
+            font-size: 40px;
+            margin-bottom: 16px;
+            color: #1a1a1a;
+            font-weight: 700;
+            text-align: center;
+            letter-spacing: -0.5px;
+        }
+
+        .mission-section .subtitle {
+            text-align: center;
+            color: #666;
+            font-size: 18px;
+            margin-bottom: 64px;
+            font-weight: 300;
+        }
+
+        .mission-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(320px, 1fr));
+            gap: 32px;
+            margin-top: 48px;
+        }
+
+        .mission-card {
+            padding: 48px 40px;
+            background: #ffffff;
+            border-radius: 16px;
+            border: 1px solid #e8e8e8;
+            transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+            position: relative;
+            overflow: hidden;
+        }
+
+        .mission-card::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 4px;
+            height: 100%;
+            background: linear-gradient(180deg, #2a5298 0%, #1e3c72 100%);
+            transform: scaleY(0);
+            transition: transform 0.3s ease;
+        }
+
+        .mission-card:hover {
+            transform: translateY(-8px);
+            box-shadow: 0 20px 40px rgba(0,0,0,0.08);
+            border-color: #2a5298;
+        }
+
+        .mission-card:hover::before {
+            transform: scaleY(1);
+        }
+
+
+        .mission-card h3 {
+            font-size: 24px;
+            margin-bottom: 16px;
+            color: #1a1a1a;
+            font-weight: 600;
+            letter-spacing: -0.3px;
+        }
+
+        .mission-card p {
+            font-size: 16px;
+            line-height: 1.7;
+            color: #666;
+            font-weight: 300;
+        }
+
+        /* 슬로건 섹션 */
+        .slogan-section {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 100px 24px;
+            text-align: center;
+            position: relative;
+        }
+
+        .slogan-section::after {
+            content: '';
+            position: absolute;
+            bottom: 0;
+            left: 0;
+            right: 0;
+            height: 1px;
+            background: linear-gradient(90deg, transparent, rgba(255,255,255,0.3), transparent);
+        }
+
+        .slogan-section h2 {
+            font-size: 42px;
+            margin-bottom: 32px;
+            font-weight: 700;
+            letter-spacing: -0.5px;
+        }
+
+        .slogan-section p {
+            font-size: 20px;
+            line-height: 1.8;
+            max-width: 840px;
+            margin: 0 auto;
+            opacity: 0.95;
+            font-weight: 300;
+            letter-spacing: 0.2px;
+        }
+
+        /* 통계 섹션 */
+        .stats-section {
+            background: #f8f9fa;
+            padding: 100px 24px;
+        }
+
+        .stats-section h2 {
+            font-size: 40px;
+            text-align: center;
+            margin-bottom: 16px;
+            color: #1a1a1a;
+            font-weight: 700;
+            letter-spacing: -0.5px;
+        }
+
+        .stats-section .subtitle {
+            text-align: center;
+            color: #666;
+            font-size: 18px;
+            margin-bottom: 64px;
+            font-weight: 300;
+        }
+
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 32px;
+            max-width: 1000px;
+            margin: 0 auto;
+        }
+
+        .stat-card {
+            background: #ffffff;
+            color: #1a1a1a;
+            padding: 48px 32px;
+            border-radius: 16px;
+            text-align: center;
+            box-shadow: 0 4px 20px rgba(0,0,0,0.06);
+            border: 1px solid #e8e8e8;
+            transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+            position: relative;
+            overflow: hidden;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+        }
+
+        .stat-card::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            height: 4px;
+            background: linear-gradient(90deg, #667eea 0%, #764ba2 100%);
+            transform: scaleX(0);
+            transition: transform 0.3s ease;
+        }
+
+        .stat-card:hover {
+            transform: translateY(-4px);
+            box-shadow: 0 12px 32px rgba(0,0,0,0.1);
+        }
+
+        .stat-card:hover::before {
+            transform: scaleX(1);
+        }
+
+        .stat-card .number {
+            font-size: 72px;
+            font-weight: 800;
+            margin-bottom: 16px;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            letter-spacing: -3px;
+            line-height: 1;
+        }
+
+        .stat-card .label {
+            font-size: 20px;
+            color: #333;
+            font-weight: 600;
+            letter-spacing: 0.3px;
+        }
+
+        .stat-card .description {
+            font-size: 13px;
+            color: #999;
+            font-weight: 300;
+            margin-top: 8px;
+        }
+
+
+        .stat-card.loading {
+            opacity: 0.5;
+        }
+
+        .stat-card.loading .number {
+            background: #e0e0e0;
+            -webkit-text-fill-color: #e0e0e0;
+        }
+
+        /* 가치 섹션 */
+        .values-section {
+            background: #ffffff;
+            padding: 100px 24px;
+        }
+
+        .values-section h2 {
+            font-size: 40px;
+            text-align: center;
+            margin-bottom: 16px;
+            color: #1a1a1a;
+            font-weight: 700;
+            letter-spacing: -0.5px;
+        }
+
+        .values-section .subtitle {
+            text-align: center;
+            color: #666;
+            font-size: 18px;
+            margin-bottom: 64px;
+            font-weight: 300;
+        }
+
+        .values-list {
+            max-width: 900px;
+            margin: 0 auto;
+        }
+
+        .value-item {
+            background: #ffffff;
+            padding: 40px;
+            margin-bottom: 24px;
+            border-radius: 16px;
+            border: 1px solid #e8e8e8;
+            box-shadow: 0 2px 12px rgba(0,0,0,0.04);
+            transition: all 0.3s ease;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .value-item::before {
+            content: '';
+            position: absolute;
+            left: 0;
+            top: 0;
+            bottom: 0;
+            width: 4px;
+            background: linear-gradient(180deg, #667eea 0%, #764ba2 100%);
+            transform: scaleY(0);
+            transition: transform 0.3s ease;
+        }
+
+        .value-item:hover {
+            transform: translateX(8px);
+            box-shadow: 0 8px 24px rgba(0,0,0,0.08);
+            border-color: #667eea;
+        }
+
+        .value-item:hover::before {
+            transform: scaleY(1);
+        }
+
+        .value-item h3 {
+            font-size: 26px;
+            margin-bottom: 12px;
+            color: #1a1a1a;
+            font-weight: 600;
+            letter-spacing: -0.3px;
+        }
+
+        .value-item p {
+            font-size: 16px;
+            line-height: 1.7;
+            color: #666;
+            font-weight: 300;
+        }
+
+        /* 반응형 디자인 */
+        @media (max-width: 768px) {
+            .hero-banner {
+                padding: 120px 10% 80px;
+            }
+
+            .hero-banner h1 {
+                font-size: 36px;
+            }
+
+            .hero-banner p {
+                font-size: 18px;
+            }
+
+            .mission-section,
+            .slogan-section,
+            .stats-section,
+            .values-section {
+                padding: 60px 20px;
+            }
+
+            .mission-section h2,
+            .slogan-section h2,
+            .stats-section h2,
+            .values-section h2 {
+                font-size: 32px;
+            }
+
+            .mission-grid {
+                grid-template-columns: 1fr;
+                gap: 24px;
+            }
+
+            .stats-grid {
+                grid-template-columns: repeat(2, 1fr);
+                gap: 16px;
+            }
+
+            .stat-card {
+                padding: 32px 24px;
+            }
+
+            .stat-card .number {
+                font-size: 40px;
+            }
+
+            .value-item {
+                padding: 32px 24px;
+            }
+        }
+
+        @media (max-width: 480px) {
+            .stats-grid {
+                grid-template-columns: repeat(2, 1fr);
+                gap: 20px;
+            }
+
+            .stat-card {
+                padding: 32px 24px;
+            }
+
+            .stat-card .number {
+                font-size: 40px;
+            }
+
+
+            .hero-banner h1 {
+                font-size: 28px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <header>
+        <div id="header-placeholder"></div>
+        <script>
+            fetch("header.html")
+              .then(res => res.text())
+              .then(data => {
+                document.getElementById("header-placeholder").innerHTML = data;
+
+                // scroll-behavior 스타일 추가
+                const style = document.createElement("style");
+                style.textContent = `
+                  html {
+                    scroll-behavior: smooth;
+                    overscroll-behavior: none;
+                  }
+                  body {
+                    overscroll-behavior: none;
+                  }
+                `;
+                document.head.appendChild(style);
+
+                // 검색 기능 초기화
+                if (typeof initSearch === 'function') {
+                    initSearch();
+                }
+            });
+        </script>
+    </header>
+
+    <!-- 히어로 배너 -->
+    <section class="hero-banner">
+        <h1>EFG와 함께하는 건강한 미래</h1>
+        <p>파킨슨 환자와 가족을 위한 종합 헬스케어 플랫폼</p>
+    </section>
+
+    <!-- 미션 섹션 -->
+    <section class="mission-section">
+        <div class="container">
+            <h2>우리의 미션</h2>
+            <p class="subtitle">파킨슨 환자와 가족을 위한 최선의 서비스를 제공합니다</p>
+            <div class="mission-grid">
+                <div class="mission-card">
+                    <h3>환자 중심</h3>
+                    <p>파킨슨 환자와 가족의 삶의 질 향상을 최우선으로 합니다. 개인 맞춤형 치료와 지원을 제공합니다.</p>
+                </div>
+                <div class="mission-card">
+                    <h3>과학 기반</h3>
+                    <p>최신 의학 연구와 임상 데이터를 바탕으로 검증된 치료 방법과 정보를 제공합니다.</p>
+                </div>
+                <div class="mission-card">
+                    <h3>연결과 공감</h3>
+                    <p>환자, 가족, 의료진이 함께 소통하고 지원하는 커뮤니티를 만들어갑니다.</p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- 슬로건 섹션 -->
+    <section class="slogan-section">
+        <div class="container">
+            <h2>우리의 신념</h2>
+            <p>
+                "모든 사람은 건강하고 존엄한 삶을 살 권리가 있습니다."<br><br>
+                EFG는 파킨슨병으로 고통받는 환자와 가족들이 더 나은 내일을 향해 나아갈 수 있도록<br>
+                최선의 서비스와 지원을 제공하겠습니다. 우리는 단순한 플랫폼이 아닌,<br>
+                여러분의 건강한 미래를 함께 만들어가는 파트너입니다.
+            </p>
+        </div>
+    </section>
+
+    <!-- 통계 섹션 -->
+    <section class="stats-section">
+        <div class="container">
+            <h2>실시간 서비스 현황</h2>
+            <p class="subtitle">현재까지의 서비스 이용 통계입니다</p>
+            <div class="stats-grid">
+                <div class="stat-card loading" id="userCountCard">
+                    <div class="number" id="userCount">0</div>
+                    <div class="label">등록 사용자</div>
+                    <div class="description">누적 가입자 수</div>
+                </div>
+                <div class="stat-card loading" id="healerCountCard">
+                    <div class="number" id="healerCount">0</div>
+                    <div class="label">등록 치료사</div>
+                    <div class="description">검증된 전문가</div>
+                </div>
+                <div class="stat-card loading" id="reviewCountCard">
+                    <div class="number" id="reviewCount">0</div>
+                    <div class="label">누적 후기</div>
+                    <div class="description">사용자 만족도</div>
+                </div>
+                <div class="stat-card loading" id="gameCountCard">
+                    <div class="number" id="gameCount">0</div>
+                    <div class="label">구독자</div>
+                    <div class="description">프리미엄 구독자 수</div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- 가치 섹션 -->
+    <section class="values-section">
+        <div class="container">
+            <h2>핵심 가치</h2>
+            <p class="subtitle">EFG가 추구하는 4가지 핵심 가치입니다</p>
+            <div class="values-list">
+                <div class="value-item">
+                    <h3>신뢰 (Trust)</h3>
+                    <p>정확하고 신뢰할 수 있는 의료 정보와 서비스를 제공하여 사용자와의 신뢰를 구축합니다.</p>
+                </div>
+                <div class="value-item">
+                    <h3>혁신 (Innovation)</h3>
+                    <p>최신 기술과 의학 연구를 활용하여 지속적으로 서비스를 개선하고 혁신합니다.</p>
+                </div>
+                <div class="value-item">
+                    <h3>공감 (Empathy)</h3>
+                    <p>환자와 가족의 어려움을 이해하고, 따뜻한 마음으로 함께합니다.</p>
+                </div>
+                <div class="value-item">
+                    <h3>전문성 (Expertise)</h3>
+                    <p>의료 전문가와의 협력을 통해 전문적이고 안전한 서비스를 제공합니다.</p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <footer>
+        <div id="footer-placeholder"></div>
+    </footer>
+
+    <script type="module">
+        import { db, collection, getDocs, getDoc, doc, query, limit, onAuthStateChanged } from "../FEGjs/firebase-config.js";
+
+        // 푸터 로드
+        async function loadFooter() {
+            try {
+                const footerResponse = await fetch('footer.html');
+                if (footerResponse.ok) {
+                    const footerHtml = await footerResponse.text();
+                    document.getElementById('footer-placeholder').innerHTML = footerHtml;
+                }
+            } catch (error) {
+                console.error('Footer 로드 오류:', error);
+            }
+        }
+
+        // 숫자 포맷팅 함수
+        function formatNumber(num) {
+            if (num >= 10000) {
+                return (num / 10000).toFixed(1) + '만+';
+            } else if (num >= 1000) {
+                return (num / 1000).toFixed(1) + '천+';
+            }
+            return num.toLocaleString();
+        }
+
+        // 카운터 애니메이션 함수 (일반적인 기업 홈페이지 스타일)
+        function animateCounter(element, target, duration = 2000) {
+            if (!element || target === 0) return;
+            
+            const start = 0;
+            const increment = target / (duration / 16);
+            let current = start;
+            
+            const timer = setInterval(() => {
+                current += increment;
+                if (current >= target) {
+                    current = target;
+                    clearInterval(timer);
+                }
+                
+                const displayValue = Math.floor(current);
+                const formatted = formatNumber(displayValue);
+                element.textContent = formatted;
+            }, 16);
+        }
+
+        // 실시간 통계 로드
+        async function loadStats() {
+            try {
+                let userCount = 0;
+                let healerCount = 0;
+                let reviewCount = 0;
+                let gameCount = 0;
+
+                // 통계 데이터 (statistics/global 문서에서 한 번에 가져오기)
+                try {
+                    const statisticsRef = doc(db, 'statistics', 'global');
+                    const statisticsDoc = await getDoc(statisticsRef);
+                    
+                    if (statisticsDoc.exists()) {
+                        const statsData = statisticsDoc.data();
+                        
+                        // 필드가 모두 있고 값이 있는지 확인
+                        const hasAllFields = statsData.totalReviews !== undefined &&
+                                           statsData.totalHealers !== undefined &&
+                                           statsData.totalSubscribers !== undefined;
+                        
+                        const hasValidData = statsData.totalReviews > 0;
+                        
+                        if (hasAllFields && hasValidData) {
+                            // 사용자 수는 nicknames 컬렉션에서 가져오기
+                            try {
+                                const nicknamesSnapshot = await getDocs(query(collection(db, 'nicknames'), limit(10000)));
+                                userCount = nicknamesSnapshot.size;
+                            } catch (nicknameError) {
+                                console.error('nicknames 컬렉션 로드 오류:', nicknameError);
+                                userCount = 0;
+                            }
+                            const userCountElement = document.getElementById('userCount');
+                            animateCounter(userCountElement, userCount);
+                            document.getElementById('userCountCard').classList.remove('loading');
+                            
+                            // 치료사 수
+                            healerCount = statsData.totalHealers || 0;
+                            const healerCountElement = document.getElementById('healerCount');
+                            animateCounter(healerCountElement, healerCount);
+                            document.getElementById('healerCountCard').classList.remove('loading');
+                            
+                            // 후기 수
+                            reviewCount = statsData.totalReviews || 0;
+                            const reviewCountElement = document.getElementById('reviewCount');
+                            animateCounter(reviewCountElement, reviewCount);
+                            document.getElementById('reviewCountCard').classList.remove('loading');
+                            
+                            // 구독자 수: statistics/global에서 가져오기 (비용 최적화)
+                            gameCount = statsData.totalSubscribers || 0;
+                            
+                            const gameCountElement = document.getElementById('gameCount');
+                            animateCounter(gameCountElement, gameCount);
+                            document.getElementById('gameCountCard').classList.remove('loading');
+                            
+                            console.log('📊 통계 데이터 로드 완료:', {
+                                totalUserCount: userCount,
+                                totalHealers: healerCount,
+                                totalReviews: reviewCount,
+                                totalSubscribers: gameCount
+                            });
+                            return; // 성공적으로 로드했으면 함수 종료
+                        }
+                    }
+                    
+                    // 통계 문서가 없거나 필드가 없으면 실제 컬렉션에서 카운트 가져오기 (fallback)
+                    console.log('⚠️ 통계 문서가 없거나 필드가 없습니다. 실제 컬렉션에서 카운트를 가져옵니다.');
+                    
+                    try {
+                            // 병렬로 모든 컬렉션 카운트 가져오기 (limit을 크게 설정하여 대부분의 데이터 가져오기)
+                            const [nicknamesSnapshot, healersSnapshot, reviewsSnapshot] = await Promise.all([
+                                getDocs(query(collection(db, 'nicknames'), limit(10000))).catch((err) => {
+                                    console.error('nicknames 로드 오류:', err);
+                                    return { size: 0, forEach: () => {} };
+                                }),
+                                getDocs(query(collection(db, 'healers'), limit(1000))).catch((err) => {
+                                    console.error('healers 로드 오류:', err);
+                                    return { size: 0, forEach: () => {} };
+                                }),
+                                getDocs(query(collection(db, 'reviews'), limit(10000))).catch((err) => {
+                                    console.error('reviews 로드 오류:', err);
+                                    return { size: 0, forEach: () => {} };
+                                })
+                            ]);
+                            
+                            // 사용자 수: nicknames 컬렉션 사용 (등록된 닉네임 수 = 등록 사용자 수)
+                            userCount = nicknamesSnapshot.size;
+                            
+                            // 치료사 수
+                            healerCount = healersSnapshot.size;
+                            
+                            // 후기 수
+                            reviewCount = reviewsSnapshot.size;
+                            
+                            // 구독자 수: statistics/global에서 먼저 확인, 없으면 fallback으로 계산
+                            try {
+                                const statisticsRef = doc(db, 'statistics', 'global');
+                                const statisticsDoc = await getDoc(statisticsRef);
+                                if (statisticsDoc.exists() && statisticsDoc.data().totalSubscribers !== undefined) {
+                                    gameCount = statisticsDoc.data().totalSubscribers || 0;
+                                } else {
+                                    // statistics/global에 totalSubscribers가 없으면 계산 (비용이 많이 드는 작업)
+                                    console.warn('⚠️ statistics/global에 totalSubscribers가 없습니다. 계산합니다. (비용이 많이 듭니다)');
+                                    let subscriberCount = 0;
+                                    const userChecks = [];
+                                    nicknamesSnapshot.forEach((nicknameDoc) => {
+                                        const nicknameData = nicknameDoc.data();
+                                        const userId = nicknameData.uid;
+                                        if (userId && !userId.startsWith('anonymous_')) {
+                                            userChecks.push(
+                                                getDoc(doc(db, 'users', userId, 'profile', 'basic'))
+                                                    .then((profileDoc) => {
+                                                        if (profileDoc.exists()) {
+                                                            const userData = profileDoc.data();
+                                                            if (userData.subscriptionStatus === 'premium' || userData.isFreeTrial === true) {
+                                                                subscriberCount++;
+                                                            }
+                                                        }
+                                                    })
+                                                    .catch(() => {})
+                                            );
+                                        }
+                                    });
+                                    await Promise.all(userChecks);
+                                    gameCount = subscriberCount;
+                                }
+                            } catch (subscriberError) {
+                                console.error('구독자 수 로드 오류:', subscriberError);
+                                gameCount = 0;
+                            }
+                            
+                            // UI 업데이트
+                            const userCountElement = document.getElementById('userCount');
+                            animateCounter(userCountElement, userCount);
+                            document.getElementById('userCountCard').classList.remove('loading');
+                            
+                            const healerCountElement = document.getElementById('healerCount');
+                            animateCounter(healerCountElement, healerCount);
+                            document.getElementById('healerCountCard').classList.remove('loading');
+                            
+                            const reviewCountElement = document.getElementById('reviewCount');
+                            animateCounter(reviewCountElement, reviewCount);
+                            document.getElementById('reviewCountCard').classList.remove('loading');
+                            
+                            const gameCountElement = document.getElementById('gameCount');
+                            animateCounter(gameCountElement, gameCount);
+                            document.getElementById('gameCountCard').classList.remove('loading');
+                            
+                            console.log('📊 실제 컬렉션에서 통계 데이터 로드 완료:', {
+                                totalUserCount: userCount,
+                                totalHealers: healerCount,
+                                totalReviews: reviewCount,
+                                totalSubscribers: gameCount
+                            });
+                    } catch (fallbackError) {
+                        console.error('Fallback 통계 로드 오류:', fallbackError);
+                        // Fallback도 실패하면 0으로 표시
+                        document.getElementById('userCount').textContent = '0';
+                        document.getElementById('healerCount').textContent = '0';
+                        document.getElementById('reviewCount').textContent = '0';
+                        document.getElementById('gameCount').textContent = '0';
+                        document.getElementById('userCountCard').classList.remove('loading');
+                        document.getElementById('healerCountCard').classList.remove('loading');
+                        document.getElementById('reviewCountCard').classList.remove('loading');
+                        document.getElementById('gameCountCard').classList.remove('loading');
+                    }
+                } catch (error) {
+                    console.error('통계 데이터 로드 오류:', error);
+                    // 에러 발생 시에도 fallback 시도
+                    try {
+                        const [nicknamesSnapshot, reviewsSnapshot] = await Promise.all([
+                            getDocs(query(collection(db, 'nicknames'), limit(10000))).catch(() => ({ size: 0 })),
+                            getDocs(query(collection(db, 'reviews'), limit(10000))).catch(() => ({ size: 0 }))
+                        ]);
+                        
+                        document.getElementById('userCount').textContent = nicknamesSnapshot.size.toString();
+                        document.getElementById('reviewCount').textContent = reviewsSnapshot.size.toString();
+                        document.getElementById('userCountCard').classList.remove('loading');
+                        document.getElementById('reviewCountCard').classList.remove('loading');
+                    } catch (finalError) {
+                        console.error('최종 fallback 실패:', finalError);
+                        document.getElementById('userCount').textContent = '-';
+                        document.getElementById('healerCount').textContent = '-';
+                        document.getElementById('reviewCount').textContent = '-';
+                        document.getElementById('gameCount').textContent = '-';
+                        document.getElementById('userCountCard').classList.remove('loading');
+                        document.getElementById('healerCountCard').classList.remove('loading');
+                        document.getElementById('reviewCountCard').classList.remove('loading');
+                        document.getElementById('gameCountCard').classList.remove('loading');
+                    }
+                }
+
+            } catch (error) {
+                console.error('통계 로드 오류:', error);
+            }
+        }
+
+        // 페이지 로드 시 실행
+        window.addEventListener('DOMContentLoaded', async () => {
+            await loadFooter();
+            await loadStats();
+            
+            // 5분마다 통계 업데이트 (읽기 수 최적화)
+            setInterval(loadStats, 300000);
+        });
+    </script>
+</body>
+</html>

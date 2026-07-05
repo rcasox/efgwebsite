@@ -1,0 +1,84 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+    <meta charset="UTF-8" />
+    <link rel="stylesheet" href="../FEGcss/header.css" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>근감소증 개요</title>
+    <style>
+        .hero-banner {
+          background-image: url('../image/FEG2.jpg');
+          background-size: cover;
+          background-position: center;
+          padding: 160px 10% 80px;
+          color: #fff;
+          text-align: center;
+        }
+
+        .hero-banner h1 {
+          font-size: 48px;
+          margin-bottom: 20px;
+        }
+
+        .content {
+          padding: 60px 10%;
+          line-height: 1.8;
+          background-color: #fff;
+        }
+
+        .content h2 {
+          color: #0056d6;
+          margin-top: 40px;
+        }
+
+        .content ul {
+          margin-left: 20px;
+        }
+    </style>
+</head>
+<body>
+
+<!-- ✅ 상단 헤더 외부 불러오기 -->
+<header>
+    <div id="header-placeholder"></div>
+</header>
+
+<script>
+    fetch("header.html")
+      .then(res => res.text())
+      .then(data => {
+        document.getElementById("header-placeholder").innerHTML = data;
+
+        const style = document.createElement("style");
+        style.textContent = `
+           html {
+          scroll-behavior: smooth;
+        }
+        `;
+        document.head.appendChild(style);
+      });
+</script>
+
+<!-- ✅ 콘텐츠 -->
+<section class="hero-banner">
+    <h1>작은 실천이 큰 변화로</h1>
+    <p>이해에서 시작되는 건강한 내일</p>
+</section>
+
+<section class="content">
+    <h2>작은 실천이 큰 변화로</h2>
+    <p>
+        하루 10분의 움직임, 짧은 시간의 인지가 반복되면 놀라운 변화가 시작됩니다.
+        EFG는 복잡하거나 부담스럽지 않은 생활 속 실천을 통해
+        뇌와 신체가 서서히 다시 연결될 수 있도록 돕습니다.
+    </p>
+    <p>
+        무리하지 않아도 괜찮습니다. 중요한 건 ‘지속’입니다.
+        반복적인 동작과 인지 자극은 시간이 지나며 점점 더 큰 효과를 만들어냅니다.
+        꾸준한 반복은 기능 회복의 가장 강력한 열쇠이며,
+        작은 실천 하나하나가 건강한 삶을 되찾는 밑거름이 됩니다.
+    </p>
+</section>
+
+</body>
+</html>

@@ -1,0 +1,380 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+    <meta charset="UTF-8" />
+    <link rel="icon" type="image/x-icon" href="../../image/FEG1.jpg">
+    <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate" />
+    <meta http-equiv="Pragma" content="no-cache" />
+    <meta http-equiv="Expires" content="0" />
+    <link rel="stylesheet" href="../../FEGcss/header.css?v=1.0.2" />
+    <link rel="stylesheet" href="../../FEGcss/hero.css?v=1.0.2">
+    <link rel="stylesheet" href="../../FEGcss/buttons.css?v=1.0.2">
+    <link rel="stylesheet" href="../../FEGcss/cards.css?v=1.0.2">
+    <link rel="stylesheet" href="../../FEGcss/images.css?v=1.0.2">
+    <link rel="stylesheet" href="../../FEGcss/transitions.css?v=1.0.2">
+    <link rel="stylesheet" href="../../FEGcss/footer.css?v=1.0.2">
+    <script src="../../FEGjs/search.js"></script>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>근감소증 개요 - EFG</title>
+    
+    <style>
+        :root {
+            --sarcopenia-primary: #ff6b6b;
+            --sarcopenia-secondary: #ff8e8e;
+            --sarcopenia-accent: #ffa8a8;
+            --sarcopenia-light: #fff5f5;
+        }
+
+        .hero {
+            background: linear-gradient(135deg, var(--sarcopenia-primary), var(--sarcopenia-secondary));
+            color: white;
+            padding: 4rem 2rem;
+            text-align: center;
+        }
+
+        .hero h1 {
+            font-size: 3rem;
+            margin-bottom: 1rem;
+            font-weight: 700;
+        }
+
+        .hero p {
+            font-size: 1.2rem;
+            margin-bottom: 2rem;
+            opacity: 0.9;
+        }
+
+        .content-section {
+            padding: 4rem 2rem;
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+
+        .section-title {
+            text-align: center;
+            margin-bottom: 3rem;
+        }
+
+        .section-title h2 {
+            color: var(--sarcopenia-primary);
+            font-size: 2.5rem;
+            margin-bottom: 1rem;
+            font-weight: 700;
+        }
+
+        .section-title p {
+            color: #6c757d;
+            font-size: 1.2rem;
+        }
+
+        .info-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(350px, 1fr));
+            gap: 2rem;
+            margin-bottom: 4rem;
+        }
+
+        .info-card {
+            background: white;
+            border-radius: 15px;
+            padding: 2rem;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.1);
+            border-left: 4px solid var(--sarcopenia-primary);
+            transition: all 0.3s ease;
+        }
+
+        .info-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 20px 40px rgba(0,0,0,0.15);
+        }
+
+        .info-card h3 {
+            color: var(--sarcopenia-primary);
+            font-size: 1.5rem;
+            margin-bottom: 1rem;
+            font-weight: 600;
+        }
+
+        .info-card p {
+            color: #6c757d;
+            line-height: 1.8;
+            margin-bottom: 1rem;
+        }
+
+        .info-card ul {
+            color: #6c757d;
+            padding-left: 1.5rem;
+        }
+
+        .info-card li {
+            margin-bottom: 0.5rem;
+        }
+
+        .highlight-box {
+            background: linear-gradient(135deg, var(--sarcopenia-light), #ffe8e8);
+            border-radius: 15px;
+            padding: 2rem;
+            margin: 2rem 0;
+            border: 2px solid var(--sarcopenia-primary);
+        }
+
+        .highlight-box h3 {
+            color: var(--sarcopenia-primary);
+            font-size: 1.5rem;
+            margin-bottom: 1rem;
+            font-weight: 600;
+        }
+
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 1.5rem;
+            margin: 2rem 0;
+        }
+
+        .stat-item {
+            background: white;
+            border-radius: 10px;
+            padding: 1.5rem;
+            text-align: center;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.1);
+        }
+
+        .stat-number {
+            color: var(--sarcopenia-primary);
+            font-size: 2.5rem;
+            font-weight: 700;
+            margin-bottom: 0.5rem;
+        }
+
+        .stat-label {
+            color: #6c757d;
+            font-size: 1rem;
+        }
+
+        .btn-primary {
+            background: linear-gradient(135deg, var(--sarcopenia-primary), var(--sarcopenia-secondary));
+            border: none;
+        }
+
+        .btn-primary:hover {
+            background: linear-gradient(135deg, #ff5252, #ff7979);
+            transform: translateY(-2px);
+        }
+
+        @media (max-width: 768px) {
+            .hero h1 {
+                font-size: 2rem;
+            }
+            
+            .section-title h2 {
+                font-size: 2rem;
+            }
+            
+            .info-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
+</head>
+<body>
+<header>
+    <div id="header-placeholder"></div>
+    <script>
+        fetch("../../FEGhtml/header.html")
+          .then(res => res.text())
+          .then(data => {
+            document.getElementById("header-placeholder").innerHTML = data;
+
+            const style = document.createElement("style");
+            style.textContent = `
+                html {
+                    scroll-behavior: smooth;
+                }
+                
+                /* 근감소증 테마 - 연보라색 */
+                :root {
+                    --theme-primary: #B19CD9;
+                    --theme-secondary: #C7B3E8;
+                    --theme-hover: #9B7BC7;
+                    --theme-shadow: rgba(177, 156, 217, 0.2);
+                    --theme-shadow-hover: rgba(177, 156, 217, 0.3);
+                }
+
+                /* 로고 스타일 */
+                .logo-container::after {
+                    background: linear-gradient(90deg, transparent, var(--theme-primary), transparent) !important;
+                }
+
+                .logo-icon {
+                    background: linear-gradient(135deg, var(--theme-primary), var(--theme-secondary)) !important;
+                    box-shadow: 0 4px 15px var(--theme-shadow) !important;
+                }
+
+                .logo-icon:hover {
+                    box-shadow: 0 6px 20px var(--theme-shadow-hover) !important;
+                }
+
+                .logo-text h1 {
+                    background: linear-gradient(135deg, var(--theme-primary), var(--theme-secondary)) !important;
+                    -webkit-background-clip: text !important;
+                    -webkit-text-fill-color: transparent !important;
+                }
+
+                /* 네비게이션 스타일 */
+                .nav-banner-item:hover {
+                    color: var(--theme-primary) !important;
+                }
+
+                .sub-menu a::before {
+                    background-color: var(--theme-primary) !important;
+                }
+
+                .sub-menu a::after {
+                    background-color: var(--theme-primary) !important;
+                }
+
+                .sub-menu a:hover {
+                    color: var(--theme-primary) !important;
+                }
+
+                .menu-toggle span {
+                    background-color: var(--theme-primary) !important;
+                }
+            `;
+            document.head.appendChild(style);
+
+            if (typeof initSearch === 'function') {
+                initSearch();
+            }
+
+            // 로고 링크를 근감소증 홈페이지로 변경
+            const logoLink = document.querySelector('.logo-container');
+            if (logoLink) {
+                logoLink.href = 'index.html';
+            }
+        });
+    </script>
+</header>
+
+<section class="hero">
+    <h1>근감소증이란?</h1>
+    <p>나이와 함께 찾아오는 근육량 감소와 근력 저하에 대해 자세히 알아보세요</p>
+</section>
+
+<div class="content-section">
+    <div class="section-title">
+        <h2>근감소증의 정의</h2>
+        <p>근감소증은 나이가 들면서 근육량과 근력이 점진적으로 감소하는 질환입니다</p>
+    </div>
+
+    <div class="highlight-box">
+        <h3>📋 근감소증의 정의</h3>
+        <p>근감소증(Sarcopenia)은 그리스어로 '근육(sarx)'과 '빈곤(penia)'을 의미하는 단어가 합쳐진 용어로, 나이가 들면서 근육량과 근력이 점진적으로 감소하는 현상을 말합니다. 이는 단순한 노화 과정이 아니라 질병으로 분류되며, 일상생활 기능 저하와 삶의 질 감소를 초래할 수 있습니다.</p>
+    </div>
+
+    <div class="info-grid">
+        <div class="info-card">
+            <h3>🔍 주요 원인</h3>
+            <p>근감소증의 발생 원인은 다양합니다:</p>
+            <ul>
+                <li><strong>나이 관련 호르몬 변화</strong><br>성장호르몬, 테스토스테론, 에스트로겐 감소</li>
+                <li><strong>운동 부족</strong><br>신체 활동량 감소로 인한 근육 사용 감소</li>
+                <li><strong>영양 부족</strong><br>단백질, 비타민D, 오메가3 등 필수 영양소 부족</li>
+                <li><strong>만성 질환</strong><br>당뇨병, 심장병, 신장병 등이 근육 감소 촉진</li>
+                <li><strong>염증 반응</strong><br>만성 염증이 근육 분해를 촉진</li>
+                <li><strong>유전적 요인</strong><br>개인의 유전적 소인</li>
+            </ul>
+        </div>
+
+        <div class="info-card">
+            <h3>⚠️ 주요 증상</h3>
+            <p>근감소증의 주요 증상들을 확인해보세요:</p>
+            <ul>
+                <li><strong>근력 저하</strong><br>물건을 들거나 들어올리는 힘이 약해짐</li>
+                <li><strong>근지구력 감소</strong><br>오래 서있거나 걷기 어려워짐</li>
+                <li><strong>균형감각 저하</strong><br>넘어지기 쉬워지고 낙상 위험 증가</li>
+                <li><strong>일상생활 어려움</strong><br>계단 오르기, 옷 입기 등이 어려워짐</li>
+                <li><strong>체중 감소</strong><br>특히 근육량 감소로 인한 체중 감소</li>
+                <li><strong>피로감 증가</strong><br>작은 활동에도 쉽게 피로를 느낌</li>
+            </ul>
+        </div>
+
+        <div class="info-card">
+            <h3>🎯 진단 기준</h3>
+            <p>근감소증 진단을 위한 기준들:</p>
+            <ul>
+                <li><strong>근육량 측정</strong><br>DEXA, BIA, CT, MRI 등을 통한 정확한 측정</li>
+                <li><strong>근력 측정</strong><br>악력 측정 (남성 26kg, 여성 16kg 미만)</li>
+                <li><strong>신체 기능 평가</strong><br>보행 속도, 일어서기 시간 등 측정</li>
+                <li><strong>일상생활 활동</strong><br>ADL(일상생활활동) 평가</li>
+                <li><strong>의료진 상담</strong><br>종합적인 의료 평가</li>
+            </ul>
+        </div>
+
+        <div class="info-card">
+            <h3>📊 발생률과 위험도</h3>
+            <p>근감소증의 발생률과 위험 요소들:</p>
+            <ul>
+                <li><strong>연령별 발생률</strong><br>60세 이상 30%, 80세 이상 50%</li>
+                <li><strong>성별 차이</strong><br>남성이 여성보다 더 빨리 진행</li>
+                <li><strong>낙상 위험</strong><br>근감소증 환자의 낙상 위험 3배 증가</li>
+                <li><strong>사망률 증가</strong><br>근감소증이 있는 경우 사망률 2배 증가</li>
+                <li><strong>의료비 증가</strong><br>입원 및 의료비 지출 증가</li>
+            </ul>
+        </div>
+    </div>
+
+    <div class="section-title">
+        <h2>근감소증 통계</h2>
+        <p>근감소증의 현황과 심각성을 숫자로 확인해보세요</p>
+    </div>
+
+    <div class="stats-grid">
+        <div class="stat-item">
+            <div class="stat-number">30%</div>
+            <div class="stat-label">60세 이상 유병률</div>
+        </div>
+        <div class="stat-item">
+            <div class="stat-number">50%</div>
+            <div class="stat-label">80세 이상 유병률</div>
+        </div>
+        <div class="stat-item">
+            <div class="stat-number">1-2%</div>
+            <div class="stat-label">연간 근육량 감소율</div>
+        </div>
+        <div class="stat-item">
+            <div class="stat-number">3배</div>
+            <div class="stat-label">낙상 위험도 증가</div>
+        </div>
+        <div class="stat-item">
+            <div class="stat-number">2배</div>
+            <div class="stat-label">사망률 증가</div>
+        </div>
+        <div class="stat-item">
+            <div class="stat-number">50%</div>
+            <div class="stat-label">운동으로 예방 가능</div>
+        </div>
+    </div>
+
+    <div class="highlight-box">
+        <h3>💡 조기 발견의 중요성</h3>
+        <p>근감소증은 조기 발견과 예방이 매우 중요합니다. 30세 이후부터 매년 1-2%씩 근육량이 감소하기 시작하여, 60세 이후에는 더욱 빠르게 진행됩니다. 하지만 규칙적인 운동과 적절한 영양 관리로 근감소증의 진행을 늦추고, 심지어 근육량을 증가시킬 수도 있습니다. 지금 바로 시작하는 것이 중요합니다!</p>
+    </div>
+
+    <div style="text-align: center; margin-top: 3rem;">
+        <button class="btn-primary" onclick="location.href='diagnosis.html'">근감소증 진단하기</button>
+        <button class="btn-secondary" onclick="location.href='exercises.html'">근력 운동 시작하기</button>
+    </div>
+</div>
+
+<div id="footer-placeholder"></div>
+<script>
+    fetch("../../FEGhtml/footer.html") 
+      .then(res => res.text())
+      .then(data => {
+        document.getElementById("footer-placeholder").innerHTML = data;
+      });
+</script>
+</body>
+</html>

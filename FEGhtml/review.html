@@ -1,0 +1,2039 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>게임 후기 - EFG</title>
+    <!-- ✅ 공통 CSS -->
+    <link rel="stylesheet" href="../FEGcss/header.css" />
+    <link rel="stylesheet" href="../FEGcss/footer.css">
+    <link rel="stylesheet" href="../FEGcss/search.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
+    
+    <!-- ✅ 전용 CSS (review 전용 스타일) -->
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            margin: 0;
+            padding: 0;
+            background-color: #f7f9fc;
+            color: #333;
+            overflow-x: hidden;
+        }
+
+       
+
+        .main-content {
+            max-width: 1200px;
+            width: 100%;
+            margin: 0 auto;
+            padding: 40px 20px;
+        }
+
+        .page-header {
+            text-align: center;
+            margin-bottom: 40px;
+        }
+
+           @media (max-width: 768px) {
+          .page-header {
+            margin-top: 65px;
+          }
+        }
+
+        .page-header h1 {
+            font-size: 2.5em;
+            color: #333;
+            margin-bottom: 10px;
+            background: linear-gradient(135deg, #0056d6, #00b2ff);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+
+        .page-header p {
+            color: #666;
+            font-size: 1.1em;
+        }
+        
+        .page-header .event-notice {
+            color: #0056d6;
+            font-size: 1em;
+            font-weight: 500;
+            margin-top: 8px;
+            background: linear-gradient(135deg, rgba(0, 86, 214, 0.1), rgba(0, 178, 255, 0.1));
+            padding: 12px 20px;
+            border-radius: 12px;
+            display: inline-block;
+            border: 1px solid rgba(0, 86, 214, 0.2);
+        }
+
+        .review-section {
+            display: grid;
+            grid-template-columns: 1fr 2fr;
+            gap: 30px;
+            margin-bottom: 40px;
+        }
+
+        @media (max-width: 968px) {
+            .review-section {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        /* 후기 작성 섹션 */
+        .write-review-card {
+            background: white;
+            border-radius: 20px;
+            padding: 30px;
+            box-shadow: 0 4px 20px rgba(0, 0, 0, 0.08);
+            height: fit-content;
+        }
+
+        .write-review-card h2 {
+            color: #333;
+            margin-bottom: 25px;
+            font-size: 1.5em;
+        }
+
+        .review-form {
+            display: flex;
+            flex-direction: column;
+            gap: 20px;
+        }
+
+        .form-group {
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+        }
+
+        .form-group label {
+            color: #333;
+            font-weight: 600;
+            font-size: 0.95em;
+        }
+        
+        .form-group .photo-notice {
+            color: #0056d6;
+            font-size: 0.9em;
+            font-weight: 500;
+            margin-top: 4px;
+            margin-bottom: 12px;
+            padding: 8px 12px;
+            background: linear-gradient(135deg, rgba(0, 86, 214, 0.08), rgba(0, 178, 255, 0.08));
+            border-radius: 8px;
+            display: inline-block;
+            border: 1px solid rgba(0, 86, 214, 0.15);
+        }
+
+        .star-rating {
+            display: flex;
+            gap: 8px;
+            justify-content: flex-start;
+        }
+
+        .star-rating input {
+            display: none;
+        }
+
+        .star-rating label {
+            font-size: 2em;
+            color: #ddd;
+            cursor: pointer;
+            transition: color 0.2s;
+        }
+
+        .star-rating input:checked ~ label {
+            color: #ffc107;
+        }
+
+        .star-rating label:hover,
+        .star-rating label:hover ~ label {
+            color: #ffc107;
+        }
+        
+        .star-rating:hover label {
+            color: #ddd;
+        }
+        
+        .star-rating:hover label:hover,
+        .star-rating:hover label:hover ~ label {
+            color: #ffc107;
+        }
+        
+        .star-rating:has(input:checked) label {
+            color: #ffc107;
+        }
+
+        .rating-text {
+            font-size: 0.9em;
+            color: #666;
+            margin-top: 5px;
+        }
+
+        .form-group textarea {
+            width: 100%;
+            min-height: 150px;
+            padding: 15px;
+            border: 2px solid #e0e0e0;
+            border-radius: 10px;
+            font-family: inherit;
+            font-size: 1em;
+            resize: vertical;
+            transition: border-color 0.3s;
+        }
+
+        .form-group textarea:focus {
+            outline: none;
+            border-color: #0056d6;
+        }
+
+        .submit-btn {
+            background: linear-gradient(135deg, #0056d6, #00b2ff);
+            color: white;
+            border: none;
+            padding: 15px 30px;
+            border-radius: 10px;
+            font-size: 1em;
+            font-weight: 600;
+            cursor: pointer;
+            transition: transform 0.2s, box-shadow 0.2s;
+        }
+
+        .submit-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(0, 86, 214, 0.3);
+        }
+
+        .submit-btn:disabled {
+            opacity: 0.6;
+            cursor: not-allowed;
+            transform: none;
+        }
+
+        /* 이미지 업로드 스타일 */
+        .image-upload-container {
+            display: flex;
+            flex-direction: column;
+            gap: 15px;
+        }
+
+        .image-upload-btn {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+            padding: 12px 20px;
+            background: #f0f0f0;
+            border: 2px dashed #ccc;
+            border-radius: 10px;
+            cursor: pointer;
+            transition: all 0.3s;
+            color: #666;
+            font-weight: 500;
+        }
+
+        .image-upload-btn:hover {
+            background: #e8e8e8;
+            border-color: #0056d6;
+            color: #0056d6;
+        }
+
+        .image-preview {
+            position: relative;
+            width: 100%;
+            max-width: 400px;
+            border-radius: 10px;
+            overflow: hidden;
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+        }
+
+        .image-preview img {
+            width: 100%;
+            height: auto;
+            display: block;
+        }
+
+        /* 전후 이미지 컨테이너 */
+        .before-after-container {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 15px;
+            margin-top: 10px;
+        }
+
+        .before-after-item {
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+        }
+
+        .before-after-item label {
+            font-size: 0.9em;
+            color: #666;
+            font-weight: 500;
+        }
+
+        .before-after-item .image-preview {
+            max-width: 100%;
+        }
+
+        @media (max-width: 768px) {
+            .before-after-container {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        .remove-image-btn {
+            position: absolute;
+            top: 10px;
+            right: 10px;
+            background: rgba(231, 76, 60, 0.9);
+            color: white;
+            border: none;
+            border-radius: 50%;
+            width: 35px;
+            height: 35px;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: all 0.3s;
+            font-size: 1em;
+        }
+
+        .remove-image-btn:hover {
+            background: rgba(192, 57, 43, 1);
+            transform: scale(1.1);
+        }
+
+        /* 후기 목록 섹션 */
+        .reviews-list-card {
+            background: white;
+            border-radius: 20px;
+            padding: 30px;
+            box-shadow: 0 4px 20px rgba(0, 0, 0, 0.08);
+        }
+
+        .reviews-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 25px;
+        }
+
+        .reviews-header h2 {
+            color: #333;
+            font-size: 1.5em;
+        }
+
+        .sort-options {
+            display: flex;
+            gap: 10px;
+        }
+
+        .sort-btn {
+            padding: 8px 16px;
+            border: 2px solid #e0e0e0;
+            background: white;
+            border-radius: 8px;
+            cursor: pointer;
+            font-size: 0.9em;
+            transition: all 0.3s;
+        }
+
+        .sort-btn.active {
+            border-color: #0056d6;
+            background: #0056d6;
+            color: white;
+        }
+
+        .reviews-container {
+            display: flex;
+            flex-direction: column;
+            gap: 20px;
+        }
+
+        .review-item {
+            padding: 20px;
+            border: 1px solid #e0e0e0;
+            border-radius: 15px;
+            transition: box-shadow 0.3s;
+        }
+
+        .review-item:hover {
+            box-shadow: 0 2px 10px rgba(0, 0, 0, 0.1);
+        }
+
+        .review-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-start;
+            margin-bottom: 15px;
+        }
+
+        .reviewer-info {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .reviewer-avatar {
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            background: linear-gradient(135deg, #0056d6, #00b2ff);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-weight: 600;
+            font-size: 1.1em;
+        }
+
+        .reviewer-details h4 {
+            color: #333;
+            margin-bottom: 3px;
+            font-size: 1em;
+        }
+
+        .reviewer-details .review-date {
+            color: #999;
+            font-size: 0.85em;
+        }
+
+        .subscription-badge {
+            display: inline-block;
+            color: #ffd700;
+            font-size: 1em;
+            margin-left: 6px;
+            vertical-align: top;
+            line-height: 1;
+            margin-top: 2px;
+        }
+
+        .subscription-badge i {
+            filter: drop-shadow(0 1px 2px rgba(0, 0, 0, 0.2));
+        }
+        
+        .admin-badge {
+            display: inline-block;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            font-size: 0.75em;
+            font-weight: 600;
+            padding: 3px 8px;
+            border-radius: 10px;
+            margin-left: 6px;
+            vertical-align: top;
+            line-height: 1.2;
+            margin-top: 2px;
+            box-shadow: 0 2px 4px rgba(102, 126, 234, 0.3);
+        }
+
+        .review-rating {
+            display: flex;
+            gap: 3px;
+        }
+
+        .review-rating .star {
+            color: #ffc107;
+            font-size: 1.2em;
+        }
+
+        .review-rating .star.empty {
+            color: #ddd;
+        }
+
+        .review-content {
+            color: #555;
+            line-height: 1.6;
+            margin-top: 10px;
+        }
+
+        .review-content.empty {
+            color: #999;
+            font-style: italic;
+        }
+
+        .review-image-container {
+            margin-top: 15px;
+            border-radius: 10px;
+            overflow: hidden;
+            max-width: 500px;
+        }
+
+        .review-image {
+            width: 100%;
+            height: auto;
+            display: block;
+            border-radius: 10px;
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+        }
+
+        /* 전후 이미지 표시 */
+        .review-images-before-after {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 15px;
+            margin-top: 15px;
+            max-width: 600px;
+        }
+
+        .review-image-item {
+            position: relative;
+        }
+
+        .review-image-item-label {
+            position: absolute;
+            top: 10px;
+            left: 10px;
+            background: rgba(0, 86, 214, 0.9);
+            color: white;
+            padding: 5px 12px;
+            border-radius: 5px;
+            font-size: 0.85em;
+            font-weight: 600;
+            z-index: 1;
+        }
+
+        .review-image-item img {
+            width: 100%;
+            height: auto;
+            display: block;
+            border-radius: 10px;
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+        }
+
+        @media (max-width: 768px) {
+            .review-images-before-after {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        .review-actions {
+            display: flex;
+            gap: 10px;
+            margin-top: 15px;
+            padding-top: 15px;
+            border-top: 1px solid #e0e0e0;
+        }
+
+        .action-btn {
+            padding: 8px 16px;
+            border: none;
+            border-radius: 8px;
+            font-size: 0.9em;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+
+        .edit-btn {
+            background: #3498db;
+            color: white;
+        }
+
+        .edit-btn:hover {
+            background: #2980b9;
+            transform: translateY(-2px);
+        }
+
+        .delete-btn {
+            background: #e74c3c;
+            color: white;
+        }
+
+        .delete-btn:hover {
+            background: #c0392b;
+            transform: translateY(-2px);
+        }
+
+        /* 수정 모달 스타일 */
+        .edit-modal {
+            display: none;
+            position: fixed;
+            z-index: 10000;
+            left: 0;
+            top: 0;
+            width: 100%;
+            height: 100%;
+            background-color: rgba(0,0,0,0.5);
+            overflow-y: auto;
+        }
+
+        .edit-modal-content {
+            background-color: white;
+            margin: 50px auto;
+            padding: 30px;
+            border-radius: 15px;
+            max-width: 600px;
+            width: 90%;
+            box-shadow: 0 10px 40px rgba(0,0,0,0.3);
+        }
+
+        .edit-modal-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 25px;
+            padding-bottom: 15px;
+            border-bottom: 2px solid #e1e8ed;
+        }
+
+        .edit-modal-header h2 {
+            color: #2c3e50;
+            margin: 0;
+            font-size: 1.8em;
+        }
+
+        .close-modal {
+            background: transparent;
+            border: none;
+            font-size: 2em;
+            color: #999;
+            cursor: pointer;
+            width: 40px;
+            height: 40px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            border-radius: 50%;
+            transition: all 0.3s ease;
+            padding: 0;
+            line-height: 1;
+        }
+
+        .close-modal:hover {
+            background-color: #f0f0f0;
+            color: #e74c3c;
+            transform: rotate(90deg);
+        }
+
+        .close-modal:active {
+            transform: rotate(90deg) scale(0.9);
+        }
+
+        .no-reviews {
+            text-align: center;
+            padding: 60px 20px;
+            color: #999;
+        }
+
+        .no-reviews i {
+            font-size: 4em;
+            margin-bottom: 20px;
+            opacity: 0.3;
+        }
+
+        .no-reviews p {
+            font-size: 1.1em;
+        }
+
+        .loading {
+            text-align: center;
+            padding: 40px;
+            color: #666;
+        }
+
+        .loading i {
+            font-size: 2em;
+            animation: spin 1s linear infinite;
+        }
+
+        @keyframes spin {
+            from { transform: rotate(0deg); }
+            to { transform: rotate(360deg); }
+        }
+
+        @media (max-width: 768px) {
+            .main-content {
+                padding: 20px 15px;
+            }
+
+            .page-header h1 {
+                font-size: 2em;
+            }
+
+            .write-review-card,
+            .reviews-list-card {
+                padding: 20px;
+            }
+
+            .reviews-header {
+                flex-direction: column;
+                align-items: flex-start;
+                gap: 15px;
+            }
+
+            .sort-options {
+                width: 100%;
+                flex-wrap: wrap;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+<!-- ✅ 상단 헤더 -->
+<header>
+    <div id="header-placeholder"></div>
+    <script>
+        // 캐시 방지를 위한 타임스탬프 추가
+        const timestamp = new Date().getTime();
+        fetch(`header.html?v=${timestamp}`, {
+            cache: 'no-store',
+            headers: {
+                'Cache-Control': 'no-cache',
+                'Pragma': 'no-cache'
+            }
+        })
+          .then(res => res.text())
+          .then(data => {
+            document.getElementById("header-placeholder").innerHTML = data;
+            
+            // header 로드 후 이벤트 발생
+            window.dispatchEvent(new Event('headerLoaded'));
+        });
+    </script>
+    
+    <script src="../FEGjs/header2.js" defer></script>
+    <script src="../FEGjs/search.js" defer></script>
+</header>
+
+<div class="main-content">
+        <div class="page-header">
+            <h1>🎮 게임 후기</h1>
+            <p style="font-size:0.9em">여러분의 소중한 후기가 다른 환자들에게 도움이 됩니다</p>
+            <p class="event-notice">☕ 매월 1일 추첨을 통해 후기를 작성해주신 분들 중 세분께 추첨을 통해 커피 쿠폰을 선물로 드립니다!</p>
+        </div>
+
+        <div class="review-section">
+            <!-- 후기 작성 섹션 -->
+            <div class="write-review-card">
+                <h2>후기 작성하기</h2>
+                <form id="reviewForm" class="review-form">
+                    <div class="form-group">
+                        <label>별점 평가</label>
+                        <div class="star-rating">
+                            <input type="radio" id="star1" name="rating" value="1" required>
+                            <label for="star1"><i class="fas fa-star"></i></label>
+                            <input type="radio" id="star2" name="rating" value="2">
+                            <label for="star2"><i class="fas fa-star"></i></label>
+                            <input type="radio" id="star3" name="rating" value="3">
+                            <label for="star3"><i class="fas fa-star"></i></label>
+                            <input type="radio" id="star4" name="rating" value="4">
+                            <label for="star4"><i class="fas fa-star"></i></label>
+                            <input type="radio" id="star5" name="rating" value="5">
+                            <label for="star5"><i class="fas fa-star"></i></label>
+                        </div>
+                        <div class="rating-text" id="ratingText">별점을 선택해주세요</div>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="reviewText">후기 내용 (선택사항)</label>
+                        <textarea id="reviewText" placeholder="게임에 대한 후기를 자유롭게 작성해주세요.&#10;다른 환자들에게 도움이 될 수 있는 정보를 공유해주시면 감사하겠습니다." maxlength="1000"></textarea>
+                    </div>
+
+                    <div class="form-group">
+                        <label>사진 첨부 (선택사항)</label>
+                        <p class="photo-notice">📸 사진 후기는 당첨 확률 UP!</p>
+                        <div class="before-after-container">
+                            <div class="before-after-item">
+                                <label for="reviewImageBefore">전 사진</label>
+                                <div class="image-upload-container">
+                                    <input type="file" id="reviewImageBefore" accept="image/*" style="display: none;">
+                                    <label for="reviewImageBefore" class="image-upload-btn">
+                                        <i class="fas fa-camera"></i> 전 사진 선택
+                                    </label>
+                                    <div id="imagePreviewBefore" class="image-preview" style="display: none;">
+                                        <img id="previewImgBefore" src="" alt="전 사진 미리보기">
+                                        <button type="button" class="remove-image-btn" onclick="removeImage('before')">
+                                            <i class="fas fa-times"></i>
+                                        </button>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="before-after-item">
+                                <label for="reviewImageAfter">후 사진</label>
+                                <div class="image-upload-container">
+                                    <input type="file" id="reviewImageAfter" accept="image/*" style="display: none;">
+                                    <label for="reviewImageAfter" class="image-upload-btn">
+                                        <i class="fas fa-camera"></i> 후 사진 선택
+                                    </label>
+                                    <div id="imagePreviewAfter" class="image-preview" style="display: none;">
+                                        <img id="previewImgAfter" src="" alt="후 사진 미리보기">
+                                        <button type="button" class="remove-image-btn" onclick="removeImage('after')">
+                                            <i class="fas fa-times"></i>
+                                        </button>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <button type="submit" class="submit-btn" id="submitBtn">
+                        후기 등록하기
+                    </button>
+                </form>
+            </div>
+
+            <!-- 수정 모달 -->
+            <div id="editModal" class="edit-modal">
+                <div class="edit-modal-content">
+                    <div class="edit-modal-header">
+                        <h2><i class="fas fa-edit"></i> 후기 수정</h2>
+                        <button class="close-modal" onclick="closeEditModal()">&times;</button>
+                    </div>
+                    <form id="editReviewForm">
+                        <div class="form-group">
+                            <label>별점 평가</label>
+                            <div class="star-rating">
+                                <input type="radio" id="editStar1" name="editRating" value="1" required>
+                                <label for="editStar1"><i class="fas fa-star"></i></label>
+                                <input type="radio" id="editStar2" name="editRating" value="2">
+                                <label for="editStar2"><i class="fas fa-star"></i></label>
+                                <input type="radio" id="editStar3" name="editRating" value="3">
+                                <label for="editStar3"><i class="fas fa-star"></i></label>
+                                <input type="radio" id="editStar4" name="editRating" value="4">
+                                <label for="editStar4"><i class="fas fa-star"></i></label>
+                                <input type="radio" id="editStar5" name="editRating" value="5">
+                                <label for="editStar5"><i class="fas fa-star"></i></label>
+                            </div>
+                            <div class="rating-text" id="editRatingText">별점을 선택해주세요</div>
+                        </div>
+
+                        <div class="form-group">
+                            <label for="editReviewText">후기 내용 (선택사항)</label>
+                            <textarea id="editReviewText" placeholder="게임에 대한 후기를 자유롭게 작성해주세요." maxlength="1000"></textarea>
+                        </div>
+
+                        <div class="form-group">
+                            <label>사진 첨부 (선택사항)</label>
+                            <div class="before-after-container">
+                                <div class="before-after-item">
+                                    <label for="editReviewImageBefore">전 사진</label>
+                                    <div class="image-upload-container">
+                                        <input type="file" id="editReviewImageBefore" accept="image/*" style="display: none;">
+                                        <label for="editReviewImageBefore" class="image-upload-btn">
+                                            <i class="fas fa-camera"></i> 전 사진 변경
+                                        </label>
+                                        <div id="editImagePreviewBefore" class="image-preview" style="display: none;">
+                                            <img id="editPreviewImgBefore" src="" alt="전 사진 미리보기">
+                                            <button type="button" class="remove-image-btn" onclick="removeEditImage('before')">
+                                                <i class="fas fa-times"></i>
+                                            </button>
+                                        </div>
+                                    </div>
+                                </div>
+                                <div class="before-after-item">
+                                    <label for="editReviewImageAfter">후 사진</label>
+                                    <div class="image-upload-container">
+                                        <input type="file" id="editReviewImageAfter" accept="image/*" style="display: none;">
+                                        <label for="editReviewImageAfter" class="image-upload-btn">
+                                            <i class="fas fa-camera"></i> 후 사진 변경
+                                        </label>
+                                        <div id="editImagePreviewAfter" class="image-preview" style="display: none;">
+                                            <img id="editPreviewImgAfter" src="" alt="후 사진 미리보기">
+                                            <button type="button" class="remove-image-btn" onclick="removeEditImage('after')">
+                                                <i class="fas fa-times"></i>
+                                            </button>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <button type="submit" class="submit-btn" id="editSubmitBtn">
+                            수정하기
+                        </button>
+                    </form>
+                </div>
+            </div>
+
+            <!-- 후기 목록 섹션 -->
+            <div class="reviews-list-card">
+                <div class="reviews-header">
+                    <h2>전체 후기</h2>
+                    <div class="sort-options">
+                        <button class="sort-btn active" data-sort="recent">최신순</button>
+                        <button class="sort-btn" data-sort="rating">별점순</button>
+                    </div>
+                </div>
+                
+                <div id="reviewsContainer" class="reviews-container">
+                    <div class="loading">
+                        <i class="fas fa-spinner"></i>
+                        <p>후기를 불러오는 중...</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+</div>
+
+<div id="footer-placeholder"></div>
+    <script>
+        fetch("footer.html")
+          .then(res => res.text())
+          .then(data => {
+            document.getElementById("footer-placeholder").innerHTML = data;
+          });
+    </script>
+
+    <script type="module">
+        import { 
+            auth, 
+            db,
+            collection,
+            query,
+            getDocs,
+            getDoc,
+            addDoc,
+            updateDoc,
+            deleteDoc,
+            setDoc,
+            doc,
+            orderBy,
+            serverTimestamp,
+            increment,
+            limit,
+            onAuthStateChanged
+        } from "../FEGjs/firebase-config.js";
+        // Firebase Storage 제거 - 비용 절감을 위해 base64로 Firestore에 저장
+
+        let currentUser = null;
+        let currentSort = 'recent';
+        let allReviews = [];
+        let selectedImageFileBefore = null;
+        let selectedImageFileAfter = null;
+        let selectedEditImageFileBefore = null;
+        let selectedEditImageFileAfter = null;
+        let currentEditImageUrlBefore = null;
+        let currentEditImageUrlAfter = null;
+
+        // XSS 방지를 위한 HTML 이스케이프 함수
+        function escapeHtml(text) {
+            if (text == null) return '';
+            const div = document.createElement('div');
+            div.textContent = text;
+            return div.innerHTML;
+        }
+
+        // URL 검증 및 sanitization 함수
+        function sanitizeUrl(url) {
+            if (!url) return '';
+            const allowedProtocols = ['http:', 'https:', 'data:'];
+            try {
+                const parsedUrl = new URL(url);
+                if (allowedProtocols.includes(parsedUrl.protocol)) {
+                    return url;
+                }
+            } catch (e) {
+                // Invalid URL, return empty string
+            }
+            return '';
+        }
+
+        // 사용자 인증 상태 확인
+        onAuthStateChanged(auth, (user) => {
+            currentUser = user;
+        });
+
+        // 이미지 압축 함수 (Firestore 1MB 제한을 고려)
+        function compressImage(file, maxWidth = 800, maxHeight = 800, quality = 0.7) {
+            return new Promise((resolve, reject) => {
+                const reader = new FileReader();
+                reader.onload = function(e) {
+                    const img = new Image();
+                    img.onload = function() {
+                        const canvas = document.createElement('canvas');
+                        let width = img.width;
+                        let height = img.height;
+
+                        // 비율 유지하며 크기 조정
+                        if (width > height) {
+                            if (width > maxWidth) {
+                                height = (height * maxWidth) / width;
+                                width = maxWidth;
+                            }
+                        } else {
+                            if (height > maxHeight) {
+                                width = (width * maxHeight) / height;
+                                height = maxHeight;
+                            }
+                        }
+
+                        canvas.width = width;
+                        canvas.height = height;
+
+                        const ctx = canvas.getContext('2d');
+                        ctx.drawImage(img, 0, 0, width, height);
+
+                        // JPEG로 변환 (용량 최적화)
+                        canvas.toBlob(
+                            function(blob) {
+                                if (blob.size > 500 * 1024) { // 500KB 초과 시 더 압축
+                                    const newReader = new FileReader();
+                                    newReader.onload = function(e2) {
+                                        const img2 = new Image();
+                                        img2.onload = function() {
+                                            const canvas2 = document.createElement('canvas');
+                                            canvas2.width = width * 0.8;
+                                            canvas2.height = height * 0.8;
+                                            const ctx2 = canvas2.getContext('2d');
+                                            ctx2.drawImage(img2, 0, 0, canvas2.width, canvas2.height);
+                                            canvas2.toBlob(
+                                                function(finalBlob) {
+                                                    resolve(finalBlob);
+                                                },
+                                                'image/jpeg',
+                                                quality * 0.8
+                                            );
+                                        };
+                                        img2.src = e2.target.result;
+                                    };
+                                    newReader.readAsDataURL(blob);
+                                } else {
+                                    resolve(blob);
+                                }
+                            },
+                            'image/jpeg',
+                            quality
+                        );
+                    };
+                    img.onerror = reject;
+                    img.src = e.target.result;
+                };
+                reader.onerror = reject;
+                reader.readAsDataURL(file);
+            });
+        }
+
+        // 전 사진 선택 이벤트
+        document.getElementById('reviewImageBefore').addEventListener('change', async function(e) {
+            const file = e.target.files[0];
+            if (file) {
+                if (file.size > 5 * 1024 * 1024) {
+                    alert('이미지 크기는 5MB 이하여야 합니다.');
+                    this.value = '';
+                    return;
+                }
+                
+                // 이미지 압축
+                try {
+                    const compressedFile = await compressImage(file);
+                    selectedImageFileBefore = compressedFile;
+                    
+                    const reader = new FileReader();
+                    reader.onload = function(e) {
+                        document.getElementById('previewImgBefore').src = e.target.result;
+                        document.getElementById('imagePreviewBefore').style.display = 'block';
+                    };
+                    reader.readAsDataURL(compressedFile);
+                } catch (error) {
+                    console.error('이미지 압축 오류:', error);
+                    // 압축 실패 시 원본 사용
+                    selectedImageFileBefore = file;
+                    const reader = new FileReader();
+                    reader.onload = function(e) {
+                        document.getElementById('previewImgBefore').src = e.target.result;
+                        document.getElementById('imagePreviewBefore').style.display = 'block';
+                    };
+                    reader.readAsDataURL(file);
+                }
+            }
+        });
+
+        // 후 사진 선택 이벤트
+        document.getElementById('reviewImageAfter').addEventListener('change', async function(e) {
+            const file = e.target.files[0];
+            if (file) {
+                if (file.size > 5 * 1024 * 1024) {
+                    alert('이미지 크기는 5MB 이하여야 합니다.');
+                    this.value = '';
+                    return;
+                }
+                
+                // 이미지 압축
+                try {
+                    const compressedFile = await compressImage(file);
+                    selectedImageFileAfter = compressedFile;
+                    
+                    const reader = new FileReader();
+                    reader.onload = function(e) {
+                        document.getElementById('previewImgAfter').src = e.target.result;
+                        document.getElementById('imagePreviewAfter').style.display = 'block';
+                    };
+                    reader.readAsDataURL(compressedFile);
+                } catch (error) {
+                    console.error('이미지 압축 오류:', error);
+                    // 압축 실패 시 원본 사용
+                    selectedImageFileAfter = file;
+                    const reader = new FileReader();
+                    reader.onload = function(e) {
+                        document.getElementById('previewImgAfter').src = e.target.result;
+                        document.getElementById('imagePreviewAfter').style.display = 'block';
+                    };
+                    reader.readAsDataURL(file);
+                }
+            }
+        });
+
+        // 이미지 제거
+        window.removeImage = function(type) {
+            if (type === 'before') {
+                document.getElementById('reviewImageBefore').value = '';
+                document.getElementById('imagePreviewBefore').style.display = 'none';
+                selectedImageFileBefore = null;
+            } else if (type === 'after') {
+                document.getElementById('reviewImageAfter').value = '';
+                document.getElementById('imagePreviewAfter').style.display = 'none';
+                selectedImageFileAfter = null;
+            }
+        };
+
+        // 수정 모달 전 사진 선택 이벤트
+        document.getElementById('editReviewImageBefore').addEventListener('change', async function(e) {
+            const file = e.target.files[0];
+            if (file) {
+                if (file.size > 5 * 1024 * 1024) {
+                    alert('이미지 크기는 5MB 이하여야 합니다.');
+                    this.value = '';
+                    return;
+                }
+                
+                // 이미지 압축
+                try {
+                    const compressedFile = await compressImage(file);
+                    selectedEditImageFileBefore = compressedFile;
+                    
+                    const reader = new FileReader();
+                    reader.onload = function(e) {
+                        document.getElementById('editPreviewImgBefore').src = e.target.result;
+                        document.getElementById('editImagePreviewBefore').style.display = 'block';
+                    };
+                    reader.readAsDataURL(compressedFile);
+                } catch (error) {
+                    console.error('이미지 압축 오류:', error);
+                    // 압축 실패 시 원본 사용
+                    selectedEditImageFileBefore = file;
+                    const reader = new FileReader();
+                    reader.onload = function(e) {
+                        document.getElementById('editPreviewImgBefore').src = e.target.result;
+                        document.getElementById('editImagePreviewBefore').style.display = 'block';
+                    };
+                    reader.readAsDataURL(file);
+                }
+            }
+        });
+
+        // 수정 모달 후 사진 선택 이벤트
+        document.getElementById('editReviewImageAfter').addEventListener('change', async function(e) {
+            const file = e.target.files[0];
+            if (file) {
+                if (file.size > 5 * 1024 * 1024) {
+                    alert('이미지 크기는 5MB 이하여야 합니다.');
+                    this.value = '';
+                    return;
+                }
+                
+                // 이미지 압축
+                try {
+                    const compressedFile = await compressImage(file);
+                    selectedEditImageFileAfter = compressedFile;
+                    
+                    const reader = new FileReader();
+                    reader.onload = function(e) {
+                        document.getElementById('editPreviewImgAfter').src = e.target.result;
+                        document.getElementById('editImagePreviewAfter').style.display = 'block';
+                    };
+                    reader.readAsDataURL(compressedFile);
+                } catch (error) {
+                    console.error('이미지 압축 오류:', error);
+                    // 압축 실패 시 원본 사용
+                    selectedEditImageFileAfter = file;
+                    const reader = new FileReader();
+                    reader.onload = function(e) {
+                        document.getElementById('editPreviewImgAfter').src = e.target.result;
+                        document.getElementById('editImagePreviewAfter').style.display = 'block';
+                    };
+                    reader.readAsDataURL(file);
+                }
+            }
+        });
+
+        // 수정 모달 이미지 제거
+        window.removeEditImage = function(type) {
+            if (type === 'before') {
+                document.getElementById('editReviewImageBefore').value = '';
+                document.getElementById('editImagePreviewBefore').style.display = 'none';
+                selectedEditImageFileBefore = null;
+                currentEditImageUrlBefore = null;
+            } else if (type === 'after') {
+                document.getElementById('editReviewImageAfter').value = '';
+                document.getElementById('editImagePreviewAfter').style.display = 'none';
+                selectedEditImageFileAfter = null;
+                currentEditImageUrlAfter = null;
+            }
+        };
+
+        // 별점 텍스트 업데이트 및 호버 효과
+        const ratingInputs = document.querySelectorAll('.star-rating input');
+        const ratingLabels = document.querySelectorAll('.star-rating label');
+        const ratingText = document.getElementById('ratingText');
+        
+        ratingInputs.forEach((input, index) => {
+            input.addEventListener('change', function() {
+                const rating = parseInt(this.value);
+                const ratingMessages = {
+                    1: '⭐ 매우 불만족',
+                    2: '⭐⭐ 불만족',
+                    3: '⭐⭐⭐ 보통',
+                    4: '⭐⭐⭐⭐ 만족',
+                    5: '⭐⭐⭐⭐⭐ 매우 만족'
+                };
+                ratingText.textContent = ratingMessages[rating];
+            });
+        });
+        
+        // 별점 호버 효과
+        ratingLabels.forEach((label) => {
+            label.addEventListener('mouseenter', function() {
+                const starValue = parseInt(this.getAttribute('for').replace('star', ''));
+                ratingLabels.forEach((l, idx) => {
+                    const labelValue = parseInt(l.getAttribute('for').replace('star', ''));
+                    l.style.color = labelValue <= starValue ? '#ffc107' : '#ddd';
+                });
+            });
+        });
+        
+        document.querySelector('.star-rating').addEventListener('mouseleave', function() {
+            ratingLabels.forEach((label) => {
+                const checkedInput = document.querySelector('.star-rating input:checked');
+                if (checkedInput) {
+                    const checkedValue = parseInt(checkedInput.value);
+                    const labelValue = parseInt(label.getAttribute('for').replace('star', ''));
+                    label.style.color = labelValue <= checkedValue ? '#ffc107' : '#ddd';
+                } else {
+                    label.style.color = '#ddd';
+                }
+            });
+        });
+        
+        // 체크된 별점에 따라 초기 색상 설정
+        ratingInputs.forEach(input => {
+            input.addEventListener('change', function() {
+                const checkedValue = parseInt(this.value);
+                ratingLabels.forEach((label) => {
+                    const labelValue = parseInt(label.getAttribute('for').replace('star', ''));
+                    label.style.color = labelValue <= checkedValue ? '#ffc107' : '#ddd';
+                });
+            });
+        });
+
+        // 정렬 버튼 이벤트
+        document.querySelectorAll('.sort-btn').forEach(btn => {
+            btn.addEventListener('click', function() {
+                document.querySelectorAll('.sort-btn').forEach(b => b.classList.remove('active'));
+                this.classList.add('active');
+                currentSort = this.dataset.sort;
+                displayReviews();
+            });
+        });
+
+        // 후기 폼 제출
+        document.getElementById('reviewForm').addEventListener('submit', async function(e) {
+            e.preventDefault();
+            
+            const ratingInput = document.querySelector('input[name="rating"]:checked');
+            if (!ratingInput) {
+                alert('별점을 선택해주세요.');
+                return;
+            }
+
+            const rating = parseInt(ratingInput.value);
+            const reviewText = document.getElementById('reviewText').value.trim();
+
+            const submitBtn = document.getElementById('submitBtn');
+            submitBtn.disabled = true;
+            submitBtn.textContent = '등록 중...';
+
+            try {
+                let imageUrlBefore = '';
+                let imageUrlAfter = '';
+                
+                // 전 이미지를 base64로 변환하여 Firestore에 저장
+                if (selectedImageFileBefore) {
+                    try {
+                        const reader = new FileReader();
+                        imageUrlBefore = await new Promise((resolve, reject) => {
+                            reader.onload = function(e) {
+                                const base64 = e.target.result;
+                                // Firestore 1MB 제한을 고려하여 크기 확인
+                                if (base64.length > 900000) { // 약 900KB (base64는 원본보다 약 33% 큼)
+                                    alert('전 이미지가 너무 큽니다. 더 작은 이미지를 선택해주세요.');
+                                    reject(new Error('이미지 크기 초과'));
+                                } else {
+                                    resolve(base64);
+                                }
+                            };
+                            reader.onerror = reject;
+                            reader.readAsDataURL(selectedImageFileBefore);
+                        });
+                    } catch (base64Error) {
+                        console.error('전 이미지 변환 오류:', base64Error);
+                        if (base64Error.message !== '이미지 크기 초과') {
+                            alert('전 이미지 변환에 실패했습니다. 이미지 없이 계속 진행합니다.');
+                        }
+                    }
+                }
+
+                // 후 이미지를 base64로 변환하여 Firestore에 저장
+                if (selectedImageFileAfter) {
+                    try {
+                        const reader = new FileReader();
+                        imageUrlAfter = await new Promise((resolve, reject) => {
+                            reader.onload = function(e) {
+                                const base64 = e.target.result;
+                                // Firestore 1MB 제한을 고려하여 크기 확인
+                                if (base64.length > 900000) { // 약 900KB
+                                    alert('후 이미지가 너무 큽니다. 더 작은 이미지를 선택해주세요.');
+                                    reject(new Error('이미지 크기 초과'));
+                                } else {
+                                    resolve(base64);
+                                }
+                            };
+                            reader.onerror = reject;
+                            reader.readAsDataURL(selectedImageFileAfter);
+                        });
+                    } catch (base64Error) {
+                        console.error('후 이미지 변환 오류:', base64Error);
+                        if (base64Error.message !== '이미지 크기 초과') {
+                            alert('후 이미지 변환에 실패했습니다. 이미지 없이 계속 진행합니다.');
+                        }
+                    }
+                }
+
+                const reviewData = {
+                    rating: rating,
+                    reviewText: reviewText || '',
+                    imageUrlBefore: imageUrlBefore,
+                    imageUrlAfter: imageUrlAfter,
+                    // 하위 호환성을 위해 기존 imageUrl도 유지 (기존 데이터)
+                    imageUrl: imageUrlBefore || imageUrlAfter || '',
+                    submittedAt: serverTimestamp(),
+                    date: new Date().toISOString().split('T')[0]
+                };
+
+                if (currentUser) {
+                    // 로그인된 사용자: Firebase에 저장 (전역 컬렉션)
+                    const reviewsRef = collection(db, 'reviews');
+                    const reviewDoc = {
+                        ...reviewData,
+                        userId: currentUser.uid,
+                        userName: currentUser.displayName || currentUser.email.split('@')[0],
+                        userEmail: currentUser.email || 'anonymous'
+                    };
+                    await addDoc(reviewsRef, reviewDoc);
+                    
+                    // statistics/global 문서의 totalReviews 증가
+                    try {
+                        const statisticsRef = doc(db, 'statistics', 'global');
+                        const statisticsDoc = await getDoc(statisticsRef);
+                        
+                        if (statisticsDoc.exists()) {
+                            await updateDoc(statisticsRef, {
+                                totalReviews: increment(1),
+                                lastUpdated: serverTimestamp()
+                            });
+                        } else {
+                            await setDoc(statisticsRef, {
+                                totalReviews: 1,
+                                lastUpdated: serverTimestamp()
+                            }, { merge: true });
+                        }
+                    } catch (statError) {
+                        console.error('통계 업데이트 오류:', statError);
+                        // 통계 업데이트 실패는 후기 저장을 막지 않음
+                    }
+                } else {
+                    // 비로그인 사용자: localStorage에 저장
+                    const reviews = JSON.parse(localStorage.getItem('reviews') || '[]');
+                    reviews.push({
+                        ...reviewData,
+                        submittedAt: new Date().toISOString(),
+                        userId: 'anonymous_' + Date.now(),
+                        userName: '익명 사용자',
+                        imageUrlBefore: imageUrlBefore,
+                        imageUrlAfter: imageUrlAfter
+                    });
+                    localStorage.setItem('reviews', JSON.stringify(reviews));
+                }
+
+                alert('후기가 등록되었습니다! 감사합니다. ☕');
+                
+                // 폼 리셋
+                document.getElementById('reviewForm').reset();
+                ratingText.textContent = '별점을 선택해주세요';
+                removeImage('before');
+                removeImage('after');
+                selectedImageFileBefore = null;
+                selectedImageFileAfter = null;
+
+                // 후기 목록 새로고침
+                loadReviews();
+            } catch (error) {
+                console.error('후기 등록 오류:', error);
+                alert('후기 등록 중 오류가 발생했습니다. 다시 시도해주세요.');
+            } finally {
+                submitBtn.disabled = false;
+                submitBtn.textContent = '후기 등록하기';
+            }
+        });
+
+        // 구독 상태 캐시 (같은 페이지 로드 중 중복 읽기 방지)
+        const subscriptionStatusCache = new Map();
+        
+        // 관리자 이메일
+        const ADMIN_EMAIL = 'efg_korea@naver.com';
+        
+        // 관리자 여부 확인 함수
+        function isAdminUser(email) {
+            return email && email.toLowerCase() === ADMIN_EMAIL.toLowerCase();
+        }
+        
+        // 사용자 구독 상태 확인 함수 (캐싱 적용)
+        async function checkUserSubscriptionStatus(userId) {
+            if (!userId || userId.startsWith('anonymous_')) {
+                return false;
+            }
+            
+            // 캐시 확인
+            if (subscriptionStatusCache.has(userId)) {
+                return subscriptionStatusCache.get(userId);
+            }
+            
+            try {
+                const userDocRef = doc(db, 'users', userId, 'profile', 'basic');
+                const userDoc = await getDoc(userDocRef);
+                
+                let isSubscribed = false;
+                if (userDoc.exists()) {
+                    const userData = userDoc.data();
+                    // 구독 중이거나 무료 체험 중인 경우
+                    isSubscribed = userData.subscriptionStatus === 'premium' || userData.isFreeTrial === true;
+                }
+                
+                // 캐시에 저장
+                subscriptionStatusCache.set(userId, isSubscribed);
+                return isSubscribed;
+            } catch (error) {
+                // 권한 오류는 조용히 처리 (다른 사용자의 프로필은 읽을 수 없음)
+                if (error.code !== 'permission-denied') {
+                    console.error('구독 상태 확인 오류:', error);
+                }
+                subscriptionStatusCache.set(userId, false); // 오류 시 false 캐싱
+                return false;
+            }
+        }
+        
+        // 배치로 구독 상태 확인 (여러 사용자 ID를 한 번에 처리)
+        async function checkUserSubscriptionStatusBatch(userIds) {
+            const uniqueUserIds = [...new Set(userIds.filter(id => id && !id.startsWith('anonymous_')))];
+            const uncachedIds = uniqueUserIds.filter(id => !subscriptionStatusCache.has(id));
+            
+            if (uncachedIds.length === 0) {
+                // 모두 캐시에 있으면 캐시에서 반환
+                return uniqueUserIds.map(id => subscriptionStatusCache.get(id) || false);
+            }
+            
+            // 캐시에 없는 ID들만 배치로 읽기
+            const checks = uncachedIds.map(async (userId) => {
+                try {
+                    const userDocRef = doc(db, 'users', userId, 'profile', 'basic');
+                    const userDoc = await getDoc(userDocRef);
+                    
+                    let isSubscribed = false;
+                    if (userDoc.exists()) {
+                        const userData = userDoc.data();
+                        isSubscribed = userData.subscriptionStatus === 'premium' || userData.isFreeTrial === true;
+                    }
+                    
+                    subscriptionStatusCache.set(userId, isSubscribed);
+                    return { userId, isSubscribed };
+                } catch (error) {
+                    // 권한 오류는 조용히 처리 (다른 사용자의 프로필은 읽을 수 없음)
+                    if (error.code !== 'permission-denied') {
+                        console.error(`구독 상태 확인 오류 (${userId}):`, error);
+                    }
+                    subscriptionStatusCache.set(userId, false);
+                    return { userId, isSubscribed: false };
+                }
+            });
+            
+            const results = await Promise.all(checks);
+            const resultMap = new Map(results.map(r => [r.userId, r.isSubscribed]));
+            
+            // 캐시된 결과와 합치기
+            return uniqueUserIds.map(id => {
+                if (resultMap.has(id)) {
+                    return resultMap.get(id);
+                }
+                return subscriptionStatusCache.get(id) || false;
+            });
+        }
+
+        // 후기 목록 로드
+        async function loadReviews() {
+            const container = document.getElementById('reviewsContainer');
+            container.innerHTML = '<div class="loading"><i class="fas fa-spinner"></i><p>후기를 불러오는 중...</p></div>';
+
+            try {
+                allReviews = [];
+
+                // Firebase에서 후기 가져오기 (전역 컬렉션)
+                try {
+                    const reviewsRef = collection(db, 'reviews');
+                    const q = query(reviewsRef, orderBy('submittedAt', 'desc'), limit(100));
+                    const snapshot = await getDocs(q);
+                    
+                    snapshot.forEach(docSnap => {
+                        const data = docSnap.data();
+                        allReviews.push({
+                            id: docSnap.id,
+                            rating: data.rating || 0,
+                            reviewText: data.reviewText || '',
+                            imageUrlBefore: data.imageUrlBefore || '',
+                            imageUrlAfter: data.imageUrlAfter || '',
+                            // 하위 호환성: 기존 imageUrl이 있으면 사용
+                            imageUrl: data.imageUrl || data.imageUrlBefore || data.imageUrlAfter || '',
+                            userName: data.userName || '익명',
+                            userId: data.userId || null,
+                            userEmail: data.userEmail || null,
+                            date: data.date || (data.submittedAt?.toDate ? data.submittedAt.toDate().toISOString().split('T')[0] : new Date().toISOString().split('T')[0]),
+                            submittedAt: data.submittedAt?.toDate ? data.submittedAt.toDate().getTime() : Date.now(),
+                            isLocal: false,
+                            isSubscribed: false, // 초기값, 나중에 확인
+                            isAdmin: false // 초기값, 나중에 확인
+                        });
+                    });
+                } catch (firebaseError) {
+                    console.warn('Firebase에서 후기 로드 실패:', firebaseError);
+                }
+
+                // localStorage에서 후기 가져오기 (비로그인 사용자 후기)
+                try {
+                    const localReviews = JSON.parse(localStorage.getItem('reviews') || '[]');
+                    localReviews.forEach((review, index) => {
+                        if (review.rating) {
+                            allReviews.push({
+                                id: 'local_' + (review.submittedAt || Date.now() + index),
+                                rating: review.rating || 0,
+                                reviewText: review.reviewText || '',
+                                imageUrlBefore: review.imageUrlBefore || '',
+                                imageUrlAfter: review.imageUrlAfter || '',
+                                imageUrl: review.imageUrl || review.imageUrlBefore || review.imageUrlAfter || '',
+                                userName: '익명',
+                                userId: review.userId || null,
+                                date: review.date || new Date(review.submittedAt).toISOString().split('T')[0],
+                                submittedAt: new Date(review.submittedAt).getTime(),
+                                isLocal: true,
+                                isSubscribed: false
+                            });
+                        }
+                    });
+                } catch (localError) {
+                    console.warn('localStorage에서 후기 로드 실패:', localError);
+                }
+
+                // 중복 제거 (같은 ID는 하나만 유지)
+                const uniqueReviews = [];
+                const seenIds = new Set();
+                allReviews.forEach(review => {
+                    if (!seenIds.has(review.id)) {
+                        seenIds.add(review.id);
+                        uniqueReviews.push(review);
+                    }
+                });
+
+                allReviews = uniqueReviews;
+                
+                // 각 후기 작성자의 구독 상태 확인 (배치 처리로 최적화)
+                const userIds = allReviews
+                    .map(review => review.userId)
+                    .filter(id => id && !id.startsWith('anonymous_'));
+                
+                if (userIds.length > 0) {
+                    const subscriptionStatuses = await checkUserSubscriptionStatusBatch(userIds);
+                    const statusMap = new Map();
+                    userIds.forEach((userId, index) => {
+                        statusMap.set(userId, subscriptionStatuses[index]);
+                    });
+                    
+                    // 각 후기에 구독 상태 할당
+                    allReviews.forEach(review => {
+                        if (review.userId && statusMap.has(review.userId)) {
+                            review.isSubscribed = statusMap.get(review.userId);
+                        }
+                        // 관리자 여부 확인
+                        review.isAdmin = isAdminUser(review.userEmail);
+                    });
+                } else {
+                    // userId가 없어도 관리자 여부는 확인 가능
+                    allReviews.forEach(review => {
+                        review.isAdmin = isAdminUser(review.userEmail);
+                    });
+                }
+                
+                displayReviews();
+            } catch (error) {
+                console.error('후기 로드 오류:', error);
+                container.innerHTML = '<div class="no-reviews"><p>후기를 불러오는 중 오류가 발생했습니다.</p></div>';
+            }
+        }
+
+        // 후기 목록 표시
+        function displayReviews() {
+            const container = document.getElementById('reviewsContainer');
+            
+            if (allReviews.length === 0) {
+                container.innerHTML = `
+                    <div class="no-reviews">
+                        <i class="fas fa-comments"></i>
+                        <p>아직 등록된 후기가 없습니다.<br>첫 번째 후기를 남겨주세요!</p>
+                    </div>
+                `;
+                return;
+            }
+
+            // 정렬
+            let sortedReviews = [...allReviews];
+            if (currentSort === 'rating') {
+                sortedReviews.sort((a, b) => b.rating - a.rating);
+            } else {
+                sortedReviews.sort((a, b) => b.submittedAt - a.submittedAt);
+            }
+
+            // 후기 항목 생성
+            container.innerHTML = sortedReviews.map(review => {
+                const stars = [];
+                for (let i = 1; i <= 5; i++) {
+                    if (i <= review.rating) {
+                        stars.push('<i class="fas fa-star star"></i>');
+                    } else {
+                        stars.push('<i class="far fa-star star empty"></i>');
+                    }
+                }
+
+                // XSS 방지를 위한 이스케이프 처리
+                const safeUserName = escapeHtml(review.userName || '익명');
+                const userNameInitial = safeUserName.charAt(0).toUpperCase();
+                const formattedDate = formatDate(review.date);
+                
+                // 현재 사용자가 작성한 후기인지 확인
+                const isMyReview = currentUser && review.userId === currentUser.uid;
+                // 텍스트 이스케이프 처리 (속성 깨짐 방지)
+                const reviewTextSafe = JSON.stringify(review.reviewText || '').replace(/"/g, '&quot;');
+                // 이미지 URL 검증 및 이스케이프
+                const imageUrlBeforeSafe = review.imageUrlBefore ? escapeHtml(sanitizeUrl(review.imageUrlBefore)).replace(/"/g, '&quot;') : '';
+                const imageUrlAfterSafe = review.imageUrlAfter ? escapeHtml(sanitizeUrl(review.imageUrlAfter)).replace(/"/g, '&quot;') : '';
+                const imageUrlSafe = review.imageUrl ? escapeHtml(sanitizeUrl(review.imageUrl)).replace(/"/g, '&quot;') : '';
+                const actionButtons = isMyReview ? `
+                    <div class="review-actions">
+                        <button class="action-btn edit-btn" onclick="openEditModal('${review.id}', ${review.rating}, ${reviewTextSafe}, '${imageUrlBeforeSafe}', '${imageUrlAfterSafe}')">
+                            <i class="fas fa-edit"></i> 수정
+                        </button>
+                        <button class="action-btn delete-btn" onclick="deleteReview('${review.id}')">
+                            <i class="fas fa-trash"></i> 삭제
+                        </button>
+                    </div>
+                ` : '';
+
+                // 전후 이미지 표시 (URL 검증 및 이스케이프)
+                let imageSection = '';
+                const safeImageUrlBefore = review.imageUrlBefore ? sanitizeUrl(review.imageUrlBefore) : '';
+                const safeImageUrlAfter = review.imageUrlAfter ? sanitizeUrl(review.imageUrlAfter) : '';
+                const safeImageUrl = review.imageUrl ? sanitizeUrl(review.imageUrl) : '';
+                
+                if (safeImageUrlBefore || safeImageUrlAfter) {
+                    // 전후 이미지가 모두 있는 경우
+                    imageSection = `
+                        <div class="review-images-before-after">
+                            ${safeImageUrlBefore ? `
+                                <div class="review-image-item">
+                                    <div class="review-image-item-label">전</div>
+                                    <img src="${escapeHtml(safeImageUrlBefore)}" alt="전 사진" class="review-image">
+                                </div>
+                            ` : '<div></div>'}
+                            ${safeImageUrlAfter ? `
+                                <div class="review-image-item">
+                                    <div class="review-image-item-label">후</div>
+                                    <img src="${escapeHtml(safeImageUrlAfter)}" alt="후 사진" class="review-image">
+                                </div>
+                            ` : ''}
+                        </div>
+                    `;
+                } else if (safeImageUrl) {
+                    // 하위 호환성: 기존 단일 이미지
+                    imageSection = `
+                        <div class="review-image-container">
+                            <img src="${escapeHtml(safeImageUrl)}" alt="후기 이미지" class="review-image">
+                        </div>
+                    `;
+                }
+
+                return `
+                    <div class="review-item">
+                        <div class="review-header">
+                            <div class="reviewer-info">
+                                <div class="reviewer-avatar">${userNameInitial}</div>
+                                <div class="reviewer-details">
+                                    <h4>
+                                        ${escapeHtml(maskUserName(review.userName))}
+                                        ${review.isAdmin ? '<span class="admin-badge">관리자</span>' : ''}
+                                        ${review.isSubscribed ? '<span class="subscription-badge"><i class="fas fa-crown"></i></span>' : ''}
+                                    </h4>
+                                    <div class="review-date">${escapeHtml(formattedDate)}</div>
+                                </div>
+                            </div>
+                            <div class="review-rating">
+                                ${stars.join('')}
+                            </div>
+                        </div>
+                        <div class="review-content ${review.reviewText ? '' : 'empty'}">
+                            ${escapeHtml(review.reviewText || '후기 내용이 없습니다.')}
+                        </div>
+                        ${imageSection}
+                        ${actionButtons}
+                    </div>
+                `;
+            }).join('');
+        }
+
+        // 날짜 포맷팅
+        // 이름 마스킹 함수 (처음과 끝만 보이고 중간은 *)
+        // 주의: 이 함수는 마스킹만 수행하므로, 반환값은 escapeHtml로 이스케이프되어야 함
+        function maskUserName(name) {
+            if (!name || name.length === 0) return '익명';
+            if (name === '익명 사용자' || name === '익명') return '익명';
+            if (name.length === 1) return name;
+            if (name.length === 2) return name.charAt(0) + '*';
+            // 3글자 이상: 첫 글자 + 중간은 * + 마지막 글자
+            const first = name.charAt(0);
+            const last = name.charAt(name.length - 1);
+            const middle = '*'.repeat(name.length - 2);
+            return first + middle + last;
+        }
+
+        function formatDate(dateString) {
+            try {
+                const date = new Date(dateString);
+                const now = new Date();
+                const diffTime = Math.abs(now - date);
+                const diffDays = Math.ceil(diffTime / (1000 * 60 * 60 * 24));
+
+                if (diffDays === 0) return '오늘';
+                if (diffDays === 1) return '어제';
+                if (diffDays < 7) return `${diffDays}일 전`;
+                
+                return date.toLocaleDateString('ko-KR', {
+                    year: 'numeric',
+                    month: 'long',
+                    day: 'numeric'
+                });
+            } catch (error) {
+                return dateString;
+            }
+        }
+
+        // 수정 모달 관련 변수
+        let editingReviewId = null;
+
+        // 수정 모달 열기
+        window.openEditModal = function(reviewId, currentRating, currentText, currentImageUrlBefore, currentImageUrlAfter) {
+            editingReviewId = reviewId;
+            const editModal = document.getElementById('editModal');
+            const editRatingInputs = document.querySelectorAll('#editModal input[name="editRating"]');
+            const editReviewText = document.getElementById('editReviewText');
+            
+            // 텍스트 디코딩 (JSON.stringify로 인코딩된 경우)
+            let decodedText = currentText;
+            try {
+                if (typeof currentText === 'string') {
+                    const restoredQuotes = currentText.replace(/&quot;/g, '"');
+                    if (restoredQuotes.startsWith('"')) {
+                        decodedText = JSON.parse(restoredQuotes);
+                    } else {
+                        decodedText = restoredQuotes;
+                    }
+                }
+            } catch (e) {
+                decodedText = currentText;
+            }
+            
+            // 현재 값 설정
+            editReviewText.value = decodedText || '';
+            editRatingInputs.forEach(input => {
+                input.checked = parseInt(input.value) === currentRating;
+            });
+            
+            // 전 이미지 설정
+            currentEditImageUrlBefore = currentImageUrlBefore ? currentImageUrlBefore.replace(/&quot;/g, '"') : '';
+            if (currentEditImageUrlBefore) {
+                document.getElementById('editPreviewImgBefore').src = currentEditImageUrlBefore;
+                document.getElementById('editImagePreviewBefore').style.display = 'block';
+            } else {
+                document.getElementById('editImagePreviewBefore').style.display = 'none';
+            }
+            selectedEditImageFileBefore = null;
+
+            // 후 이미지 설정
+            currentEditImageUrlAfter = currentImageUrlAfter ? currentImageUrlAfter.replace(/&quot;/g, '"') : '';
+            if (currentEditImageUrlAfter) {
+                document.getElementById('editPreviewImgAfter').src = currentEditImageUrlAfter;
+                document.getElementById('editImagePreviewAfter').style.display = 'block';
+            } else {
+                document.getElementById('editImagePreviewAfter').style.display = 'none';
+            }
+            selectedEditImageFileAfter = null;
+            
+            // 별점 텍스트 업데이트
+            const ratingMessages = {
+                1: '⭐ 매우 불만족',
+                2: '⭐⭐ 불만족',
+                3: '⭐⭐⭐ 보통',
+                4: '⭐⭐⭐⭐ 만족',
+                5: '⭐⭐⭐⭐⭐ 매우 만족'
+            };
+            document.getElementById('editRatingText').textContent = ratingMessages[currentRating] || '별점을 선택해주세요';
+            
+            editModal.style.display = 'block';
+        };
+
+        // 수정 모달 닫기
+        window.closeEditModal = function() {
+            document.getElementById('editModal').style.display = 'none';
+            editingReviewId = null;
+            document.getElementById('editReviewForm').reset();
+            removeEditImage('before');
+            removeEditImage('after');
+            currentEditImageUrlBefore = null;
+            currentEditImageUrlAfter = null;
+        };
+
+        // 수정 폼 제출
+        document.getElementById('editReviewForm').addEventListener('submit', async function(e) {
+            e.preventDefault();
+            
+            if (!editingReviewId) return;
+            
+            const editRatingInput = document.querySelector('#editModal input[name="editRating"]:checked');
+            if (!editRatingInput) {
+                alert('별점을 선택해주세요.');
+                return;
+            }
+
+            const rating = parseInt(editRatingInput.value);
+            const reviewText = document.getElementById('editReviewText').value.trim();
+
+            const submitBtn = document.getElementById('editSubmitBtn');
+            submitBtn.disabled = true;
+            submitBtn.textContent = '수정 중...';
+
+            try {
+                // Firebase에서 수정
+                if (editingReviewId.startsWith('local_')) {
+                    alert('로컬에서 작성한 후기는 수정할 수 없습니다. 삭제 후 다시 작성해주세요.');
+                } else {
+                    let imageUrlBefore = currentEditImageUrlBefore || '';
+                    let imageUrlAfter = currentEditImageUrlAfter || '';
+                    
+                    // 새 전 이미지가 선택된 경우 base64로 변환하여 저장
+                    if (selectedEditImageFileBefore) {
+                        try {
+                            const reader = new FileReader();
+                            imageUrlBefore = await new Promise((resolve, reject) => {
+                                reader.onload = function(e) {
+                                    const base64 = e.target.result;
+                                    // Firestore 1MB 제한을 고려하여 크기 확인
+                                    if (base64.length > 900000) { // 약 900KB
+                                        alert('전 이미지가 너무 큽니다. 더 작은 이미지를 선택해주세요.');
+                                        reject(new Error('이미지 크기 초과'));
+                                    } else {
+                                        resolve(base64);
+                                    }
+                                };
+                                reader.onerror = reject;
+                                reader.readAsDataURL(selectedEditImageFileBefore);
+                            });
+                        } catch (base64Error) {
+                            console.error('전 이미지 변환 오류:', base64Error);
+                            if (base64Error.message !== '이미지 크기 초과') {
+                                alert('전 이미지 변환에 실패했습니다. 기존 이미지로 계속 진행합니다.');
+                            }
+                            // 기존 이미지로 계속 진행
+                            imageUrlBefore = currentEditImageUrlBefore || '';
+                        }
+                    }
+
+                    // 새 후 이미지가 선택된 경우 base64로 변환하여 저장
+                    if (selectedEditImageFileAfter) {
+                        try {
+                            const reader = new FileReader();
+                            imageUrlAfter = await new Promise((resolve, reject) => {
+                                reader.onload = function(e) {
+                                    const base64 = e.target.result;
+                                    // Firestore 1MB 제한을 고려하여 크기 확인
+                                    if (base64.length > 900000) { // 약 900KB
+                                        alert('후 이미지가 너무 큽니다. 더 작은 이미지를 선택해주세요.');
+                                        reject(new Error('이미지 크기 초과'));
+                                    } else {
+                                        resolve(base64);
+                                    }
+                                };
+                                reader.onerror = reject;
+                                reader.readAsDataURL(selectedEditImageFileAfter);
+                            });
+                        } catch (base64Error) {
+                            console.error('후 이미지 변환 오류:', base64Error);
+                            if (base64Error.message !== '이미지 크기 초과') {
+                                alert('후 이미지 변환에 실패했습니다. 기존 이미지로 계속 진행합니다.');
+                            }
+                            // 기존 이미지로 계속 진행
+                            imageUrlAfter = currentEditImageUrlAfter || '';
+                        }
+                    }
+                    
+                    const updateData = {
+                        rating: rating,
+                        reviewText: reviewText || '',
+                        updatedAt: serverTimestamp()
+                    };
+                    
+                    // 전후 이미지 URL 업데이트
+                    if (imageUrlBefore) {
+                        updateData.imageUrlBefore = imageUrlBefore;
+                    }
+                    if (imageUrlAfter) {
+                        updateData.imageUrlAfter = imageUrlAfter;
+                    }
+                    // 하위 호환성을 위해 기존 imageUrl도 업데이트
+                    if (imageUrlBefore || imageUrlAfter) {
+                        updateData.imageUrl = imageUrlBefore || imageUrlAfter;
+                    }
+                    
+                    const reviewRef = doc(db, 'reviews', editingReviewId);
+                    await updateDoc(reviewRef, updateData);
+                    
+                    alert('후기가 수정되었습니다!');
+                    closeEditModal();
+                    loadReviews();
+                }
+            } catch (error) {
+                console.error('후기 수정 오류:', error);
+                alert('후기 수정 중 오류가 발생했습니다. 다시 시도해주세요.');
+            } finally {
+                submitBtn.disabled = false;
+                submitBtn.textContent = '수정하기';
+            }
+        });
+
+        // 후기 삭제
+        window.deleteReview = async function(reviewId) {
+            if (!confirm('정말 이 후기를 삭제하시겠습니까?')) {
+                return;
+            }
+
+            try {
+                if (reviewId.startsWith('local_')) {
+                    // localStorage에서 삭제
+                    const reviews = JSON.parse(localStorage.getItem('reviews') || '[]');
+                    const filteredReviews = reviews.filter((r) => {
+                        const rId = 'local_' + (r.submittedAt || '');
+                        return rId !== reviewId;
+                    });
+                    localStorage.setItem('reviews', JSON.stringify(filteredReviews));
+                } else {
+                    // Firebase에서 삭제
+                    const reviewRef = doc(db, 'reviews', reviewId);
+                    await deleteDoc(reviewRef);
+                }
+                
+                alert('후기가 삭제되었습니다.');
+                loadReviews();
+            } catch (error) {
+                console.error('후기 삭제 오류:', error);
+                alert('후기 삭제 중 오류가 발생했습니다. 다시 시도해주세요.');
+            }
+        };
+
+        // 수정 모달 별점 이벤트
+        const editRatingInputs = document.querySelectorAll('#editModal input[name="editRating"]');
+        const editRatingLabels = document.querySelectorAll('#editModal label[for^="editStar"]');
+        
+        editRatingInputs.forEach(input => {
+            input.addEventListener('change', function() {
+                const rating = parseInt(this.value);
+                const ratingMessages = {
+                    1: '⭐ 매우 불만족',
+                    2: '⭐⭐ 불만족',
+                    3: '⭐⭐⭐ 보통',
+                    4: '⭐⭐⭐⭐ 만족',
+                    5: '⭐⭐⭐⭐⭐ 매우 만족'
+                };
+                document.getElementById('editRatingText').textContent = ratingMessages[rating];
+                
+                // 별점 색상 업데이트
+                editRatingLabels.forEach((label) => {
+                    const labelValue = parseInt(label.getAttribute('for').replace('editStar', ''));
+                    label.style.color = labelValue <= rating ? '#ffc107' : '#ddd';
+                });
+            });
+        });
+        
+        // 수정 모달 별점 호버 효과
+        editRatingLabels.forEach((label) => {
+            label.addEventListener('mouseenter', function() {
+                const starValue = parseInt(this.getAttribute('for').replace('editStar', ''));
+                editRatingLabels.forEach((l) => {
+                    const labelValue = parseInt(l.getAttribute('for').replace('editStar', ''));
+                    l.style.color = labelValue <= starValue ? '#ffc107' : '#ddd';
+                });
+            });
+        });
+        
+        document.querySelector('#editModal .star-rating').addEventListener('mouseleave', function() {
+            const checkedInput = document.querySelector('#editModal input[name="editRating"]:checked');
+            if (checkedInput) {
+                const checkedValue = parseInt(checkedInput.value);
+                editRatingLabels.forEach((label) => {
+                    const labelValue = parseInt(label.getAttribute('for').replace('editStar', ''));
+                    label.style.color = labelValue <= checkedValue ? '#ffc107' : '#ddd';
+                });
+            } else {
+                editRatingLabels.forEach((label) => {
+                    label.style.color = '#ddd';
+                });
+            }
+        });
+
+        // 모달 외부 클릭 시 닫기
+        window.onclick = function(event) {
+            const editModal = document.getElementById('editModal');
+            if (event.target === editModal) {
+                closeEditModal();
+            }
+        };
+
+        // 페이지 로드 시 후기 목록 로드
+        loadReviews();
+    </script>
+</body>
+</html>

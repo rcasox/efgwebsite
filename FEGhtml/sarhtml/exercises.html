@@ -1,0 +1,539 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+    <meta charset="UTF-8" />
+    <link rel="icon" type="image/x-icon" href="../../image/FEG1.jpg">
+    <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate" />
+    <meta http-equiv="Pragma" content="no-cache" />
+    <meta http-equiv="Expires" content="0" />
+    <link rel="stylesheet" href="../../FEGcss/header.css?v=1.0.2" />
+    <link rel="stylesheet" href="../../FEGcss/hero.css?v=1.0.2">
+    <link rel="stylesheet" href="../../FEGcss/buttons.css?v=1.0.2">
+    <link rel="stylesheet" href="../../FEGcss/cards.css?v=1.0.2">
+    <link rel="stylesheet" href="../../FEGcss/images.css?v=1.0.2">
+    <link rel="stylesheet" href="../../FEGcss/transitions.css?v=1.0.2">
+    <link rel="stylesheet" href="../../FEGcss/footer.css?v=1.0.2">
+    <script src="../../FEGjs/search.js"></script>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>근력 운동 - EFG</title>
+    
+    <style>
+        :root {
+            --sarcopenia-primary: #ff6b6b;
+            --sarcopenia-secondary: #ff8e8e;
+            --sarcopenia-accent: #ffa8a8;
+            --sarcopenia-light: #fff5f5;
+        }
+
+        .hero {
+            background: linear-gradient(135deg, var(--sarcopenia-primary), var(--sarcopenia-secondary));
+            color: white;
+            padding: 4rem 2rem;
+            text-align: center;
+        }
+
+        .hero h1 {
+            font-size: 3rem;
+            margin-bottom: 1rem;
+            font-weight: 700;
+        }
+
+        .hero p {
+            font-size: 1.2rem;
+            margin-bottom: 2rem;
+            opacity: 0.9;
+        }
+
+        .exercise-container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 2rem;
+        }
+
+        .exercise-category {
+            background: white;
+            border-radius: 15px;
+            padding: 2rem;
+            margin-bottom: 2rem;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.1);
+            border-left: 4px solid var(--sarcopenia-primary);
+        }
+
+        .category-title {
+            color: var(--sarcopenia-primary);
+            font-size: 1.8rem;
+            margin-bottom: 1.5rem;
+            font-weight: 600;
+        }
+
+        .exercise-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 1.5rem;
+            margin-bottom: 2rem;
+        }
+
+        .exercise-card {
+            background: #f8f9fa;
+            border-radius: 10px;
+            padding: 1.5rem;
+            transition: all 0.3s ease;
+            border: 2px solid transparent;
+        }
+
+        .exercise-card:hover {
+            background: var(--sarcopenia-light);
+            border-color: var(--sarcopenia-primary);
+            transform: translateY(-3px);
+        }
+
+        .exercise-name {
+            color: var(--sarcopenia-primary);
+            font-size: 1.3rem;
+            margin-bottom: 1rem;
+            font-weight: 600;
+        }
+
+        .exercise-description {
+            color: #6c757d;
+            line-height: 1.6;
+            margin-bottom: 1rem;
+        }
+
+        .exercise-steps {
+            color: #495057;
+            font-size: 0.9rem;
+        }
+
+        .exercise-steps ol {
+            padding-left: 1.2rem;
+        }
+
+        .exercise-steps li {
+            margin-bottom: 0.5rem;
+        }
+
+        .difficulty-badge {
+            display: inline-block;
+            padding: 0.3rem 0.8rem;
+            border-radius: 15px;
+            font-size: 0.8rem;
+            font-weight: 600;
+            margin-bottom: 1rem;
+        }
+
+        .difficulty-beginner {
+            background: #d4edda;
+            color: #155724;
+        }
+
+        .difficulty-intermediate {
+            background: #fff3cd;
+            color: #856404;
+        }
+
+        .difficulty-advanced {
+            background: #f8d7da;
+            color: #721c24;
+        }
+
+        .workout-plan {
+            background: linear-gradient(135deg, var(--sarcopenia-light), #ffe8e8);
+            border-radius: 15px;
+            padding: 2rem;
+            margin: 2rem 0;
+            text-align: center;
+        }
+
+        .workout-plan h3 {
+            color: var(--sarcopenia-primary);
+            font-size: 1.5rem;
+            margin-bottom: 1rem;
+            font-weight: 600;
+        }
+
+        .plan-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 1rem;
+            margin-top: 1.5rem;
+        }
+
+        .plan-day {
+            background: white;
+            border-radius: 10px;
+            padding: 1rem;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.1);
+        }
+
+        .plan-day h4 {
+            color: var(--sarcopenia-primary);
+            margin-bottom: 0.5rem;
+        }
+
+        .plan-day p {
+            color: #6c757d;
+            font-size: 0.9rem;
+        }
+
+        .btn-primary {
+            background: linear-gradient(135deg, var(--sarcopenia-primary), var(--sarcopenia-secondary));
+            border: none;
+        }
+
+        .btn-primary:hover {
+            background: linear-gradient(135deg, #ff5252, #ff7979);
+            transform: translateY(-2px);
+        }
+
+        .tips-section {
+            background: white;
+            border-radius: 15px;
+            padding: 2rem;
+            margin: 2rem 0;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.1);
+        }
+
+        .tips-title {
+            color: var(--sarcopenia-primary);
+            font-size: 1.5rem;
+            margin-bottom: 1.5rem;
+            font-weight: 600;
+        }
+
+        .tips-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 1rem;
+        }
+
+        .tip-item {
+            background: #f8f9fa;
+            border-radius: 10px;
+            padding: 1rem;
+            border-left: 3px solid var(--sarcopenia-primary);
+        }
+
+        .tip-item h4 {
+            color: var(--sarcopenia-primary);
+            margin-bottom: 0.5rem;
+            font-size: 1rem;
+        }
+
+        .tip-item p {
+            color: #6c757d;
+            font-size: 0.9rem;
+            margin: 0;
+        }
+
+        @media (max-width: 768px) {
+            .hero h1 {
+                font-size: 2rem;
+            }
+            
+            .exercise-grid, .plan-grid, .tips-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
+</head>
+<body>
+<header>
+    <div id="header-placeholder"></div>
+    <script>
+        fetch("../../FEGhtml/header.html")
+          .then(res => res.text())
+          .then(data => {
+            document.getElementById("header-placeholder").innerHTML = data;
+
+            const style = document.createElement("style");
+            style.textContent = `
+                html {
+                    scroll-behavior: smooth;
+                }
+                
+                /* 근감소증 테마 - 연보라색 */
+                :root {
+                    --theme-primary: #B19CD9;
+                    --theme-secondary: #C7B3E8;
+                    --theme-hover: #9B7BC7;
+                    --theme-shadow: rgba(177, 156, 217, 0.2);
+                    --theme-shadow-hover: rgba(177, 156, 217, 0.3);
+                }
+
+                /* 로고 스타일 */
+                .logo-container::after {
+                    background: linear-gradient(90deg, transparent, var(--theme-primary), transparent) !important;
+                }
+
+                .logo-icon {
+                    background: linear-gradient(135deg, var(--theme-primary), var(--theme-secondary)) !important;
+                    box-shadow: 0 4px 15px var(--theme-shadow) !important;
+                }
+
+                .logo-icon:hover {
+                    box-shadow: 0 6px 20px var(--theme-shadow-hover) !important;
+                }
+
+                .logo-text h1 {
+                    background: linear-gradient(135deg, var(--theme-primary), var(--theme-secondary)) !important;
+                    -webkit-background-clip: text !important;
+                    -webkit-text-fill-color: transparent !important;
+                }
+
+                /* 네비게이션 스타일 */
+                .nav-banner-item:hover {
+                    color: var(--theme-primary) !important;
+                }
+
+                .sub-menu a::before {
+                    background-color: var(--theme-primary) !important;
+                }
+
+                .sub-menu a::after {
+                    background-color: var(--theme-primary) !important;
+                }
+
+                .sub-menu a:hover {
+                    color: var(--theme-primary) !important;
+                }
+
+                .menu-toggle span {
+                    background-color: var(--theme-primary) !important;
+                }
+            `;
+            document.head.appendChild(style);
+
+            if (typeof initSearch === 'function') {
+                initSearch();
+            }
+
+            // 로고 링크를 근감소증 홈페이지로 변경
+            const logoLink = document.querySelector('.logo-container');
+            if (logoLink) {
+                logoLink.href = 'index.html';
+            }
+        });
+    </script>
+</header>
+
+<section class="hero">
+    <h1>근력 운동 가이드</h1>
+    <p>근감소증 예방과 근력 향상을 위한 체계적인 운동 프로그램</p>
+</section>
+
+<div class="exercise-container">
+    <div class="exercise-category">
+        <h2 class="category-title">🏠 집에서 할 수 있는 기본 운동</h2>
+        <div class="exercise-grid">
+            <div class="exercise-card">
+                <div class="difficulty-badge difficulty-beginner">초급</div>
+                <h3 class="exercise-name">벽 푸시업</h3>
+                <p class="exercise-description">벽을 이용한 푸시업으로 상체 근력을 강화합니다.</p>
+                <div class="exercise-steps">
+                    <ol>
+                        <li>벽에서 한 팔 길이만큼 떨어져 서세요</li>
+                        <li>손바닥을 벽에 대고 팔꿈치를 구부리세요</li>
+                        <li>가슴이 벽에 거의 닿을 때까지 내려가세요</li>
+                        <li>원래 자세로 돌아가세요</li>
+                        <li>10-15회 반복</li>
+                    </ol>
+                </div>
+            </div>
+
+            <div class="exercise-card">
+                <div class="difficulty-badge difficulty-beginner">초급</div>
+                <h3 class="exercise-name">의자 스쿼트</h3>
+                <p class="exercise-description">의자를 이용한 안전한 스쿼트로 하체 근력을 강화합니다.</p>
+                <div class="exercise-steps">
+                    <ol>
+                        <li>의자 앞에 서서 발을 어깨 너비로 벌리세요</li>
+                        <li>천천히 엉덩이를 뒤로 빼며 앉으세요</li>
+                        <li>엉덩이가 의자에 살짝 닿을 때까지 내려가세요</li>
+                        <li>다시 일어서세요</li>
+                        <li>10-15회 반복</li>
+                    </ol>
+                </div>
+            </div>
+
+            <div class="exercise-card">
+                <div class="difficulty-badge difficulty-beginner">초급</div>
+                <h3 class="exercise-name">발뒤꿈치 들기</h3>
+                <p class="exercise-description">종아리 근육을 강화하여 균형감을 향상시킵니다.</p>
+                <div class="exercise-steps">
+                    <ol>
+                        <li>의자나 벽을 잡고 서세요</li>
+                        <li>발뒤꿈치를 최대한 높이 들어올리세요</li>
+                        <li>2-3초간 유지하세요</li>
+                        <li>천천히 내리세요</li>
+                        <li>15-20회 반복</li>
+                    </ol>
+                </div>
+            </div>
+
+            <div class="exercise-card">
+                <div class="difficulty-badge difficulty-beginner">초급</div>
+                <h3 class="exercise-name">의자에서 일어서기</h3>
+                <p class="exercise-description">하체 근력과 일상생활 기능을 향상시킵니다.</p>
+                <div class="exercise-steps">
+                    <ol>
+                        <li>의자에 앉아서 발을 바닥에 평평하게 놓으세요</li>
+                        <li>팔을 가슴 앞에서 교차시키세요</li>
+                        <li>천천히 일어서세요</li>
+                        <li>다시 천천히 앉으세요</li>
+                        <li>10-15회 반복</li>
+                    </ol>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="exercise-category">
+        <h2 class="category-title">💪 중급 근력 운동</h2>
+        <div class="exercise-grid">
+            <div class="exercise-card">
+                <div class="difficulty-badge difficulty-intermediate">중급</div>
+                <h3 class="exercise-name">덤벨 스쿼트</h3>
+                <p class="exercise-description">덤벨을 이용한 스쿼트로 더 강한 하체 근력을 기릅니다.</p>
+                <div class="exercise-steps">
+                    <ol>
+                        <li>덤벨을 양손에 들고 서세요</li>
+                        <li>발을 어깨 너비로 벌리세요</li>
+                        <li>천천히 엉덩이를 뒤로 빼며 앉으세요</li>
+                        <li>대퇴가 바닥과 평행이 될 때까지 내려가세요</li>
+                        <li>다시 일어서세요</li>
+                        <li>8-12회 반복</li>
+                    </ol>
+                </div>
+            </div>
+
+            <div class="exercise-card">
+                <div class="difficulty-badge difficulty-intermediate">중급</div>
+                <h3 class="exercise-name">덤벨 로우</h3>
+                <p class="exercise-description">등과 팔 뒤쪽 근육을 강화합니다.</p>
+                <div class="exercise-steps">
+                    <ol>
+                        <li>덤벨을 양손에 들고 서세요</li>
+                        <li>상체를 앞으로 숙이세요</li>
+                        <li>팔꿈치를 뒤로 당기며 덤벨을 들어올리세요</li>
+                        <li>어깨뼈를 모으는 느낌으로 하세요</li>
+                        <li>천천히 내리세요</li>
+                        <li>8-12회 반복</li>
+                    </ol>
+                </div>
+            </div>
+
+            <div class="exercise-card">
+                <div class="difficulty-badge difficulty-intermediate">중급</div>
+                <h3 class="exercise-name">덤벨 프레스</h3>
+                <p class="exercise-description">어깨와 팔 근육을 강화합니다.</p>
+                <div class="exercise-steps">
+                    <ol>
+                        <li>덤벨을 어깨 높이까지 들어올리세요</li>
+                        <li>팔꿈치가 어깨와 같은 선에 오도록 하세요</li>
+                        <li>천천히 위로 밀어올리세요</li>
+                        <li>팔을 완전히 펴세요</li>
+                        <li>천천히 내리세요</li>
+                        <li>8-12회 반복</li>
+                    </ol>
+                </div>
+            </div>
+
+            <div class="exercise-card">
+                <div class="difficulty-badge difficulty-intermediate">중급</div>
+                <h3 class="exercise-name">런지</h3>
+                <p class="exercise-description">하체 근력과 균형감을 동시에 향상시킵니다.</p>
+                <div class="exercise-steps">
+                    <ol>
+                        <li>한 발을 앞으로 내밀어 큰 걸음으로 내딛으세요</li>
+                        <li>뒤쪽 무릎이 바닥에 거의 닿을 때까지 내려가세요</li>
+                        <li>앞쪽 다리로 몸을 밀어 올리세요</li>
+                        <li>원래 자세로 돌아가세요</li>
+                        <li>양쪽 다리로 8-12회 반복</li>
+                    </ol>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="workout-plan">
+        <h3>📅 주간 운동 계획</h3>
+        <p>근감소증 예방을 위한 체계적인 주간 운동 계획입니다.</p>
+        <div class="plan-grid">
+            <div class="plan-day">
+                <h4>월요일</h4>
+                <p>상체 운동<br>벽 푸시업, 덤벨 프레스, 덤벨 로우</p>
+            </div>
+            <div class="plan-day">
+                <h4>화요일</h4>
+                <p>휴식일<br>가벼운 스트레칭</p>
+            </div>
+            <div class="plan-day">
+                <h4>수요일</h4>
+                <p>하체 운동<br>스쿼트, 런지, 발뒤꿈치 들기</p>
+            </div>
+            <div class="plan-day">
+                <h4>목요일</h4>
+                <p>휴식일<br>가벼운 산책</p>
+            </div>
+            <div class="plan-day">
+                <h4>금요일</h4>
+                <p>전신 운동<br>모든 근육 그룹 운동</p>
+            </div>
+            <div class="plan-day">
+                <h4>토요일</h4>
+                <p>유산소 운동<br>걷기, 자전거, 수영</p>
+            </div>
+            <div class="plan-day">
+                <h4>일요일</h4>
+                <p>휴식일<br>가벼운 스트레칭</p>
+            </div>
+        </div>
+    </div>
+
+    <div class="tips-section">
+        <h3 class="tips-title">💡 운동 시 주의사항</h3>
+        <div class="tips-grid">
+            <div class="tip-item">
+                <h4>🏃‍♂️ 점진적 증가</h4>
+                <p>운동 강도와 시간을 점진적으로 늘려가세요. 갑작스러운 증가는 부상을 유발할 수 있습니다.</p>
+            </div>
+            <div class="tip-item">
+                <h4>🔄 충분한 휴식</h4>
+                <p>근육 회복을 위해 운동 사이에 충분한 휴식을 취하세요. 같은 근육 그룹은 48시간 휴식이 필요합니다.</p>
+            </div>
+            <div class="tip-item">
+                <h4>💧 수분 섭취</h4>
+                <p>운동 전후 충분한 수분을 섭취하세요. 탈수는 근력과 지구력을 저하시킵니다.</p>
+            </div>
+            <div class="tip-item">
+                <h4>🎯 올바른 자세</h4>
+                <p>올바른 자세로 운동하세요. 잘못된 자세는 부상의 원인이 됩니다.</p>
+            </div>
+            <div class="tip-item">
+                <h4>📈 기록 관리</h4>
+                <p>운동 내용과 강도를 기록하여 지속적인 개선을 추적하세요.</p>
+            </div>
+            <div class="tip-item">
+                <h4>⚠️ 통증 주의</h4>
+                <p>운동 중 통증이 느껴지면 즉시 중단하고 의료진과 상담하세요.</p>
+            </div>
+        </div>
+    </div>
+
+    <div style="text-align: center; margin: 2rem 0;">
+        <button class="btn-primary" onclick="location.href='nutrition.html'">영양 관리 알아보기</button>
+        <button class="btn-secondary" onclick="location.href='consultation.html'">전문가 상담받기</button>
+    </div>
+</div>
+
+<div id="footer-placeholder"></div>
+<script>
+    fetch("../../FEGhtml/footer.html") 
+      .then(res => res.text())
+      .then(data => {
+        document.getElementById("footer-placeholder").innerHTML = data;
+      });
+</script>
+</body>
+</html>

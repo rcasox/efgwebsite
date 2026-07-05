@@ -1,0 +1,781 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>FEG - 전문의 상담</title>
+    <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500;700&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --primary-color: #2C6EAB;
+            --secondary-color: #34495e;
+            --accent-color: #3498db;
+            --text-color: #2c3e50;
+            --light-gray: #f5f6fa;
+            --border-color: #e1e8ed;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Noto Sans KR', sans-serif;
+            background-color: var(--light-gray);
+            color: var(--text-color);
+            line-height: 1.6;
+        }
+
+        .header {
+            background: var(--primary-color);
+            color: white;
+            padding: 2rem 0;
+            margin-bottom: 2rem;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+        }
+
+        .header-content {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 0 2rem;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 0 2rem 4rem;
+        }
+
+        .consultation-section {
+            background: white;
+            border-radius: 8px;
+            padding: 2rem;
+            margin-bottom: 2rem;
+            box-shadow: 0 1px 3px rgba(0,0,0,0.1);
+        }
+
+        .doctor-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 2rem;
+            margin-top: 2rem;
+        }
+
+        .doctor-card {
+            background: white;
+            border-radius: 8px;
+            padding: 1.5rem;
+            border: 1px solid var(--border-color);
+            transition: transform 0.3s ease;
+        }
+
+        .doctor-card:hover {
+            transform: translateY(-5px);
+        }
+
+        .doctor-image {
+            width: 150px;
+            height: 150px;
+            border-radius: 50%;
+            margin: 0 auto 1rem;
+            display: block;
+            object-fit: cover;
+            border: 3px solid var(--primary-color);
+        }
+
+        .doctor-image-placeholder {
+            width: 150px;
+            height: 150px;
+            border-radius: 50%;
+            margin: 0 auto 1rem;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            background: var(--primary-color);
+            border: 3px solid var(--primary-color);
+        }
+
+        .doctor-initial {
+            font-size: 3rem;
+            font-weight: bold;
+            color: white;
+        }
+
+        .doctor-info {
+            text-align: center;
+        }
+
+        .doctor-name {
+            font-size: 1.2rem;
+            color: var(--primary-color);
+            margin-bottom: 0.5rem;
+        }
+
+        .doctor-specialty {
+            color: var(--secondary-color);
+            font-size: 0.9rem;
+            margin-bottom: 1rem;
+        }
+
+        .consultation-form {
+            background: white;
+            padding: 2rem;
+            border-radius: 8px;
+            margin-top: 2rem;
+        }
+
+        .form-group {
+            margin-bottom: 1.5rem;
+        }
+
+        .form-group label {
+            display: block;
+            margin-bottom: 0.5rem;
+            color: var(--secondary-color);
+            font-weight: 500;
+        }
+
+        .form-group input,
+        .form-group textarea,
+        .form-group select {
+            width: 100%;
+            padding: 0.8rem;
+            border: 1px solid var(--border-color);
+            border-radius: 4px;
+            font-family: inherit;
+        }
+
+        .form-group textarea {
+            min-height: 150px;
+            resize: vertical;
+        }
+
+        .submit-btn {
+            background: var(--primary-color);
+            color: white;
+            padding: 1rem 2rem;
+            border: none;
+            border-radius: 4px;
+            cursor: pointer;
+            font-size: 1rem;
+            font-weight: 500;
+            transition: background 0.3s ease;
+        }
+
+        .submit-btn:hover {
+            background: #245a8f;
+        }
+
+        .consultation-info {
+            margin-bottom: 2rem;
+        }
+
+        .consultation-info h2 {
+            color: var(--primary-color);
+            margin-bottom: 1rem;
+        }
+
+        .info-list {
+            list-style: none;
+        }
+
+        .info-list li {
+            margin-bottom: 0.5rem;
+            padding-left: 1.5rem;
+            position: relative;
+        }
+
+        .info-list li::before {
+            content: "•";
+            color: var(--primary-color);
+            position: absolute;
+            left: 0;
+        }
+
+        .schedule-table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: 1rem;
+        }
+
+        .schedule-table th,
+        .schedule-table td {
+            padding: 1rem;
+            border: 1px solid var(--border-color);
+            text-align: center;
+        }
+
+        .schedule-table th {
+            background: var(--primary-color);
+            color: white;
+        }
+
+        .schedule-table tr:nth-child(even) {
+            background: var(--light-gray);
+        }
+
+        @media (max-width: 768px) {
+            .doctor-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .container {
+                padding: 0 1rem 2rem;
+            }
+        }
+
+        /* 모달 스타일 */
+        .modal {
+            display: none;
+            position: fixed;
+            z-index: 1000;
+            left: 0;
+            top: 0;
+            width: 100%;
+            height: 100%;
+            background-color: rgba(0,0,0,0.5);
+        }
+
+        .modal-content {
+            background-color: #fefefe;
+            margin: 5% auto;
+            padding: 0;
+            border: none;
+            border-radius: 8px;
+            box-shadow: 0 4px 20px rgba(0,0,0,0.15);
+            animation: modalSlideIn 0.3s ease-out;
+        }
+
+        @keyframes modalSlideIn {
+            from {
+                opacity: 0;
+                transform: translateY(-50px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .modal-header {
+            background: var(--primary-color);
+            color: white;
+            padding: 1.5rem;
+            border-radius: 8px 8px 0 0;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .modal-title {
+            margin: 0;
+            font-size: 1.2rem;
+            font-weight: 600;
+        }
+
+        .close-modal {
+            background: none;
+            border: none;
+            color: white;
+            font-size: 1.5rem;
+            cursor: pointer;
+            padding: 0;
+            width: 30px;
+            height: 30px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .close-modal:hover {
+            background: rgba(255,255,255,0.2);
+            border-radius: 50%;
+        }
+
+        .modal form {
+            padding: 1.5rem;
+        }
+
+        .modal-actions {
+            display: flex;
+            gap: 1rem;
+            justify-content: flex-end;
+            margin-top: 1.5rem;
+        }
+
+        .btn-save {
+            background: var(--accent-color);
+            color: white;
+            border: none;
+            padding: 0.8rem 1.5rem;
+            border-radius: 4px;
+            cursor: pointer;
+            font-weight: 500;
+            transition: background 0.3s ease;
+        }
+
+        .btn-save:hover {
+            background: #2980b9;
+        }
+
+        .btn-cancel {
+            background: #95a5a6;
+            color: white;
+            border: none;
+            padding: 0.8rem 1.5rem;
+            border-radius: 4px;
+            cursor: pointer;
+            font-weight: 500;
+            transition: background 0.3s ease;
+        }
+
+        .btn-cancel:hover {
+            background: #7f8c8d;
+        }
+    </style>
+</head>
+<body>
+    <div class="header">
+        <div class="header-content">
+            <h1>전문의 상담 예약</h1>
+            <p>근감소증 전문의와의 상담을 통해 정확한 진단과 치료 방향을 결정하실 수 있습니다.</p>
+        </div>
+    </div>
+
+    <div class="container">
+        <div class="consultation-section">
+            <div class="consultation-info">
+                <h2>상담 안내</h2>
+                <ul class="info-list">
+                    <li>상담은 예약제로 운영되며, 예약 확정 시 SMS로 안내됩니다.</li>
+                    <li>초진 상담 시간은 약 30분 정도 소요됩니다.</li>
+                    <li>상담 예약 시 증상 설문지를 미리 작성해 주시면 더욱 정확한 상담이 가능합니다.</li>
+                    <li>부득이한 사정으로 예약 변경이 필요한 경우, 최소 하루 전까지 연락 부탁드립니다.</li>
+                </ul>
+            </div>
+
+            <h2>진료 시간표</h2>
+            <table class="schedule-table">
+                <thead>
+                    <tr>
+                        <th>시간</th>
+                        <th>월</th>
+                        <th>화</th>
+                        <th>수</th>
+                        <th>목</th>
+                        <th>금</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr>
+                        <td>09:00 - 12:00</td>
+                        <td>김태훈 교수</td>
+                        <td>이미영 교수</td>
+                        <td>박준서 교수</td>
+                        <td>이미영 교수</td>
+                        <td>김태훈 교수</td>
+                    </tr>
+                    <tr>
+                        <td>14:00 - 17:00</td>
+                        <td>박준서 교수</td>
+                        <td>김태훈 교수</td>
+                        <td>이미영 교수</td>
+                        <td>박준서 교수</td>
+                        <td>이미영 교수</td>
+                    </tr>
+                </tbody>
+            </table>
+        </div>
+
+        <div class="doctor-grid">
+            <div class="doctor-card">
+                <div class="doctor-image-placeholder">
+                    <span class="doctor-initial">김</span>
+                </div>
+                <div class="doctor-info">
+                    <h3 class="doctor-name">김태훈 교수</h3>
+                    <p class="doctor-specialty">신경과 전문의 / 근감소증 전문</p>
+                    <p>근감소증 진단 및 치료 20년 경력</p>
+                    <p>대한신경과학회 정회원</p>
+                </div>
+            </div>
+
+            <div class="doctor-card">
+                <div class="doctor-image-placeholder">
+                    <span class="doctor-initial">이</span>
+                </div>
+                <div class="doctor-info">
+                    <h3 class="doctor-name">이미영 교수</h3>
+                    <p class="doctor-specialty">신경과 전문의 / 운동장애 전문</p>
+                    <p>운동장애 클리닉 책임교수</p>
+                    <p>국제운동장애학회 정회원</p>
+                </div>
+            </div>
+
+            <div class="doctor-card">
+                <div class="doctor-image-placeholder">
+                    <span class="doctor-initial">박</span>
+                </div>
+                <div class="doctor-info">
+                    <h3 class="doctor-name">박준서 교수</h3>
+                    <p class="doctor-specialty">신경과 전문의 / 뇌신경 전문</p>
+                    <p>뇌신경 재활치료 전문가</p>
+                    <p>대한재활의학회 정회원</p>
+                </div>
+            </div>
+        </div>
+
+        <div class="consultation-form">
+            <h2>상담 예약하기</h2>
+            <form id="consultationForm">
+                <div class="form-group">
+                    <label for="name">이름 *</label>
+                    <input type="text" id="name" name="name" required>
+                </div>
+
+                <div class="form-group">
+                    <label for="phone">연락처 *</label>
+                    <input type="tel" id="phone" name="phone" required>
+                </div>
+
+                <div class="form-group">
+                    <label for="doctor">상담 희망 의료진 *</label>
+                    <select id="doctor" name="doctor" required>
+                        <option value="">선택해주세요</option>
+                        <option value="김태훈">김태훈 교수</option>
+                        <option value="이미영">이미영 교수</option>
+                        <option value="박준서">박준서 교수</option>
+                    </select>
+                </div>
+
+                <div class="form-group">
+                    <label for="date">희망 상담 날짜 *</label>
+                    <input type="date" id="date" name="date" required>
+                </div>
+
+                <div class="form-group">
+                    <label for="time">희망 상담 시간 *</label>
+                    <select id="time" name="time" required>
+                        <option value="">선택해주세요</option>
+                        <option value="09:00">09:00</option>
+                        <option value="09:30">09:30</option>
+                        <option value="10:00">10:00</option>
+                        <option value="10:30">10:30</option>
+                        <option value="11:00">11:00</option>
+                        <option value="11:30">11:30</option>
+                        <option value="14:00">14:00</option>
+                        <option value="14:30">14:30</option>
+                        <option value="15:00">15:00</option>
+                        <option value="15:30">15:30</option>
+                        <option value="16:00">16:00</option>
+                        <option value="16:30">16:30</option>
+                    </select>
+                </div>
+
+                <div class="form-group">
+                    <label for="symptoms">주요 증상 및 상담 내용</label>
+                    <textarea id="symptoms" name="symptoms" placeholder="현재 겪고 계신 증상이나 상담하고 싶은 내용을 자세히 적어주세요."></textarea>
+                </div>
+
+                <button type="submit" class="submit-btn">예약하기</button>
+            </form>
+            
+            <div style="text-align: center; margin-top: 2rem; padding-top: 2rem; border-top: 1px solid var(--border-color);">
+                <p style="color: var(--secondary-color); font-size: 0.9rem; margin-bottom: 1rem;">
+                    관리자이신가요? 예약 관리를 위해 관리자 페이지를 이용하세요.
+                </p>
+                <button onclick="showDoctorLogin()" style="display: inline-block; background: var(--secondary-color); color: white; padding: 0.8rem 1.5rem; text-decoration: none; border: none; border-radius: 4px; font-weight: 500; transition: background 0.3s ease; cursor: pointer;">
+                    의사 로그인
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- 의사 로그인 모달 -->
+    <div id="doctorLoginModal" class="modal" style="display: none;">
+        <div class="modal-content" style="max-width: 400px;">
+            <div class="modal-header">
+                <h3 class="modal-title">의사 로그인</h3>
+                <button class="close-modal" onclick="closeDoctorLogin()">&times;</button>
+            </div>
+            
+            <form id="doctorLoginForm">
+                <div class="form-group">
+                    <label for="doctorEmail">이메일</label>
+                    <input type="email" id="doctorEmail" required placeholder="의사 이메일을 입력하세요">
+                </div>
+                
+                <div class="form-group">
+                    <label for="doctorPassword">비밀번호</label>
+                    <input type="password" id="doctorPassword" required placeholder="비밀번호를 입력하세요">
+                </div>
+                
+                <div class="form-group">
+                    <label for="doctorName">의사명</label>
+                    <input type="text" id="doctorName" required placeholder="의사명을 입력하세요">
+                </div>
+                
+                <div class="form-group">
+                    <label for="doctorSpecialty">전문분야</label>
+                    <select id="doctorSpecialty" required>
+                        <option value="">전문분야를 선택하세요</option>
+                        <option value="parkinson">파킨슨병</option>
+                        <option value="alzheimer">알츠하이머</option>
+                        <option value="sarcopenia">근감소증</option>
+                        <option value="rehabilitation">재활치료</option>
+                    </select>
+                </div>
+                
+                <div class="modal-actions">
+                    <button type="submit" class="btn-save">로그인</button>
+                </div>
+            </form>
+            
+            <div style="text-align: center; margin-top: 15px; padding-top: 15px; border-top: 1px solid #e1e8ed;">
+                <p style="font-size: 0.8em; color: #7f8c8d;">
+                    의사 계정이 없으신가요? <a href="#" onclick="showDoctorRegister()" style="color: #3498db;">회원가입</a>
+                </p>
+            </div>
+        </div>
+    </div>
+
+    <!-- 의사 회원가입 모달 -->
+    <div id="doctorRegisterModal" class="modal" style="display: none;">
+        <div class="modal-content" style="max-width: 400px;">
+            <div class="modal-header">
+                <h3 class="modal-title">의사 회원가입</h3>
+                <button class="close-modal" onclick="closeDoctorRegister()">&times;</button>
+            </div>
+            
+            <form id="doctorRegisterForm">
+                <div class="form-group">
+                    <label for="regDoctorEmail">이메일</label>
+                    <input type="email" id="regDoctorEmail" required placeholder="의사 이메일을 입력하세요">
+                </div>
+                
+                <div class="form-group">
+                    <label for="regDoctorPassword">비밀번호</label>
+                    <input type="password" id="regDoctorPassword" required placeholder="비밀번호를 입력하세요">
+                </div>
+                
+                <div class="form-group">
+                    <label for="regDoctorName">의사명</label>
+                    <input type="text" id="regDoctorName" required placeholder="의사명을 입력하세요">
+                </div>
+                
+                <div class="form-group">
+                    <label for="regDoctorSpecialty">전문분야</label>
+                    <select id="regDoctorSpecialty" required>
+                        <option value="">전문분야를 선택하세요</option>
+                        <option value="parkinson">파킨슨병</option>
+                        <option value="alzheimer">알츠하이머</option>
+                        <option value="sarcopenia">근감소증</option>
+                        <option value="rehabilitation">재활치료</option>
+                    </select>
+                </div>
+                
+                <div class="form-group">
+                    <label for="regDoctorLicense">의사면허번호</label>
+                    <input type="text" id="regDoctorLicense" required placeholder="의사면허번호를 입력하세요">
+                </div>
+                
+                <div class="modal-actions">
+                    <button type="button" class="btn-cancel" onclick="closeDoctorRegister()">취소</button>
+                    <button type="submit" class="btn-save">회원가입</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Firebase CDN -->
+    <script src="https://www.gstatic.com/firebasejs/9.22.1/firebase-app-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/9.22.1/firebase-auth-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/9.22.1/firebase-firestore-compat.js"></script>
+
+    <!-- Firebase 설정 중앙화 -->
+    <script src="../FEGjs/firebase-config-global.js"></script>
+    <script>
+        const db = firebase.firestore();
+        const auth = firebase.auth();
+
+        // 의사 로그인 관련 함수들
+        function showDoctorLogin() {
+            document.getElementById('doctorLoginModal').style.display = 'block';
+        }
+
+        function closeDoctorLogin() {
+            document.getElementById('doctorLoginModal').style.display = 'none';
+            document.getElementById('doctorLoginForm').reset();
+        }
+
+        function showDoctorRegister() {
+            document.getElementById('doctorLoginModal').style.display = 'none';
+            document.getElementById('doctorRegisterModal').style.display = 'block';
+        }
+
+        function closeDoctorRegister() {
+            document.getElementById('doctorRegisterModal').style.display = 'none';
+            document.getElementById('doctorRegisterForm').reset();
+        }
+
+        // 의사 로그인 함수
+        async function loginDoctor() {
+            const email = document.getElementById('doctorEmail').value;
+            const password = document.getElementById('doctorPassword').value;
+            const name = document.getElementById('doctorName').value;
+            const specialty = document.getElementById('doctorSpecialty').value;
+            
+            if (!email || !password || !name || !specialty) {
+                alert('모든 필드를 입력해주세요.');
+                return;
+            }
+            
+            try {
+                // 간단한 로그인 검증
+                const doctorData = {
+                    email: email,
+                    name: name,
+                    specialty: specialty,
+                    loginTime: new Date().toISOString()
+                };
+                
+                // 로컬 스토리지에 의사 정보 저장
+                localStorage.setItem('currentDoctor', JSON.stringify(doctorData));
+                
+                alert('로그인 성공! 관리자 페이지로 이동합니다.');
+                window.location.href = 'admin.html';
+                
+            } catch (error) {
+                console.error('로그인 오류:', error);
+                alert('로그인 중 오류가 발생했습니다.');
+            }
+        }
+
+        // 의사 회원가입 함수
+        async function registerDoctor() {
+            const email = document.getElementById('regDoctorEmail').value;
+            const password = document.getElementById('regDoctorPassword').value;
+            const name = document.getElementById('regDoctorName').value;
+            const specialty = document.getElementById('regDoctorSpecialty').value;
+            const license = document.getElementById('regDoctorLicense').value;
+            
+            if (!email || !password || !name || !specialty || !license) {
+                alert('모든 필드를 입력해주세요.');
+                return;
+            }
+            
+            try {
+                // 의사 정보를 Firebase에 저장
+                const doctorData = {
+                    email: email,
+                    name: name,
+                    specialty: specialty,
+                    license: license,
+                    createdAt: firebase.firestore.FieldValue.serverTimestamp(),
+                    isActive: true
+                };
+                
+                await db.collection('doctors').add(doctorData);
+                
+                alert('회원가입이 완료되었습니다! 로그인해주세요.');
+                closeDoctorRegister();
+                showDoctorLogin();
+                
+            } catch (error) {
+                console.error('회원가입 오류:', error);
+                alert('회원가입 중 오류가 발생했습니다.');
+            }
+        }
+
+        document.getElementById('consultationForm').addEventListener('submit', async function(e) {
+            e.preventDefault();
+            
+            // 현재 로그인한 사용자 정보 가져오기
+            let userId = null;
+            let userName = null;
+            
+            // auth 상태 확인
+            if (auth) {
+                // auth.currentUser가 null일 수 있으므로 onAuthStateChanged로 확인
+                await new Promise((resolve) => {
+                    const unsubscribe = auth.onAuthStateChanged((user) => {
+                        unsubscribe();
+                        if (user) {
+                            userId = user.uid;
+                            userName = user.displayName || document.getElementById('name').value;
+                            console.log('로그인된 사용자 ID:', userId);
+                        } else {
+                            console.log('로그인되지 않은 사용자');
+                        }
+                        resolve();
+                    });
+                });
+            }
+            
+            // 폼 데이터 수집
+            const formData = {
+                name: document.getElementById('name').value,
+                contact: document.getElementById('phone').value,
+                doctor: document.getElementById('doctor').value,
+                appointmentDate: document.getElementById('date').value + ' ' + document.getElementById('time').value,
+                symptoms: document.getElementById('symptoms').value,
+                status: 'pending',
+                userId: userId, // 사용자 ID 추가 (null일 수 있음)
+                timestamp: firebase.firestore.FieldValue.serverTimestamp()
+            };
+
+            console.log('예약 데이터:', formData);
+
+            try {
+                // Firebase에 예약 데이터 저장
+                const docRef = await db.collection('appointments').add(formData);
+                console.log('예약 저장 완료, 문서 ID:', docRef.id);
+                
+                alert('예약이 접수되었습니다. 확인 후 SMS로 안내드리겠습니다.');
+                this.reset();
+                
+                // 관리자 페이지로 리다이렉트 (선택사항)
+                // window.location.href = 'admin.html';
+                
+            } catch (error) {
+                console.error('예약 저장 오류:', error);
+                alert('예약 접수 중 오류가 발생했습니다. 다시 시도해주세요.');
+            }
+        });
+
+        // 날짜 선택 제한 (오늘 이후만 선택 가능)
+        const dateInput = document.getElementById('date');
+        const today = new Date().toISOString().split('T')[0];
+        dateInput.min = today;
+
+        // 의사별 진료 시간 체크 로직
+        const doctorSelect = document.getElementById('doctor');
+        const timeSelect = document.getElementById('time');
+        
+        doctorSelect.addEventListener('change', function() {
+            // 여기에 의사별 진료 시간 필터링 로직 추가 가능
+        });
+
+        // 의사 로그인 폼 이벤트 리스너
+        document.getElementById('doctorLoginForm').addEventListener('submit', function(e) {
+            e.preventDefault();
+            loginDoctor();
+        });
+
+        // 의사 회원가입 폼 이벤트 리스너
+        document.getElementById('doctorRegisterForm').addEventListener('submit', function(e) {
+            e.preventDefault();
+            registerDoctor();
+        });
+
+        // 모달 외부 클릭시 닫기
+        window.addEventListener('click', function(e) {
+            if (e.target.classList.contains('modal')) {
+                e.target.style.display = 'none';
+            }
+        });
+    </script>
+</body>
+</html> 

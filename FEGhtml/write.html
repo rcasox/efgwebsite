@@ -1,0 +1,44 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>글 작성 - EFG 커뮤니티</title>
+  <link rel="stylesheet" href="../FEGcss/write.css" />
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500;700&display=swap" rel="stylesheet">
+  <script type="module" src="../FEGjs/write.js"></script>
+</head>
+<body>
+  <!-- 공통 헤더 -->
+  <div id="header-container"></div>
+
+  <main class="write-container">
+    <h2>커뮤니티 글 작성</h2>
+    
+    <!-- 사용자 정보 표시 영역 -->
+    <div id="userInfo" class="user-info-container" style="display: none;">
+      <!-- 로그인된 사용자 정보가 여기에 표시됩니다 -->
+    </div>
+    
+    <!-- 로그인 안내 영역 -->
+    <div id="loginPrompt" class="login-prompt-container" style="display: none;">
+      <!-- 로그인되지 않은 사용자에게 표시됩니다 -->
+    </div>
+    
+    <form id="postForm">
+      <div class="form-group">
+        <label for="content">내용</label>
+        <textarea id="content" rows="12" 
+                  placeholder="여기에 재활 경험이나 질문을 자유롭게 작성해보세요." 
+                  required></textarea>
+        <div class="content-length">0 / 2000자</div>
+      </div>
+
+      <div class="btn-wrap">
+        <button type="submit" id="submitBtn" class="submit-btn">게시하기</button>
+        <button type="button" class="cancel-btn" onclick="goBack()">취소</button>
+      </div>
+    </form>
+  </main>
+</body>
+</html>

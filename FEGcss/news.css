@@ -1,0 +1,71 @@
+.news-section {
+  max-width: 320px;
+  margin: 40px auto;
+  padding: 20px;
+  background: #f9f9f9;
+  border-radius: 12px;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.05);
+}
+
+.news-section h2 {
+  font-size: 1.4em;
+  margin-bottom: 20px;
+  color: #0056d6;
+}
+
+.news-list {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.news-card {
+  color: #0033cc;
+    text-decoration: none;
+}
+
+.news-card:hover {
+  transform: scale(1.03);
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
+  background-color: #f0f4ff;
+}
+
+.news-card a:hover {
+  text-decoration: underline;
+}
+
+/* 제목과 본문에 밑줄 제거 + 강조 색상 */
+.news-card h3,
+.news-card p {
+  text-decoration: none !important;
+  color: #222 !important;
+  margin: 0;
+}
+
+.news-card h3 {
+  font-size: 1.1rem;
+  font-weight: bold;
+  margin-bottom: 8px;
+}
+
+.news-card p {
+  font-size: 0.95rem;
+  color: #555 !important;
+}
+
+/* 링크 상태별 확실하게 제거 */
+.news-card:link,
+.news-card:visited,
+.news-card:hover,
+.news-card:active,
+.news-card h3:link,
+.news-card h3:visited,
+.news-card h3:hover,
+.news-card h3:active,
+.news-card p:link,
+.news-card p:visited,
+.news-card p:hover,
+.news-card p:active {
+  text-decoration: none !important;
+  color: inherit !important;
+}

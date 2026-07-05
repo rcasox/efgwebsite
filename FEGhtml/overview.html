@@ -1,0 +1,182 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>파킨슨병 개요</title>
+
+    <!-- ✅ 공통 CSS -->
+    <link rel="stylesheet" href="../FEGcss/header.css" />
+    <link rel="stylesheet" href="../FEGcss/hero.css">
+    <link rel="stylesheet" href="../FEGcss/buttons.css">
+    <link rel="stylesheet" href="../FEGcss/cards.css">
+    <link rel="stylesheet" href="../FEGcss/images.css">
+    <link rel="stylesheet" href="../FEGcss/transitions.css">
+    <link rel="stylesheet" href="../FEGcss/footer.css">
+    <link rel="stylesheet" href="../FEGcss/search.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
+    <script src="../FEGjs/search.js"></script>
+
+    <!-- ✅ 전용 CSS (overview 전용 스타일) -->
+    <style>
+        html {
+          scroll-behavior: smooth;
+        }
+
+        body {
+          font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+          margin: 0;
+          padding: 0;
+          background-color: #fff;
+          color: #333;
+          overflow-x: hidden;
+        }
+
+        .hero-banner {
+          background-image: url('../image/FEG2.jpg');
+          background-size: cover;
+          background-position: center;
+          padding: 80px 10% 80px;
+          color: #fff;
+          text-align: center;
+        }
+
+        .hero-banner h1 {
+          font-size: 48px;
+          margin-bottom: 20px;
+        }
+
+        .content {
+          padding: 0px 5% 20px 5%;
+          line-height: 1.8;
+          background-color: #fff;
+        }
+
+        .content h2 {
+          color: #0056d6;
+          margin-top: 40px;
+        }
+
+        .content ul {
+          margin-left: 20px;
+        }
+
+
+        @media (max-width: 768px) {
+          header + section.hero-banner {
+            margin-top: 65px;
+          }
+          .hero-banner h1 {
+            font-size: 32px;
+          }
+          .content h2 {
+          font-size:1.4em;
+        }
+        }
+
+       
+    </style>
+</head>
+
+<body>
+
+<!-- ✅ 상단 헤더 -->
+
+<header>
+    <div id="header-placeholder"></div>
+    <script>
+        // 캐시 방지를 위한 타임스탬프 추가
+        const timestamp = new Date().getTime();
+        fetch(`header.html?v=${timestamp}`, {
+            cache: 'no-store',
+            headers: {
+                'Cache-Control': 'no-cache',
+                'Pragma': 'no-cache'
+            }
+        })
+          .then(res => res.text())
+          .then(data => {
+            document.getElementById("header-placeholder").innerHTML = data;
+            
+            // header 로드 후 이벤트 발생
+            window.dispatchEvent(new Event('headerLoaded'));
+        });
+    </script>
+    
+    <script src="../FEGjs/search.js" defer></script>
+    <script src="../FEGjs/header2.js" defer></script>
+</header>
+
+
+
+<!-- ✅ 히어로 배너 -->
+<section class="hero-banner">
+  <h1>파킨슨병이란?</h1>
+  <p>이해에서 시작되는 건강한 내일</p>
+</section>
+
+<section class="content">
+  
+  <h2>1. 파킨슨병이란 무엇일까요?</h2>
+  <p>
+    파킨슨병은 뇌의 신경계에 문제가 생겨 발생하는 질환으로, 주로 우리의 몸 움직임에 영향을 줍니다. 1817년 이 병을 처음 알린 영국 의사 제임스 파킨슨의 이름에서 유래했습니다. 주로 어르신들에게서 많이 나타나지만, 드물게 젊은 나이에도 발생할 수 있습니다.
+  </p>
+
+  <h2>2. 어떤 증상이 나타나나요?</h2>
+  <p>
+    파킨슨병의 증상은 천천히 나타나며, 주변 사람들로부터 '행동이 굼뜨다', '멍하다', '힘이 없어 보인다'는 말을 듣기도 합니다. 대표적인 증상은 다음과 같습니다.
+  </p>
+  <ul>
+      <li><strong>떨림:</strong> 특히 가만히 있을 때 손이나 다리가 떨립니다.</li>
+      <li><strong>경직:</strong> 몸이 뻣뻣하게 굳고, 어깨나 등 부위에 통증을 느끼기도 합니다.</li>
+      <li><strong>느린 행동:</strong> 모든 행동과 걸음걸이가 눈에 띄게 느려집니다.</li>
+      <li><strong>자세 불안정:</strong> 걸음걸이가 불안정해져 병이 진행되면 쉽게 넘어질 수 있습니다.</li>
+  </ul>
+  <p>
+    그 외에도 얼굴 표정이 줄어들고, 말소리가 작아지거나 어눌해지는 변화가 생길 수 있습니다.
+  </p>
+
+  <h2>3. '파킨슨병'과 '파킨슨 증상', 무엇이 다른가요?</h2>
+  <p>
+    많은 분들이 이 두 용어를 헷갈려 하지만, 둘은 다른 의미를 가집니다.
+  </p>
+  <p>
+    반면 <strong>'파킨슨병'</strong>은 위와 같은 파킨슨 증상을 일으키는 여러 원인 중 가장 대표적인 질병의 이름입니다. 즉, '기침'의 원인이 감기, 폐렴 등 다양하듯이 '파킨슨 증상'도 파킨슨병 외에 다른 원인으로 생길 수 있습니다. <strong>파킨슨 증상이 있다고 해서 모두 파킨슨병은 아닌 것이죠.</strong>
+  </p>
+  <p>
+      <strong>운동 부족:</strong> 신체 활동량 감소로 인한 근육 사용 감소가 가장 큰 원인 중 하나입니다. <strong>적절한 운동과 영양 관리로 충분히 예방하고 개선할 수 있습니다.</strong>
+  </p>
+
+  <h2>4. 파킨슨 증상을 일으키는 다른 원인들</h2>
+  <p>
+      파킨슨병 외에도 비슷한 증상을 유발하는 다른 원인들이 있습니다.
+  </p>
+  
+  <h3>다른 신경퇴행성 질환</h3>
+  <p>파킨슨병과 유사하지만 다른 종류의 뇌 질환들이 원인일 수 있습니다.</p>
+  <ul>
+    <li>다계통위축 (Multiple system atrophy)</li>
+    <li>진행성 핵상마비 (Progressive supranuclear palsy)</li>
+    <li>피질기저핵 변성 (Corticobasal Degeneration)</li>
+    <li>루이체 치매 (Dementia with Lewy bodies)</li>
+  </ul>
+
+  <h3>이차성 파킨슨 증후군 (외부 요인)</h3>
+  <p>다른 외부 요인에 의해 증상이 나타나는 경우입니다.</p>
+  <ul>
+    <li><strong>약물:</strong> 특정 약물의 부작용으로 증상이 생길 수 있습니다.</li>
+    <li><strong>혈관 문제:</strong> 뇌졸중처럼 뇌혈관에 문제가 생겨 발생하기도 합니다.</li>
+    <li><strong>기타:</strong> 드물게 특정 독성 물질 노출이나 뇌압 문제로 발생할 수도 있습니다.</li>
+  </ul>
+</section>
+
+    <div id="footer-placeholder"></div>
+    <script>
+        fetch("../FEGhtml/footer.html") 
+          .then(res => res.text())
+          .then(data => {
+            document.getElementById("footer-placeholder").innerHTML = data;
+          });
+    </script>
+</body>
+</html>

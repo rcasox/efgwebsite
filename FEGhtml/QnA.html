@@ -1,0 +1,95 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>EFG - Q&A & 챗봇</title>
+    <link rel="stylesheet" href="../FEGcss/QnA.css">
+    <link rel="stylesheet" href="../FEGcss/header.css">
+    <link rel="stylesheet" href="../FEGcss/search.css">
+    <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+    
+    <!-- Firebase 설정 import -->
+    <script type="module" src="../FEGjs/firebase-config.js"></script>
+    <script type="module" src="../FEGjs/qna.js"></script>
+</head>
+<body>
+    <div class="qna-container">
+        <!-- 챗봇 섹션 -->
+        <div class="chatbot-section">
+            <div class="chatbot-header">
+                <div class="chatbot-avatar">
+                    <i class="fas fa-robot"></i>
+                </div>
+                <div class="chatbot-info">
+                    <h3>EFG 어시스턴트</h3>
+                    <p>재활 게임과 서비스에 대해 무엇이든 물어보세요!</p>
+                </div>
+            </div>
+            
+            <div class="chat-messages" id="chat-messages">
+                <div class="message bot-message">
+                    <div class="message-content">
+                        안녕하세요! EFG 재활 게임 센터 어시스턴트입니다. 🎮<br><br>
+                        어떤 도움이 필요하신가요?<br>
+                        • 게임 플레이 방법<br>
+                        • 계정 관리<br>
+                        • 커뮤니티 이용<br>
+                        • 기타 문의사항<br><br>
+                        자유롭게 질문해 주세요!
+                    </div>
+                    <div class="message-time">방금 전</div>
+                </div>
+            </div>
+            
+            <div class="chat-input-container">
+                <div class="quick-questions">
+                    <button class="quick-btn" onclick="askQuickQuestion('게임 플레이 방법')">게임 플레이 방법</button>
+                    <button class="quick-btn" onclick="askQuickQuestion('계정 관리')">계정 관리</button>
+                    <button class="quick-btn" onclick="askQuickQuestion('커뮤니티 이용')">커뮤니티 이용</button>
+                </div>
+                <div class="input-group">
+                    <input type="text" id="chat-input" placeholder="질문을 입력하세요..." maxlength="200">
+                    <button id="send-btn" onclick="sendMessage()">
+                        <i class="fas fa-paper-plane"></i>
+                    </button>
+                </div>
+            </div>
+        </div>
+
+        <!-- 문의 폼 섹션 -->
+        <div class="qna-form-section">
+            <h2><i class="fas fa-question-circle"></i> 직접 문의하기</h2>
+            <p>챗봇으로 해결되지 않는 문제가 있으시다면 직접 문의해 주세요.</p>
+            
+            <form id="qna-form" class="qna-form">
+                <div class="form-group">
+                    <label for="name">이름</label>
+                    <input type="text" id="name" required>
+                </div>
+                
+                <div class="form-group">
+                    <label for="email">이메일</label>
+                    <input type="email" id="email" required>
+                </div>
+                
+                <div class="form-group">
+                    <label for="subject">제목</label>
+                    <input type="text" id="subject" required>
+                </div>
+                
+                <div class="form-group">
+                    <label for="message">문의 내용</label>
+                    <textarea id="message" rows="5" required></textarea>
+                </div>
+                
+                <button type="submit" class="submit-btn">
+                    <span>문의 제출</span>
+                    <i class="fas fa-arrow-right"></i>
+                </button>
+            </form>
+        </div>
+    </div>
+</body>
+</html>

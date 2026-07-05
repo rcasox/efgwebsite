@@ -1,0 +1,232 @@
+<!-- EFG 커뮤니티 메인 페이지 -->
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate, max-age=0, private">
+  <meta http-equiv="Pragma" content="no-cache">
+  <meta http-equiv="Expires" content="0">
+  <meta http-equiv="Last-Modified" content="0">
+  <meta http-equiv="ETag" content="">
+  <meta name="robots" content="noindex, nofollow">
+  <title>EFG 커뮤니티</title>
+  
+  <link rel="stylesheet" href="../FEGcss/community.css">
+  <link rel="stylesheet" href="../FEGcss/header.css">
+  <link rel="stylesheet" href="../FEGcss/search.css">
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+
+
+
+  <script type="module" src="../FEGjs/firebase-config.js"></script>
+  <script type="module" src="../FEGjs/community.js"></script>
+  <script src="../FEGjs/search.js"></script>
+  
+  <script>
+  // 강력한 캐시 방지 시스템
+  function forceNoCache() {
+    const timestamp = Date.now();
+    const random = Math.random();
+    
+    // 모든 CSS 파일에 강제 버전 추가
+    const cssLinks = document.querySelectorAll('link[rel="stylesheet"]');
+    cssLinks.forEach(link => {
+      if (link.href.includes('../FEGcss/')) {
+        link.href = link.href.split('?')[0] + '?v=' + timestamp + '&r=' + random;
+        link.setAttribute('data-no-cache', 'true');
+      }
+    });
+    
+    // 모든 JS 파일에 강제 버전 추가
+    const jsScripts = document.querySelectorAll('script[src]');
+    jsScripts.forEach(script => {
+      if (script.src.includes('../FEGjs/')) {
+        script.src = script.src.split('?')[0] + '?v=' + timestamp + '&r=' + random;
+        script.setAttribute('data-no-cache', 'true');
+      }
+    });
+    
+    // 헤더 파일도 강제 새로고침
+    const headerScript = document.querySelector('script');
+    if (headerScript && headerScript.textContent.includes('fetch("header.html')) {
+      headerScript.textContent = headerScript.textContent.replace(
+        /fetch\("header\.html\?v=" \+ Date\.now\(\)/g,
+        'fetch("header.html?v=' + timestamp + '&r=' + random + '"'
+      );
+    }
+  }
+  
+  // 페이지 로드 시마다 강제 실행
+  document.addEventListener('DOMContentLoaded', forceNoCache);
+  window.addEventListener('load', forceNoCache);
+  
+  // 100ms마다 반복 실행 (강제 적용)
+  setInterval(forceNoCache, 100);
+  </script>
+</head>
+<body>
+<header>
+    <div id="header-placeholder"></div>
+    <script>
+        // 캐시 방지를 위한 타임스탬프 추가
+        const timestamp = new Date().getTime();
+        fetch(`header.html?v=${timestamp}`, {
+            cache: 'no-store',
+            headers: {
+                'Cache-Control': 'no-cache',
+                'Pragma': 'no-cache'
+            }
+        })
+          .then(res => res.text())
+          .then(data => {
+            document.getElementById("header-placeholder").innerHTML = data;
+            
+            // header 로드 후 이벤트 발생
+            window.dispatchEvent(new Event('headerLoaded'));
+            
+            // defer 스크립트가 로드되기를 기다린 후 초기화
+            setTimeout(() => {
+                if (typeof initHeaderEvents === 'function') {
+                    initHeaderEvents();
+                }
+            }, 100);
+        });
+    </script>
+    
+    <script src="../FEGjs/search.js" defer></script>
+    <script src="../FEGjs/header2.js" defer></script>
+</header>
+
+
+    
+
+  <section class="community-container" style="margin-top:60px">
+    <div class="community-header">
+      <h2 class="page-title">커뮤니티</h2>
+      <p class="page-subtitle">사용자들이 직접 경험한 재활 이야기와 의견을 나눠보세요.</p>
+    </div>
+
+    <!-- ✅ 검색 및 필터링 섹션 -->
+    <div class="search-filter-container">
+      <div class="search-box">
+        <input type="text" id="search-input" placeholder="게시글 검색...">
+        <button id="search-btn"><i class="fas fa-search"></i></button>
+      </div>
+      <div class="filter-options">
+        <select id="sort-by">
+          <option value="latest">최신순</option>
+          <option value="popular">인기순</option>
+          <option value="comments">댓글순</option>
+        </select>
+      </div>
+    </div>
+
+    <!-- ✅ 글 작성 버튼 -->
+    <div class="write-btn-container">
+      <button onclick="location.href='write.html'" class="write-btn">
+        <i class="fas fa-pen"></i> 새 글 작성하기
+      </button>
+    </div>
+
+    <!-- ✅ 게시글 피드 -->
+    <div id="post-list" class="post-list">
+      <!-- 게시글 로딩 표시 -->
+      <div id="loading-spinner" class="loading-spinner">
+        <i class="fas fa-spinner fa-spin"></i>
+      </div>
+    </div>
+
+    <!-- ✅ 페이지네이션 -->
+    <div class="pagination">
+      <button id="prev-page" class="page-btn"><i class="fas fa-chevron-left"></i></button>
+      <div id="page-numbers" class="page-numbers">
+        <!-- JS로 페이지 번호가 채워짐 -->
+      </div>
+      <button id="next-page" class="page-btn"><i class="fas fa-chevron-right"></i></button>
+    </div>
+  </section>
+
+  <link rel="stylesheet" href="../FEGcss/footer.css">
+  
+   <div id="footer-placeholder"></div>
+    <script>
+        fetch("../FEGhtml/footer.html") 
+          .then(res => res.text())
+          .then(data => {
+            document.getElementById("footer-placeholder").innerHTML = data;
+          });
+    </script>
+
+
+  <!-- ✅ 맨 위로 가기 버튼 -->
+  <button id="scroll-to-top" class="scroll-to-top">
+    <i class="fas fa-arrow-up"></i>
+  </button>
+
+  <script>
+  // Service Worker 등록 - 캐시 방지 모드
+  if ('serviceWorker' in navigator) {
+      // 기존 Service Worker 제거
+      navigator.serviceWorker.getRegistrations().then(function(registrations) {
+          for(let registration of registrations) {
+              registration.unregister();
+          }
+      }).catch(() => {
+          // 조용히 처리 (오류 무시)
+      });
+      
+      // 새로운 Service Worker 등록 (캐시 없음)
+      // FEGhtml/community.html에서 루트의 service-worker.js 참조
+      const swPath = '../../service-worker.js';
+      
+      // 파일 존재 여부 확인 후 등록
+      fetch(swPath, { method: 'HEAD' })
+          .then(response => {
+              if (response.ok) {
+                  return navigator.serviceWorker.register(swPath, {
+                      updateViaCache: 'none'
+                  });
+              } else {
+                  throw new Error('Service Worker 파일을 찾을 수 없습니다');
+              }
+          })
+          .then(registration => {
+              // 개발 환경에서만 로그 출력
+              if (window.location.hostname === 'localhost' || window.location.hostname === '127.0.0.1') {
+                  console.log('ServiceWorker 등록 성공 (캐시 없음):', registration.scope);
+              }
+              
+              // 강제 업데이트
+              registration.update();
+          })
+          .catch(err => {
+              // ServiceWorker 파일이 없어도 오류를 조용히 무시 (개발 환경에서 흔한 상황)
+              // 콘솔에 오류를 표시하지 않음
+          });
+  }
+  
+  // 페이지 로드 시마다 강제 새로고침
+  window.addEventListener('load', function() {
+      // 1초 후 자동 새로고침 (개발 모드에서만)
+      if (window.location.hostname === 'localhost' || window.location.hostname === '127.0.0.1') {
+          setTimeout(() => {
+              if (performance.navigation.type === 1) {
+                  // 일반 새로고침인 경우에만
+                  console.log('개발 모드: 자동 새로고침 방지');
+              }
+          }, 1000);
+      }
+  });
+  
+  // F5 키 감지하여 강제 새로고침
+  document.addEventListener('keydown', function(e) {
+      if (e.key === 'F5' || (e.ctrlKey && e.key === 'r')) {
+          e.preventDefault();
+          window.location.reload(true); // 강제 새로고침
+      }
+  });
+  </script>
+</body>
+</html>

@@ -1,0 +1,555 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>🎵 런지소닉 - 리듬 런지 게임</title>
+    <script src="https://cdn.jsdelivr.net/npm/@mediapipe/pose@0.5/pose.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/@mediapipe/camera_utils@0.3/camera_utils.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/@mediapipe/drawing_utils@0.3/drawing_utils.js"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;700;900&display=swap" rel="stylesheet">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Noto Sans KR', sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: #ffffff;
+            overflow: hidden;
+            height: 100vh;
+        }
+
+        /* 게임 컨테이너 */
+        .game-container {
+            position: relative;
+            width: 100vw;
+            height: 100vh;
+            background: linear-gradient(to bottom, #1a1a2e 0%, #16213e 50%, #0f3460 100%);
+            overflow: hidden;
+        }
+
+        /* 비디오 (우측 상단) */
+        .video-container {
+            position: absolute;
+            top: 20px;
+            right: 20px;
+            width: 200px;
+            height: 150px;
+            border: 3px solid #667eea;
+            border-radius: 15px;
+            overflow: hidden;
+            z-index: 100;
+            box-shadow: 0 5px 15px rgba(102, 126, 234, 0.3);
+        }
+
+        #video {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            transform: scaleX(-1);
+        }
+
+        /* 게임 UI */
+        .game-ui {
+            position: absolute;
+            top: 20px;
+            left: 20px;
+            z-index: 100;
+        }
+
+        .score-display {
+            font-size: 2rem;
+            font-weight: 900;
+            color: #667eea;
+            text-shadow: 2px 2px 4px rgba(0, 0, 0, 0.5);
+            margin-bottom: 10px;
+        }
+
+        .combo-display {
+            font-size: 1.5rem;
+            font-weight: 700;
+            color: #ffd700;
+            text-shadow: 2px 2px 4px rgba(0, 0, 0, 0.5);
+            margin-bottom: 10px;
+        }
+
+        .accuracy-display {
+            font-size: 1.2rem;
+            font-weight: 700;
+            color: #ffffff;
+            text-shadow: 2px 2px 4px rgba(0, 0, 0, 0.5);
+        }
+
+        /* 4레인 시스템 */
+        .lanes-container {
+            position: absolute;
+            bottom: 0;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 600px;
+            height: 100vh;
+            z-index: 10;
+        }
+
+        .lane {
+            position: absolute;
+            width: 140px;
+            height: 100%;
+            border-left: 2px solid rgba(255, 255, 255, 0.3);
+            border-right: 2px solid rgba(255, 255, 255, 0.3);
+        }
+
+        .lane:nth-child(1) { left: 0; background: linear-gradient(to bottom, rgba(255, 107, 157, 0.1), transparent); }
+        .lane:nth-child(2) { left: 150px; background: linear-gradient(to bottom, rgba(78, 205, 196, 0.1), transparent); }
+        .lane:nth-child(3) { left: 300px; background: linear-gradient(to bottom, rgba(78, 205, 196, 0.1), transparent); }
+        .lane:nth-child(4) { left: 450px; background: linear-gradient(to bottom, rgba(46, 213, 115, 0.1), transparent); }
+
+        /* 판정 라인 (도톰하게) */
+        .judgment-line {
+            position: absolute;
+            bottom: 100px;
+            left: 0;
+            width: 100%;
+            height: 30px; /* 4px → 30px로 도톰하게 */
+            background: linear-gradient(90deg, 
+                rgba(102, 126, 234, 0.8) 0%, 
+                rgba(118, 75, 162, 0.9) 25%,
+                rgba(255, 255, 255, 0.9) 50%,
+                rgba(118, 75, 162, 0.9) 75%,
+                rgba(102, 126, 234, 0.8) 100%
+            );
+            border: 2px solid #ffffff;
+            border-radius: 15px;
+            box-shadow: 
+                0 0 25px rgba(102, 126, 234, 0.8),
+                inset 0 0 15px rgba(255, 255, 255, 0.3);
+            z-index: 15;
+        }
+
+        /* 노트 */
+        .note {
+            position: absolute;
+            width: 120px;
+            height: 20px;
+            border-radius: 10px;
+            border: 2px solid #ffffff;
+            z-index: 12;
+            animation: notefall linear;
+            box-shadow: 0 0 15px rgba(255, 255, 255, 0.5);
+        }
+        
+        /* 노트가 판정 라인에 닿을 때 강조 효과 */
+        .note.hit-zone {
+            transform: scale(1.2);
+            box-shadow: 0 0 25px rgba(255, 255, 255, 0.8);
+            border: 3px solid #ffd700;
+        }
+
+        .note.left { background: linear-gradient(45deg, #ff6b9d, #ff4757); }
+        .note.left-forward { background: linear-gradient(45deg, #4ecdc4, #44a08d); }
+        .note.right-forward { background: linear-gradient(45deg, #4ecdc4, #44a08d); }
+        .note.right { background: linear-gradient(45deg, #2ed573, #27ae60); }
+
+        @keyframes notefall {
+            0% { transform: translateY(-100vh); }
+            100% { transform: translateY(100vh); }
+        }
+
+        /* 판정 텍스트 */
+        .judgment-text {
+            position: absolute;
+            bottom: 200px;
+            left: 50%;
+            transform: translateX(-50%);
+            font-size: 3rem;
+            font-weight: 900;
+            text-shadow: 2px 2px 4px rgba(0, 0, 0, 0.8);
+            z-index: 20;
+            animation: judgmentFade 1s ease-out;
+        }
+
+        .judgment-perfect { color: #ffd700; }
+        .judgment-good { color: #4ecdc4; }
+        .judgment-miss { color: #ff4757; }
+
+        @keyframes judgmentFade {
+            0% { opacity: 1; transform: translateX(-50%) scale(1.2); }
+            100% { opacity: 0; transform: translateX(-50%) scale(0.8); }
+        }
+
+        /* 화면 진동 효과 */
+        .screen-shake {
+            animation: screenShake 0.3s ease-out;
+        }
+
+        @keyframes screenShake {
+            0%, 100% { transform: translateX(0); }
+            10% { transform: translateX(-2px); }
+            20% { transform: translateX(2px); }
+            30% { transform: translateX(-2px); }
+            40% { transform: translateX(2px); }
+            50% { transform: translateX(-1px); }
+            60% { transform: translateX(1px); }
+            70% { transform: translateX(-1px); }
+            80% { transform: translateX(1px); }
+            90% { transform: translateX(-1px); }
+        }
+
+        /* 런지 상태 표시 */
+        .lunge-indicator {
+            position: absolute;
+            bottom: 20px;
+            left: 20px;
+            background: rgba(0, 0, 0, 0.7);
+            padding: 15px 25px;
+            border-radius: 15px;
+            border: 2px solid #667eea;
+            z-index: 100;
+        }
+
+        .lunge-status {
+            font-size: 1.2rem;
+            font-weight: 700;
+            color: #667eea;
+        }
+
+        /* 레인 라벨 */
+        .lane-labels {
+            position: absolute;
+            bottom: 50px;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 600px;
+            display: flex;
+            z-index: 20;
+        }
+
+        .lane-label {
+            width: 140px;
+            text-align: center;
+            font-size: 1.2rem;
+            font-weight: 700;
+            color: rgba(255, 255, 255, 0.8);
+            margin-right: 10px;
+        }
+
+        /* 시작 화면 */
+        .start-screen {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.7);
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            z-index: 100;
+        }
+
+        .start-content {
+            text-align: center;
+        }
+
+        .start-title {
+            font-size: 3rem;
+            font-weight: 900;
+            color: #667eea;
+            margin-bottom: 20px;
+        }
+
+        .start-instructions {
+            font-size: 1.2rem;
+            color: #ffffff;
+            margin-bottom: 30px;
+            line-height: 1.6;
+        }
+
+        .start-button {
+            padding: 20px 60px;
+            font-size: 1.5em;
+            background: linear-gradient(45deg, #667eea, #764ba2);
+            border: none;
+            border-radius: 50px;
+            color: white;
+            cursor: pointer;
+            transition: all 0.3s;
+            text-shadow: 0 0 5px rgba(0, 0, 0, 0.3);
+        }
+
+        .start-button:hover {
+            transform: scale(1.1);
+            box-shadow: 0 0 30px rgba(102, 126, 234, 0.7);
+        }
+
+        /* 가이드 화면 */
+        #guideScreen {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100vh;
+            background: rgba(0, 0, 0, 0.95);
+            display: none;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            z-index: 1000;
+            opacity: 0;
+            transition: opacity 0.5s ease;
+        }
+
+        .guide-content {
+            max-width: 1000px;
+            width: 90%;
+            text-align: center;
+            background: rgba(0, 0, 0, 0.8);
+            padding: 40px;
+            border-radius: 20px;
+            border: 2px solid rgba(102, 126, 234, 0.3);
+            backdrop-filter: blur(10px);
+            max-height: 80vh;
+            overflow-y: auto;
+        }
+
+        .guide-content::-webkit-scrollbar {
+            width: 10px;
+        }
+
+        .guide-content::-webkit-scrollbar-track {
+            background: rgba(102, 126, 234, 0.1);
+            border-radius: 5px;
+        }
+
+        .guide-content::-webkit-scrollbar-thumb {
+            background: rgba(102, 126, 234, 0.3);
+            border-radius: 5px;
+        }
+
+        .guide-content::-webkit-scrollbar-thumb:hover {
+            background: rgba(102, 126, 234, 0.5);
+        }
+
+        .guide-title {
+            font-size: 2.5em;
+            color: #667eea;
+            margin-bottom: 30px;
+            text-shadow: 0 0 20px rgba(102, 126, 234, 0.5);
+        }
+
+        .guide-step {
+            margin: 20px 0;
+            font-size: 1.1em;
+            color: #fff;
+            line-height: 1.8;
+            text-align: left;
+            padding: 20px;
+            background: rgba(102, 126, 234, 0.1);
+            border-radius: 15px;
+            border: 1px solid rgba(102, 126, 234, 0.2);
+        }
+
+        .guide-step strong {
+            color: #667eea;
+            font-size: 1.2em;
+            display: block;
+            margin-bottom: 10px;
+        }
+
+        /* 게임 오버 화면 */
+        .game-over {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.8);
+            display: none;
+            justify-content: center;
+            align-items: center;
+            z-index: 1000;
+        }
+
+        .game-over-content {
+            background: linear-gradient(145deg, rgba(255, 255, 255, 0.1), rgba(255, 255, 255, 0.05));
+            border: 2px solid #667eea;
+            border-radius: 20px;
+            padding: 40px;
+            text-align: center;
+            backdrop-filter: blur(10px);
+        }
+
+        .game-over-title {
+            font-size: 3rem;
+            font-weight: 900;
+            color: #667eea;
+            margin-bottom: 20px;
+        }
+
+        .final-stats {
+            font-size: 1.5rem;
+            color: #ffffff;
+            margin-bottom: 30px;
+        }
+
+        .restart-button {
+            background: linear-gradient(45deg, #667eea, #764ba2);
+            color: white;
+            border: none;
+            padding: 15px 30px;
+            border-radius: 25px;
+            font-size: 1.2rem;
+            font-weight: 700;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            margin-right: 15px;
+        }
+
+        .restart-button:hover {
+            transform: scale(1.05);
+            box-shadow: 0 5px 15px rgba(102, 126, 234, 0.4);
+        }
+
+        /* 음악 진행 바 */
+        .music-progress {
+            position: absolute;
+            top: 10px;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 400px;
+            height: 6px;
+            background: rgba(255, 255, 255, 0.2);
+            border-radius: 3px;
+            z-index: 100;
+        }
+
+        .progress-bar {
+            height: 100%;
+            background: linear-gradient(90deg, #667eea, #764ba2);
+            border-radius: 3px;
+            width: 0%;
+            transition: width 0.1s ease;
+        }
+
+        /* 이펙트 */
+        .hit-effect {
+            position: absolute;
+            width: 100px;
+            height: 100px;
+            border-radius: 50%;
+            background: radial-gradient(circle, rgba(255, 255, 255, 0.8), transparent);
+            animation: hitExpand 0.3s ease-out;
+            z-index: 25;
+        }
+
+        @keyframes hitExpand {
+            0% { transform: scale(0); opacity: 1; }
+            100% { transform: scale(2); opacity: 0; }
+        }
+    </style>
+</head>
+<body>
+    <div class="game-container" id="gameContainer">
+        <!-- 비디오 (우측 상단) -->
+        <div class="video-container">
+            <video id="video" autoplay muted playsinline></video>
+        </div>
+
+        <!-- 게임 UI -->
+        <div class="game-ui">
+            <div class="score-display" id="scoreDisplay">점수: 0</div>
+            <div class="combo-display" id="comboDisplay">콤보: 0</div>
+            <div class="accuracy-display" id="accuracyDisplay">정확도: 100%</div>
+        </div>
+
+        <!-- 음악 진행 바 -->
+        <div class="music-progress">
+            <div class="progress-bar" id="progressBar"></div>
+        </div>
+
+        <!-- 4레인 시스템 -->
+        <div class="lanes-container">
+            <div class="lane" data-lane="0"></div>
+            <div class="lane" data-lane="1"></div>
+            <div class="lane" data-lane="2"></div>
+            <div class="lane" data-lane="3"></div>
+            
+            <!-- 판정 라인 -->
+            <div class="judgment-line"></div>
+        </div>
+
+        <!-- 레인 라벨 -->
+        <div class="lane-labels">
+            <div class="lane-label">왼손 들기</div>
+            <div class="lane-label">왼발 런지</div>
+            <div class="lane-label">오른발 런지</div>
+            <div class="lane-label">오른손 들기</div>
+        </div>
+
+        <!-- 런지 상태 표시 -->
+        <div class="lunge-indicator">
+            <div class="lunge-status" id="lungeStatus">중앙 대기</div>
+        </div>
+
+        <!-- 시작 화면 -->
+        <div class="start-screen" id="startScreen">
+            <div class="start-content">
+                <h1 class="start-title">🎵 런지소닉</h1>
+                <div class="start-instructions">
+                    리듬에 맞춰 즐겁게 운동하세요!
+                </div>
+                <button class="start-button" id="showGuideBtn">게임 시작하기</button>
+            </div>
+        </div>
+
+        <!-- 가이드 화면 -->
+        <div id="guideScreen">
+            <div class="guide-content">
+                <h2 class="guide-title">🎮 게임 가이드</h2>
+                
+                <div class="guide-step">
+                    <strong>📱 카메라 설정</strong>
+                    카메라 권한을 허용하고 전신이 잘 보이도록 위치를 조정하세요.
+                </div>
+                
+                <div class="guide-step">
+                    <strong>🎵 게임 방법</strong>
+                    노트가 천천히 내려올 때 리듬에 맞춰 동작을 하세요!<br><br>
+                    <strong>4가지 동작:</strong><br>
+                    ✋ 왼손 들기 | 🦵 왼발 런지 | 🦵 오른발 런지 | ✋ 오른손 들기
+                </div>
+                
+                <div class="guide-step">
+                    <strong>⚠️ 안전 수칙</strong>
+                    • 무리하지 마세요<br>
+                    • 균형을 잃으면 즉시 중단하세요<br>
+                    • 천천히, 안전하게 움직이세요
+                </div>
+            </div>
+            
+            <button class="start-button" id="startGameBtn">이해했습니다! 게임 시작</button>
+        </div>
+
+        <!-- 게임 오버 화면 -->
+        <div class="game-over" id="gameOver">
+            <div class="game-over-content">
+                <h2 class="game-over-title">🎵 게임 완료!</h2>
+                <div class="final-stats" id="finalStats">
+                    최종 점수: 0<br>
+                    최대 콤보: 0<br>
+                    정확도: 100%
+                </div>
+                <button class="restart-button" onclick="restartGame()">다시 시작</button>
+                <button class="restart-button" onclick="goHome()">메인으로</button>
+            </div>
+        </div>
+    </div>
+
+    <script src="../sargamejs/런지소닉.js"></script>
+</body>
+</html>

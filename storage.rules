@@ -1,0 +1,112 @@
+rules_version = '2';
+service firebase.storage {
+  match /b/{bucket}/o {
+    // 사용자 프로필 이미지
+    match /users/{userId}/profile/{allPaths=**} {
+      // 본인 또는 인증된 사용자만 읽기 가능
+      allow read: if request.auth != null;
+      // 본인만 업로드 가능
+      allow write: if request.auth != null && request.auth.uid == userId
+        && request.resource.size < 5 * 1024 * 1024  // 5MB 제한
+        && request.resource.contentType.matches('image/.*');
+      // 본인만 삭제 가능
+      allow delete: if request.auth != null && request.auth.uid == userId;
+    }
+    
+    // 후기 이미지 업로드
+    // 경로 형식: reviews/{userId}/{filename} (userId 경로만 허용)
+    match /reviews/{userId}/{allPaths=**} {
+      // 누구나 읽기 가능
+      allow read: if true;
+      // 인증된 사용자만 업로드 가능, 본인 폴더에만 업로드 가능
+      allow write: if request.auth != null 
+        && request.auth.uid == userId  // 본인 폴더에만 업로드 가능
+        && request.resource.size < 10 * 1024 * 1024  // 10MB 제한
+        && request.resource.contentType.matches('image/.*');
+      // 본인 폴더에 있는 파일만 삭제 가능
+      allow delete: if request.auth != null 
+        && request.auth.uid == userId;
+    }
+    
+    // 게임 스크린샷/기록
+    match /gameRecords/{userId}/{allPaths=**} {
+      // 본인 또는 인증된 사용자만 읽기 가능
+      allow read: if request.auth != null;
+      // 본인만 업로드 가능
+      allow write: if request.auth != null && request.auth.uid == userId
+        && request.resource.size < 10 * 1024 * 1024  // 10MB 제한
+        && request.resource.contentType.matches('image/.*');
+      // 본인만 삭제 가능
+      allow delete: if request.auth != null && request.auth.uid == userId;
+    }
+    
+    // 커뮤니티 게시글 첨부 이미지
+    // 경로 형식: posts/{userId}/{filename} (userId 경로만 허용)
+    match /posts/{userId}/{allPaths=**} {
+      // 인증된 사용자만 읽기 가능
+      allow read: if request.auth != null;
+      // 인증된 사용자만 업로드 가능, 본인 폴더에만 업로드 가능
+      allow write: if request.auth != null 
+        && request.auth.uid == userId  // 본인 폴더에만 업로드 가능
+        && request.resource.size < 10 * 1024 * 1024  // 10MB 제한
+        && request.resource.contentType.matches('image/.*');
+      // 본인 폴더에 있는 파일만 삭제 가능
+      allow delete: if request.auth != null 
+        && request.auth.uid == userId;
+    }
+    
+    // 관리자 확인 함수 (Firestore와 동일한 로직)
+    function isAdmin() {
+      return request.auth != null && (
+        (request.auth.token.admin != null && request.auth.token.admin == true) ||
+        (request.auth.token.email != null && request.auth.token.email == 'efg_korea@naver.com')
+      );
+    }
+    
+    // 뉴스 이미지 (관리자 전용)
+    match /news/{allPaths=**} {
+      // 누구나 읽기 가능 (공개 콘텐츠)
+      allow read: if true;
+      // 관리자만 업로드 가능 (Custom Claims 또는 이메일 체크)
+      allow write: if isAdmin()
+        && request.resource.size < 10 * 1024 * 1024  // 10MB 제한
+        && request.resource.contentType.matches('image/.*');  // 이미지만 허용
+      // 관리자만 삭제 가능
+      allow delete: if isAdmin();
+    }
+    
+    // 임상 활동 이미지 (관리자 전용)
+    match /clinicalActivities/{allPaths=**} {
+      // 누구나 읽기 가능 (공개 콘텐츠)
+      allow read: if true;
+      // 관리자만 업로드 가능
+      allow write: if isAdmin()
+        && request.resource.size < 10 * 1024 * 1024  // 10MB 제한
+        && request.resource.contentType.matches('image/.*');  // 이미지만 허용
+      // 관리자만 삭제 가능
+      allow delete: if isAdmin();
+    }
+    
+    // 치료사 등록 요청 파일 (인증된 사용자만 업로드 가능)
+    // 경로 형식: healerRequests/{userId}/{filename} (userId 경로 강제)
+    match /healerRequests/{userId}/{allPaths=**} {
+      // 누구나 읽기 가능 (업로드 후 URL 확인을 위해)
+      allow read: if true;
+      // 인증된 사용자만 업로드 가능, 본인 폴더에만 업로드 가능
+      // 보안: 파일명에 타임스탬프 포함 권장, 정기적인 정리 필요
+      allow write: if request.auth != null 
+        && request.auth.uid == userId  // 본인 폴더에만 업로드 가능
+        && request.resource.size < 10 * 1024 * 1024  // 10MB 제한
+        && request.resource.contentType.matches('(image/.*|application/pdf)');  // 이미지 및 PDF만 허용 (실행 파일 차단)
+      // 본인 또는 관리자만 삭제 가능
+      allow delete: if request.auth != null 
+        && (request.auth.uid == userId || isAdmin());
+    }
+    
+    // 기본 규칙: 정의되지 않은 모든 경로는 접근 거부
+    // 명시적으로 정의된 경로만 허용
+    match /{allPaths=**} {
+      allow read, write, delete: if false;
+    }
+  }
+}

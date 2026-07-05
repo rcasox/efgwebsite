@@ -1,0 +1,118 @@
+:root {
+    /* 다크 테마 (기본) */
+    --bg-primary: #1a1a2e;
+    --bg-secondary: #16213e;
+    --bg-card: rgba(255, 255, 255, 0.05);
+    --text-primary: #ffffff;
+    --text-secondary: #8a8aa3;
+    --accent-primary: #4facfe;
+    --accent-secondary: #00f2fe;
+    --border-color: rgba(255, 255, 255, 0.1);
+    --shadow-color: rgba(0, 0, 0, 0.2);
+    --card-hover: rgba(255, 255, 255, 0.1);
+}
+
+/* 라이트 테마 */
+[data-theme="light"] {
+    --bg-primary: #f5f7fa;
+    --bg-secondary: #ffffff;
+    --bg-card: #ffffff;
+    --text-primary: #2d3748;
+    --text-secondary: #4a5568;
+    --accent-primary: #3182ce;
+    --accent-secondary: #4299e1;
+    --border-color: rgba(0, 0, 0, 0.1);
+    --shadow-color: rgba(0, 0, 0, 0.1);
+    --card-hover: rgba(0, 0, 0, 0.05);
+}
+
+/* 고대비 테마 */
+[data-theme="high-contrast"] {
+    --bg-primary: #000000;
+    --bg-secondary: #1a1a1a;
+    --bg-card: #000000;
+    --text-primary: #ffffff;
+    --text-secondary: #ffffff;
+    --accent-primary: #ffff00;
+    --accent-secondary: #00ff00;
+    --border-color: #ffffff;
+    --shadow-color: rgba(255, 255, 255, 0.3);
+    --card-hover: #333333;
+}
+
+/* 기본 스타일 테마 적용 */
+body {
+    background: linear-gradient(135deg, var(--bg-primary) 0%, var(--bg-secondary) 100%);
+    color: var(--text-primary);
+}
+
+.game-card {
+    background: var(--bg-card);
+    border: 1px solid var(--border-color);
+    box-shadow: 0 5px 15px var(--shadow-color);
+}
+
+.game-card:hover {
+    background: var(--card-hover);
+}
+
+.game-info h2 {
+    color: var(--text-primary);
+}
+
+.game-description {
+    color: var(--text-secondary);
+}
+
+.effect-tag {
+    background: rgba(var(--accent-primary-rgb), 0.2);
+    color: var(--accent-primary);
+}
+
+.play-button {
+    background: linear-gradient(45deg, var(--accent-primary) 0%, var(--accent-secondary) 100%);
+    color: var(--text-primary);
+}
+
+.tag-button {
+    background: var(--bg-card);
+    color: var(--text-secondary);
+    border: 1px solid var(--border-color);
+}
+
+.tag-button.active {
+    background: linear-gradient(45deg, var(--accent-primary) 0%, var(--accent-secondary) 100%);
+    color: var(--text-primary);
+}
+
+/* 접근성 관련 스타일 */
+:focus {
+    outline: 3px solid var(--accent-primary);
+    outline-offset: 2px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+    * {
+        animation: none !important;
+        transition: none !important;
+    }
+}
+
+/* 키보드 네비게이션을 위한 포커스 표시 */
+.game-card:focus-within {
+    outline: 3px solid var(--accent-primary);
+    outline-offset: 2px;
+}
+
+/* 고대비 모드 대응 */
+@media (prefers-contrast: high) {
+    :root {
+        --bg-primary: #000000;
+        --bg-secondary: #000000;
+        --text-primary: #ffffff;
+        --text-secondary: #ffffff;
+        --accent-primary: #ffff00;
+        --accent-secondary: #ffff00;
+        --border-color: #ffffff;
+    }
+} 

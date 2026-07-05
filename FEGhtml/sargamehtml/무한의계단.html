@@ -1,0 +1,614 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>🏔️ 무한의 계단 - 월드 스크롤 게임</title>
+    <script src="https://cdn.jsdelivr.net/npm/@mediapipe/pose@0.5/pose.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/@mediapipe/camera_utils@0.3/camera_utils.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/@mediapipe/drawing_utils@0.3/drawing_utils.js"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;700;900&display=swap" rel="stylesheet">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Noto Sans KR', sans-serif;
+            background: #000;
+            color: #ffffff;
+            overflow: hidden;
+            height: 100vh;
+        }
+
+        /* 게임 컨테이너 */
+        .game-container {
+            position: relative;
+            width: 100vw;
+            height: 100vh;
+            overflow: hidden;
+        }
+
+        /* 카메라 배경 (그라데이션 불투명도) */
+        .camera-background {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            transform: scaleX(-1);
+            z-index: 1;
+        }
+
+        /* 카메라 그라데이션 마스크 */
+        .camera-gradient {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(to right,
+                rgba(0, 0, 0, 0.8) 0%,         /* 왼쪽 끝: 80% 불투명 */
+                rgba(0, 0, 0, 0.6) 20%,        /* 20% 지점: 60% 불투명 */
+                rgba(0, 0, 0, 0.2) 40%,        /* 40% 지점: 20% 불투명 */
+                rgba(0, 0, 0, 0.05) 50%,       /* 중앙: 5% 불투명 (플레이어 영역) */
+                rgba(0, 0, 0, 0.2) 60%,        /* 60% 지점: 20% 불투명 */
+                rgba(0, 0, 0, 0.6) 80%,        /* 80% 지점: 60% 불투명 */
+                rgba(0, 0, 0, 0.8) 100%        /* 오른쪽 끝: 80% 불투명 */
+            );
+            z-index: 2;
+            pointer-events: none;
+        }
+
+        /* 배경 이미지 (계단배경.png) */
+        .background-image {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: url('../image/계단배경.png');
+            background-size: cover;
+            background-position: center;
+            background-repeat: no-repeat;
+            opacity: 0.5;
+            z-index: 2;
+        }
+
+
+
+        /* 월드 컨테이너 - 모든 계단과 배경을 포함 */
+        .world-container {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            z-index: 10;
+            /* === [4] GPU 성능 향상: will-change 적용 === */
+            will-change: transform;
+        }
+
+        /* 배경 레이어들 (패럴랙스) */
+        .bg-layer {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 200%;
+            height: 100%;
+            z-index: 5;
+        }
+
+        .bg-far {
+            background: linear-gradient(180deg, 
+                #1a1a2e 0%, 
+                #16213e 30%,
+                #0f3460 70%,
+                #2c3e50 100%
+            );
+            z-index: 5;
+        }
+
+        .bg-near {
+            background: linear-gradient(180deg, 
+                #2c3e50 0%, 
+                #34495e 30%,
+                #5d6d7e 70%,
+                #7f8c8d 100%
+            );
+            z-index: 7;
+        }
+
+        /* 계단 타일 */
+        .stair-tile {
+            position: absolute;
+            width: 160px;  /* 2.5배 */
+            height: 64px;  /* 1배 */
+            background: url('../image/brick.png');
+            background-size: cover;
+            background-position: center;
+            background-repeat: no-repeat;
+            border: 2px solid #444;
+            border-radius: 8px;
+            box-shadow: 
+                0 0 15px rgba(0, 0, 0, 0.3),
+                inset 0 0 10px rgba(255, 255, 255, 0.1);
+            z-index: 15;
+        }
+
+        /* 플레이어 캐릭터 (화면 고정) */
+        .player-character {
+            position: absolute;
+            bottom: 64px; /* 계단 높이(64px)에 맞춤 */
+            left: 50%;
+            transform: translateX(-50%);
+            width: 120px; /* 계단(160px)보다 작게 */
+            height: 180px; /* 비율 유지 (2:3) */
+            background: linear-gradient(45deg, #4ECDC4, #44A08D);
+            border-radius: 20px 20px 0 0;
+            border: 3px solid #ffffff;
+            z-index: 20;
+            overflow: hidden;
+            box-shadow: 0 0 20px rgba(78, 205, 196, 0.6);
+            transition: transform 0.2s ease-out;
+            /* === [4] GPU 성능 향상: will-change 적용 === */
+            will-change: transform;
+        }
+
+        .player-video {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            transform: scaleX(-1);
+        }
+
+        /* 플레이어 애니메이션 */
+        .player-character.jumping {
+            transform: translateX(-50%) translateY(-8px);
+        }
+
+        .player-character.shaking {
+            animation: shake 0.3s ease-in-out;
+        }
+
+        @keyframes shake {
+            0%, 100% { transform: translateX(-50%) translateX(0); }
+            25% { transform: translateX(-50%) translateX(-2px); }
+            75% { transform: translateX(-50%) translateX(2px); }
+        }
+
+        /* 게임 UI */
+        .game-ui {
+            position: absolute;
+            top: 20px;
+            left: 20px;
+            z-index: 100;
+            background: rgba(0, 0, 0, 0.7);
+            padding: 15px 25px;
+            border-radius: 15px;
+            border: 2px solid #4ECDC4;
+        }
+
+        /* 타이머 게이지 */
+        .timer-gauge {
+            position: absolute;
+            top: 20px;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 300px;
+            height: 20px;
+            background: rgba(0, 0, 0, 0.5);
+            border: 2px solid #fff;
+            border-radius: 10px;
+            overflow: hidden;
+            z-index: 100;
+        }
+
+        .timer-bar {
+            height: 100%;
+            background: #44ff44;
+            width: 100%;
+            transition: width 0.1s ease, background-color 0.1s ease;
+            /* === [4] GPU 성능 향상: will-change 적용 === */
+            will-change: width;
+        }
+
+        .score-display {
+            font-size: 2rem;
+            font-weight: 900;
+            color: #4ECDC4;
+            text-shadow: 2px 2px 4px rgba(0, 0, 0, 0.8);
+            margin-bottom: 10px;
+        }
+
+        .combo-display {
+            font-size: 1.5rem;
+            font-weight: 700;
+            color: #ffd700;
+            text-shadow: 2px 2px 4px rgba(0, 0, 0, 0.8);
+            margin-bottom: 10px;
+        }
+
+        .direction-display {
+            font-size: 1.2rem;
+            font-weight: 700;
+            color: #ffffff;
+            text-shadow: 2px 2px 4px rgba(0, 0, 0, 0.8);
+        }
+
+        /* 방향 표시기 */
+        .direction-indicator {
+            position: absolute;
+            bottom: 280px; /* 플레이어 크기에 맞춰 조정 */
+            left: 50%;
+            transform: translateX(-50%);
+            font-size: 4rem;
+            font-weight: 900;
+            color: #4ECDC4;
+            text-shadow: 2px 2px 4px rgba(0, 0, 0, 0.8);
+            z-index: 25;
+            animation: directionPulse 1s ease-in-out infinite;
+        }
+
+        @keyframes directionPulse {
+            0%, 100% { transform: translateX(-50%) scale(1); }
+            50% { transform: translateX(-50%) scale(1.1); }
+        }
+
+        /* 파티클 효과 */
+        .particle {
+            position: absolute;
+            pointer-events: none;
+            z-index: 100;
+        }
+
+        .squat-particle {
+            width: 8px;
+            height: 8px;
+            background: radial-gradient(circle, #4ECDC4, #44A08D);
+            border-radius: 50%;
+            animation: squatParticle 1.5s ease-out forwards;
+        }
+
+        .direction-particle {
+            width: 12px;
+            height: 12px;
+            background: radial-gradient(circle, #FF6B6B, #FF8E53);
+            border-radius: 50%;
+            animation: directionParticle 2s ease-out forwards;
+        }
+
+        @keyframes squatParticle {
+            0% {
+                transform: translateY(0) scale(1);
+                opacity: 1;
+            }
+            100% {
+                transform: translateY(-100px) scale(0.3);
+                opacity: 0;
+            }
+        }
+
+        @keyframes directionParticle {
+            0% {
+                transform: translateY(0) scale(1);
+                opacity: 1;
+            }
+            50% {
+                transform: translateY(-50px) scale(1.2);
+                opacity: 0.8;
+            }
+            100% {
+                transform: translateY(-150px) scale(0.2);
+                opacity: 0;
+            }
+        }
+
+        /* 플레이어 빛나는 효과 */
+        .player-glow {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            border: 4px solid #FFD700;
+            border-radius: 15px;
+            box-shadow: 
+                0 0 20px #FFD700,
+                0 0 40px #FFD700,
+                0 0 60px #FFD700,
+                inset 0 0 20px rgba(255, 215, 0, 0.3);
+            animation: playerGlow 2s ease-in-out infinite;
+            pointer-events: none;
+            z-index: 50;
+        }
+
+        @keyframes playerGlow {
+            0%, 100% {
+                box-shadow: 
+                    0 0 20px #FFD700,
+                    0 0 40px #FFD700,
+                    0 0 60px #FFD700,
+                    inset 0 0 20px rgba(255, 215, 0, 0.3);
+                transform: scale(1);
+            }
+            50% {
+                box-shadow: 
+                    0 0 30px #FFD700,
+                    0 0 60px #FFD700,
+                    0 0 90px #FFD700,
+                    inset 0 0 30px rgba(255, 215, 0, 0.5);
+                transform: scale(1.05);
+            }
+        }
+
+        /* 노란 파티클 (30점 연속 성공) */
+        .gold-particle {
+            width: 10px;
+            height: 10px;
+            background: radial-gradient(circle, #FFD700, #FFA500);
+            border-radius: 50%;
+            animation: goldParticle 3s ease-out forwards;
+        }
+
+        @keyframes goldParticle {
+            0% {
+                transform: translateY(0) scale(1);
+                opacity: 1;
+            }
+            30% {
+                transform: translateY(-30px) scale(1.3);
+                opacity: 0.9;
+            }
+            70% {
+                transform: translateY(-80px) scale(0.8);
+                opacity: 0.6;
+            }
+            100% {
+                transform: translateY(-120px) scale(0.3);
+                opacity: 0;
+            }
+        }
+
+        /* 시작 화면 */
+        .start-screen {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.8);
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            z-index: 1000;
+        }
+
+        .start-content {
+            text-align: center;
+            background: rgba(0, 0, 0, 0.7);
+            padding: 40px;
+            border-radius: 20px;
+            border: 2px solid #4ECDC4;
+        }
+
+        .start-title {
+            font-size: 3rem;
+            font-weight: 900;
+            color: #4ECDC4;
+            margin-bottom: 20px;
+            text-shadow: 2px 2px 4px rgba(0, 0, 0, 0.8);
+        }
+
+        .start-instructions {
+            font-size: 1.2rem;
+            color: #ffffff;
+            margin-bottom: 30px;
+            line-height: 1.6;
+        }
+
+        .start-button {
+            padding: 20px 60px;
+            font-size: 1.5em;
+            background: linear-gradient(45deg, #4ECDC4, #44A08D);
+            border: none;
+            border-radius: 50px;
+            color: white;
+            cursor: pointer;
+            transition: all 0.3s;
+            text-shadow: 0 0 5px rgba(0, 0, 0, 0.3);
+            font-weight: 700;
+        }
+
+        .start-button:hover {
+            transform: scale(1.1);
+            box-shadow: 0 0 30px rgba(78, 205, 196, 0.7);
+        }
+
+        /* 게임 오버 화면 */
+        .game-over {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.8);
+            display: none;
+            justify-content: center;
+            align-items: center;
+            z-index: 1000;
+        }
+
+        .game-over-content {
+            background: rgba(0, 0, 0, 0.8);
+            border: 2px solid #ff6b6b;
+            border-radius: 20px;
+            padding: 40px;
+            text-align: center;
+        }
+
+        .game-over-title {
+            font-size: 3rem;
+            font-weight: 900;
+            color: #ff6b6b;
+            margin-bottom: 20px;
+            text-shadow: 2px 2px 4px rgba(0, 0, 0, 0.8);
+        }
+
+        .final-stats {
+            font-size: 1.5rem;
+            color: #ffffff;
+            margin-bottom: 30px;
+        }
+
+        .restart-button {
+            background: linear-gradient(45deg, #4ECDC4, #44A08D);
+            color: white;
+            border: none;
+            padding: 15px 30px;
+            border-radius: 25px;
+            font-size: 1.2rem;
+            font-weight: 700;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            margin-right: 15px;
+        }
+
+        .restart-button:hover {
+            transform: scale(1.05);
+            box-shadow: 0 5px 15px rgba(78, 205, 196, 0.4);
+        }
+
+        /* 스쿼트 이펙트 */
+        .squat-effect {
+            position: absolute;
+            width: 150px;
+            height: 150px;
+            border-radius: 50%;
+            background: radial-gradient(circle, rgba(78, 205, 196, 0.8), transparent);
+            animation: squatExpand 0.5s ease-out;
+            z-index: 25;
+        }
+
+        @keyframes squatExpand {
+            0% { transform: scale(0); opacity: 1; }
+            100% { transform: scale(2); opacity: 0; }
+        }
+
+        /* 스쿼트 텍스트 */
+        .squat-text {
+            position: absolute;
+            bottom: 280px; /* 플레이어 크기에 맞춰 조정 */
+            left: 50%;
+            transform: translateX(-50%);
+            font-size: 3rem;
+            font-weight: 900;
+            color: #4ECDC4;
+            text-shadow: 2px 2px 4px rgba(0, 0, 0, 0.8);
+            z-index: 20;
+            animation: squatFade 1s ease-out;
+        }
+
+        @keyframes squatFade {
+            0% { opacity: 1; transform: translateX(-50%) scale(1.2); }
+            100% { opacity: 0; transform: translateX(-50%) scale(0.8); }
+        }
+
+        /* 키보드 테스트 UI */
+        .keyboard-test-ui {
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            background: rgba(0, 0, 0, 0.8);
+            color: #4ECDC4;
+            padding: 20px;
+            border-radius: 15px;
+            border: 2px solid #4ECDC4;
+            z-index: 200;
+            text-align: center;
+            font-size: 1.2rem;
+            font-weight: 700;
+            display: none;
+        }
+    </style>
+</head>
+<body>
+    <div class="game-container" id="gameContainer">
+        <!-- 카메라 배경 (그라데이션 불투명도) -->
+        <video class="camera-background" id="cameraBackground" autoplay muted playsinline></video>
+        <div class="camera-gradient"></div>
+        
+        <!-- 배경 이미지 (계단배경.png) -->
+        <div class="background-image"></div>
+        
+
+        <!-- 월드 컨테이너 -->
+        <div class="world-container" id="worldContainer">
+            <!-- 계단 타일들이 여기에 동적으로 생성됩니다 -->
+        </div>
+
+        <!-- 플레이어 캐릭터 (화면 고정) -->
+        <div class="player-character" id="playerCharacter">
+            <video class="player-video" id="playerVideo" autoplay muted playsinline></video>
+        </div>
+
+        <!-- 방향 표시기 -->
+        <div class="direction-indicator" id="directionIndicator">←</div>
+
+        <!-- 타이머 게이지 -->
+        <div class="timer-gauge" id="timerGauge">
+            <div class="timer-bar" id="timerBar"></div>
+        </div>
+
+        <!-- 게임 UI -->
+        <div class="game-ui">
+            <div class="score-display" id="scoreDisplay">점수: 0</div>
+            <div class="combo-display" id="comboDisplay">콤보: 0</div>
+            <div class="direction-display" id="directionDisplay">다음: 왼쪽</div>
+        </div>
+
+        <!-- 키보드 테스트 UI -->
+        <div class="keyboard-test-ui" id="keyboardTestUI">
+            <div>🎮 키보드 테스트 모드</div>
+            <div style="margin-top: 10px; font-size: 1rem;">
+                A키/D키/스페이스: 무조건 정답<br>
+                ESC: 테스트 모드 종료
+            </div>
+        </div>
+
+        <!-- 시작 화면 -->
+        <div class="start-screen" id="startScreen">
+            <div class="start-content">
+                <h1 class="start-title">🏔️ 무한의 계단</h1>
+                <div class="start-instructions">
+                    스쿼트로 계단을 오르세요!<br>
+                    <strong>왼쪽 스쿼트</strong>와 <strong>오른쪽 스쿼트</strong>를 구분해서 하세요.<br>
+                    방향 표시에 맞춰 스쿼트를 하면 계단이 올라갑니다.<br><br>
+                    <strong>🎮 키보드 테스트: ESC 키로 테스트 모드 ON/OFF</strong>
+                </div>
+                <button class="start-button" id="startBtn">게임 시작</button>
+            </div>
+        </div>
+
+        <!-- 게임 오버 화면 -->
+        <div class="game-over" id="gameOver">
+            <div class="game-over-content">
+                <h2 class="game-over-title">🏔️ 게임 오버!</h2>
+                <div class="final-stats" id="finalStats">
+                    최종 점수: 0<br>
+                    최고 콤보: 0
+                </div>
+                <button class="restart-button" onclick="restartGame()">다시 시작</button>
+                <button class="restart-button" onclick="goHome()">메인으로</button>
+            </div>
+        </div>
+    </div>
+
+    <script src="../FEGhtml/sargamejs/무한의계단.js"></script>
+</body>
+</html>

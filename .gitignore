@@ -1,0 +1,111 @@
+# ✅ Flutter 관련 - 무조건 제외
+.dart_tool/
+.flutter-plugins
+.flutter-plugins-dependencies
+.packages
+pubspec.lock
+pubspec.yaml
+build/
+.idea/
+android/
+ios/
+macos/
+windows/
+linux/
+
+# ✅ VSCode 설정 (선택적으로 제외)
+.vscode/
+
+# ✅ Node.js 관련 (혹시 쓰는 경우)
+node_modules/
+
+# ✅ 시스템 관련 불필요 파일
+.DS_Store
+Thumbs.db
+
+# ✅ 보안 - 민감한 파일 (절대 커밋 금지!)
+*.json
+!package.json
+!package-lock.json
+!tsconfig.json
+!tsconfig.*.json
+*-firebase-adminsdk-*.json
+firebase-adminsdk-*.json
+*.pem
+*.key
+*.p12
+*.pfx
+*.crt
+*.cer
+
+# ✅ 환경 변수 및 설정 파일
+.env
+.env.local
+.env.*.local
+config.ini
+*.ini
+!firebase.json
+
+# ✅ 로그 파일
+*.log
+logs/
+*.log.*
+
+# ✅ Python 관련
+__pycache__/
+*.py[cod]
+*$py.class
+*.so
+.Python
+venv/
+env/
+ENV/
+.venv
+
+# ✅ Firebase 관련 (민감한 정보)
+.firebaserc
+firebase-debug.log
+firestore-debug.log
+ui-debug.log
+
+# ✅ 백업 파일
+*.bak
+*.backup
+*.swp
+*~
+
+# ✅ ML 모델 파일 (용량이 크고 보통 git에 포함하지 않음)
+*.pkl
+*.pth
+*.h5
+*.onnx
+*.pb
+*.tflite
+*.pt
+*.ckpt
+
+# ✅ 보안 관련 스크립트 및 문서 (민감한 정보 포함 가능)
+secure_key.bat
+secure_key.sh
+deploy_*.bat
+deploy_*.sh
+*SECURITY*.md
+*SECURITY*.txt
+*_AUDIT*.md
+*_SETUP*.md
+DEPLOYMENT*.md
+SMS_SETUP*.md
+STORAGE_*.md
+
+# ✅ 백업 파일
+*_backup.*
+*_maintenance.*
+*backup*
+*maintenance*
+
+# ✅ 중복/임시 폴더
+0412android-main/
+
+# ✅ 문서 파일 (배포 시 제외)
+*.md
+!README.md

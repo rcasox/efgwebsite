@@ -1,0 +1,420 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>게임형 재활 플랫폼 | 무료 체험</title>
+
+  <!-- Open Graph (공유 미리보기) -->
+  <meta property="og:title" content="카메라 하나로 집에서 하는 게임형 재활 | 무료 체험" />
+  <meta property="og:description" content="고가 장비 없이 웹캠만으로. 점수·미션으로 재미있게, 실시간 피드백으로 안전하게 시작하세요." />
+  <meta property="og:type" content="website" />
+  <!-- 아래 2개는 실제 배포 URL/이미지로 교체 -->
+  <meta property="og:url" content="https://YOUR-DOMAIN.example/advertise.html" />
+  <meta property="og:image" content="https://YOUR-DOMAIN.example/assets/og-image.jpg" />
+
+  <style>
+    :root{
+      --bg:#f9fafb;
+      --text:#0f172a;
+      --muted:#475569;
+      --card:#ffffff;
+      --soft:#f1f5f9;
+      --primary:#2563eb;
+      --primary2:#1d4ed8;
+      --border:#e2e8f0;
+      --shadow: 0 10px 30px rgba(0,0,0,0.06);
+      --radius:16px;
+    }
+    *{ box-sizing:border-box; }
+    body{
+      margin:0;
+      font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,sans-serif;
+      color:var(--text);
+      line-height:1.6;
+      background:var(--bg);
+    }
+    a{ color:inherit; }
+    section{
+      padding:64px 20px;
+      max-width:980px;
+      margin:0 auto;
+    }
+    h1,h2,h3{ margin:0 0 14px; letter-spacing:-0.02em; }
+    h1{ font-size:2.25rem; line-height:1.15; }
+    h2{ font-size:1.6rem; }
+    p{ margin:0 0 14px; color:var(--muted); }
+
+    .hero{
+      display:grid;
+      grid-template-columns:1fr;
+      gap:26px;
+      align-items:center;
+    }
+    .hero .kicker{
+      display:inline-flex;
+      align-items:center;
+      gap:8px;
+      padding:8px 12px;
+      border:1px solid var(--border);
+      border-radius:999px;
+      background:rgba(255,255,255,0.7);
+      color:var(--muted);
+      font-size:0.92rem;
+      margin-bottom:14px;
+      width:fit-content;
+    }
+    .hero .sub{
+      font-size:1.05rem;
+      color:var(--muted);
+    }
+    .video-wrap{
+      background: #e5e7eb;
+      border-radius:var(--radius);
+      overflow:hidden;
+      box-shadow:var(--shadow);
+      border:1px solid var(--border);
+      max-width:520px;
+      justify-self:center;
+    }
+    video{
+      width:100%;
+      display:block;
+      background:#d1d5db;
+    }
+
+    .cta-row{
+      display:flex;
+      flex-wrap:wrap;
+      gap:12px;
+      margin-top:18px;
+      align-items:center;
+    }
+    .cta-btn{
+      display:inline-block;
+      padding:14px 22px;
+      background:var(--primary);
+      color:white;
+      text-decoration:none;
+      border-radius:12px;
+      font-weight:700;
+      cursor:pointer;
+      transition:transform .18s ease, box-shadow .18s ease, background .18s ease;
+      box-shadow:0 10px 18px rgba(37, 99, 235, 0.18);
+    }
+    .cta-btn:hover{ background:var(--primary2); transform:translateY(-2px); }
+    .cta-btn:active{ transform:translateY(0); }
+    .cta-btn:focus{ outline:3px solid rgba(37,99,235,0.35); outline-offset:3px; }
+
+    .ghost-btn{
+      display:inline-block;
+      padding:14px 18px;
+      background:transparent;
+      border:1px solid var(--border);
+      border-radius:12px;
+      text-decoration:none;
+      color:var(--text);
+      font-weight:650;
+    }
+    .ghost-btn:hover{ background:rgba(255,255,255,0.7); }
+
+    .micro{
+      font-size:0.9rem;
+      color:#64748b;
+      margin-top:10px;
+    }
+
+    .box{
+      background:var(--card);
+      border-radius:var(--radius);
+      padding:28px;
+      box-shadow:var(--shadow);
+      border:1px solid var(--border);
+    }
+
+    ul{ padding-left:20px; margin:10px 0 0; color:var(--muted); }
+    li{ margin-bottom:10px; }
+
+    .features{
+      display:grid;
+      grid-template-columns:1fr;
+      gap:14px;
+      margin-top:16px;
+    }
+    .feature{
+      background:var(--soft);
+      border:1px solid var(--border);
+      padding:18px;
+      border-radius:14px;
+    }
+    .feature p{ margin:8px 0 0; }
+
+    .grid-2{
+      display:grid;
+      grid-template-columns:1fr;
+      gap:16px;
+      margin-top:14px;
+    }
+
+    .badge{
+      display:inline-block;
+      font-size:0.85rem;
+      font-weight:700;
+      padding:6px 10px;
+      border-radius:999px;
+      background:rgba(37,99,235,0.10);
+      color:var(--primary2);
+      border:1px solid rgba(37,99,235,0.18);
+      margin-bottom:10px;
+    }
+
+    .faq details{
+      border:1px solid var(--border);
+      background:#fff;
+      border-radius:14px;
+      padding:14px 14px;
+      box-shadow:0 8px 22px rgba(0,0,0,0.04);
+    }
+    .faq details + details{ margin-top:10px; }
+    .faq summary{
+      cursor:pointer;
+      font-weight:750;
+      color:var(--text);
+      outline:none;
+      list-style:none;
+    }
+    .faq summary::-webkit-details-marker{ display:none; }
+    .faq p{ margin:10px 0 0; color:var(--muted); }
+
+    .cta-box{
+      display:grid;
+      grid-template-columns:1fr;
+      gap:14px;
+      align-items:center;
+    }
+    .cta-box .note{
+      font-size:0.92rem;
+      color:#64748b;
+      background:rgba(15,23,42,0.03);
+      border:1px dashed var(--border);
+      padding:12px 14px;
+      border-radius:12px;
+    }
+
+    footer{
+      text-align:center;
+      font-size:0.88rem;
+      color:#64748b;
+      padding:46px 20px;
+    }
+
+    @media (min-width: 820px){
+      .hero{
+        grid-template-columns:1.15fr 0.85fr;
+        text-align:left;
+      }
+      .features{ grid-template-columns:repeat(3, 1fr); }
+      .grid-2{ grid-template-columns:1fr 1fr; }
+      .cta-box{ grid-template-columns:1.2fr 0.8fr; }
+      .video-wrap{ justify-self:end; }
+    }
+  </style>
+
+  <!-- Google tag (gtag.js) -->
+  <script async src="https://www.googletagmanager.com/gtag/js?id=G-90D8F9KCEC"></script>
+  <script>
+    window.dataLayer = window.dataLayer || [];
+    function gtag(){dataLayer.push(arguments);}
+    gtag('js', new Date());
+    gtag('config', 'G-90D8F9KCEC');
+
+    // GA4 전환 이벤트 헬퍼
+    function track(name, params){
+      try{ gtag('event', name, params || {}); }catch(e){}
+    }
+  </script>
+</head>
+
+<body>
+
+  <!-- Hero -->
+  <section class="hero" id="top">
+    <div>
+      <div class="kicker">📌 설치 없이 · 웹캠만으로 · 무료 체험</div>
+      <h1>카메라 하나로<br>집에서 하는 게임형 재활</h1>
+      <p class="sub">
+        지겨운 재활운동을 게임처럼.<br>
+        고가 장비 없이, 집에서도 안전하게 시작하세요.
+      </p>
+
+      <div class="cta-row">
+        <a class="cta-btn" href="#apply"
+           onclick="track('click_cta', {event_category:'CTA', event_label:'hero_to_apply'});">
+          무료 체험 시작하기
+        </a>
+        <a class="ghost-btn" href="#how"
+           onclick="track('click_secondary', {event_category:'Nav', event_label:'hero_to_how'});">
+          어떻게 동작하나요?
+        </a>
+      </div>
+
+      <div class="micro">* 의료행위가 아닌 운동 보조용 콘텐츠입니다. 통증/어지러움이 있으면 중단하고 전문가와 상담하세요.</div>
+    </div>
+
+    <div class="video-wrap" aria-label="게임형 재활 데모 영상">
+      <!-- 아래 소스/포스터를 실제 파일로 교체 -->
+      <video autoplay muted loop playsinline poster="assets/demo-poster.jpg">
+        <source src="assets/demo.mp4" type="video/mp4" />
+        브라우저가 영상을 지원하지 않습니다. 데모 페이지에서 확인해주세요.
+      </video>
+    </div>
+  </section>
+
+  <!-- Problem -->
+  <section>
+    <div class="box">
+      <span class="badge">고객의 흔한 고민</span>
+      <h2>이런 고민, 해보신 적 있나요?</h2>
+      <ul>
+        <li>병원 재활은 횟수가 제한적이다</li>
+        <li>집에서는 운동을 잘 안 하신다</li>
+        <li>동작이 제대로 되는지 알기 어렵다</li>
+        <li>항상 보호자가 옆에 있어야 한다</li>
+      </ul>
+    </div>
+  </section>
+
+  <!-- Solution -->
+  <section id="how">
+    <span class="badge">해결 방식</span>
+    <h2>그래서 이렇게 만들었습니다</h2>
+    <p>웹캠으로 동작을 인식하고, 점수·미션과 실시간 피드백으로 “계속 하게 되는” 경험을 만듭니다.</p>
+
+    <div class="features">
+      <div class="feature">
+        <h3>📷 카메라 기반 인식</h3>
+        <p>별도 센서 없이 웹캠만 있으면 바로 시작할 수 있어요.</p>
+      </div>
+      <div class="feature">
+        <h3>🎮 게임화 재활</h3>
+        <p>점수와 미션으로 재미있게, 꾸준함을 돕습니다.</p>
+      </div>
+      <div class="feature">
+        <h3>📊 실시간 피드백</h3>
+        <p>동작이 맞는지 즉시 확인할 수 있어요.</p>
+      </div>
+    </div>
+
+    <div class="grid-2" style="margin-top:18px;">
+      <div class="box">
+        <h3>이런 분께 추천</h3>
+        <ul>
+          <li>집에서 안전하게 운동 습관을 만들고 싶은 분</li>
+          <li>재활을 재미있게 “꾸준히” 하고 싶은 분</li>
+          <li>보호자/가족이 옆에서 계속 도와주기 어려운 경우</li>
+        </ul>
+      </div>
+      <div class="box">
+        <h3>준비물</h3>
+        <ul>
+          <li>노트북/PC 또는 태블릿(웹캠/카메라)</li>
+          <li>조명이 너무 어둡지 않은 공간</li>
+          <li>미끄럽지 않은 바닥(매트 권장)</li>
+        </ul>
+        <p class="micro" style="margin-top:10px;">
+          * 자세/환경에 따라 인식 품질이 달라질 수 있습니다.
+        </p>
+      </div>
+    </div>
+  </section>
+
+  <!-- Social proof (간단 버전: 실제 수치/후기로 교체 권장) -->
+  <section>
+    <div class="box">
+      <span class="badge">신뢰 요소</span>
+      <h2>처음이라면, 이런 게 궁금하실 거예요</h2>
+      <div class="grid-2" style="margin-top:14px;">
+        <div class="feature" style="background:#fff;">
+            <h3>🙋 사용자 후기(예시)</h3>
+            <p>“게임처럼 하다 보니 매일 하게 됐어요.”</p>
+            <p>“혼자 할 때보다 동작 확인이 쉬웠습니다.”</p>
+          
+            <a href="review.html"
+               style="display:inline-block;margin-top:8px;color:#2563eb;font-weight:700;text-decoration:none;"
+               onclick="track('click_review_more',{event_category:'Engagement',event_label:'reviews_more'});">
+              더보기 →
+            </a>
+          
+            <p class="micro">* 실제 후기/기관 로고가 있으면 여기에 교체 추천</p>
+          </div>
+        <div class="feature" style="background:#fff;">
+          <h3>✅ 안전/주의</h3>
+          <p>통증/호흡곤란/어지러움이 있으면 즉시 중단하세요.</p>
+          <p>낙상 위험이 있으면 보호자 동반을 권장합니다.</p>
+          <p class="micro">* 의료행위가 아닌 운동 보조용 콘텐츠입니다.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- FAQ -->
+  <section class="faq">
+    <span class="badge">FAQ</span>
+    <h2>자주 묻는 질문</h2>
+
+    <details>
+      <summary>정말 설치 없이 가능한가요?</summary>
+      <p>네. 브라우저에서 바로 실행되는 형태를 목표로 구성할 수 있어요. (체험 링크에서 바로 확인 가능)</p>
+    </details>
+
+    <details>
+      <summary>카메라가 잘 인식하지 못하면 어떻게 하나요?</summary>
+      <p>조명을 밝게 하고, 카메라 각도/거리(전신이 들어오도록)를 조정해보세요. 가능한 경우 “캘리브레이션(자세 맞추기)” 화면을 제공하는 것도 추천입니다.</p>
+    </details>
+
+    <details>
+      <summary>의료기기/치료 서비스인가요?</summary>
+      <p>아니요. 본 서비스는 의료행위가 아니며, 재활 운동을 보조하기 위한 콘텐츠입니다. 증상이 있거나 불안하면 전문가와 상담하세요.</p>
+    </details>
+  </section>
+
+  <!-- CTA -->
+  <section id="apply">
+    <div class="box cta-box">
+      <div>
+        <h2>무료로 체험해보세요</h2>
+        <p>별도의 가입이나 설치 없이 바로 체험해보세요.</p>
+
+        <!-- “체험 시작” 목적이면 form보다 링크가 더 명확합니다 -->
+        <div class="cta-row" style="margin-top:10px;">
+          <a class="cta-btn" href="fotal.html"
+             onclick="track('click_trial', {event_category:'CTA', event_label:'trial_go_fotal'});">
+            무료 체험 시작하기
+          </a>
+          <a class="ghost-btn" href="#top"
+             onclick="track('click_secondary', {event_category:'Nav', event_label:'apply_to_top'});">
+            위로 돌아가기
+          </a>
+        </div>
+
+        <div class="micro">* 클릭/전환 이벤트가 GA4에 기록됩니다.</div>
+      </div>
+
+      <div class="note">
+        <strong style="color:var(--text);">체험 전 체크</strong>
+        <ul style="margin:10px 0 0;">
+          <li>주변 장애물 정리 (낙상 위험 제거)</li>
+          <li>미끄럽지 않은 바닥/매트</li>
+          <li>불편감이 생기면 즉시 중단</li>
+        </ul>
+      </div>
+    </div>
+  </section>
+
+  <footer>
+    <p>본 서비스는 의료행위가 아니며, 재활 운동을 보조하기 위한 콘텐츠입니다.</p>
+    <p>© EFG</p>
+  </footer>
+
+</body>
+</html>

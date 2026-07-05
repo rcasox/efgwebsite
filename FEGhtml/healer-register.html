@@ -1,0 +1,600 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>치료사 등록 문의 - EFG</title>
+    <link rel="stylesheet" href="../FEGcss/header.css">
+    <link rel="stylesheet" href="../FEGcss/footer.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+    <script type="module" src="../FEGjs/firebase-config.js"></script>
+    <style>
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            margin: 0;
+            padding: 0;
+            background: #f8f9fa;
+            color: #333;
+        }
+
+        .container {
+            max-width: 900px;
+            margin: 0 auto;
+            padding: 40px 20px;
+        }
+
+   .hero-banner {
+            background-image: url('../image/Visit.png');
+            background-size: cover;
+            background-position: center center;
+            padding: 80px 10% 80px;
+            color: #000;
+            text-align: center;
+        }
+
+        .hero-banner h1 {
+            font-size: 48px;
+            margin-bottom: 20px;
+            color: #000;
+            text-shadow: 1px 1px 3px rgba(255, 255, 255, 0.8);
+        }
+
+        .hero-banner p {
+            color: #111;
+            text-shadow: 1px 1px 2px rgba(255, 255, 255, 0.6);
+        }
+       /* 본문이 고정 헤더 아래로 밀리도록 보정 */
+        header + section.hero-banner {
+            margin-top: 0px;
+        }
+
+         /* PC: 헤더와 딱 붙이기 */
+        header + section.hero-banner {
+          margin-top: 0;
+        }
+
+
+           @media (max-width: 768px) {
+          header + section.hero-banner {
+            margin-top: 65px;
+          }
+          .hero-banner{
+            padding: 110px 10% 80px;
+          }
+          .content h2 {
+            font-size: 1.0em;
+          }
+          .content h3 {
+            font-size: 1.1em;
+          }
+          
+        }
+
+        .register-form {
+            background: white;
+            border-radius: 12px;
+            padding: 40px;
+            box-shadow: 0 4px 20px rgba(0, 0, 0, 0.1);
+        }
+
+        .form-group {
+            margin-bottom: 25px;
+        }
+
+        .form-group label {
+            display: block;
+            margin-bottom: 8px;
+            font-weight: 600;
+            color: #333;
+        }
+
+        .form-group label .required {
+            color: #e74c3c;
+            margin-left: 3px;
+        }
+
+        .form-group input,
+        .form-group select,
+        .form-group textarea {
+            width: 100%;
+            padding: 12px;
+            border: 2px solid #e0e0e0;
+            border-radius: 8px;
+            font-size: 1em;
+            font-family: inherit;
+            box-sizing: border-box;
+            transition: border-color 0.3s;
+        }
+
+        .form-group input:focus,
+        .form-group select:focus,
+        .form-group textarea:focus {
+            outline: none;
+            border-color: #667eea;
+        }
+
+        .form-group textarea {
+            min-height: 120px;
+            resize: vertical;
+        }
+
+        .form-row {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 20px;
+        }
+
+        /* 파일 업로드 스타일 */
+        .file-upload-group {
+            margin-bottom: 25px;
+        }
+
+        .file-upload-group label {
+            display: block;
+            margin-bottom: 8px;
+            font-weight: 600;
+            color: #333;
+        }
+
+        .file-upload-group label .required {
+            color: #e74c3c;
+            margin-left: 3px;
+        }
+
+        .file-upload-group .file-input-wrapper {
+            position: relative;
+            display: inline-block;
+            width: 100%;
+        }
+
+        .file-upload-group input[type="file"] {
+            width: 100%;
+            padding: 12px;
+            border: 2px dashed #667eea;
+            border-radius: 8px;
+            background: #f8f9ff;
+            cursor: pointer;
+            font-size: 1em;
+        }
+
+        .file-upload-group input[type="file"]::file-selector-button {
+            padding: 8px 16px;
+            border: none;
+            border-radius: 5px;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            cursor: pointer;
+            margin-right: 10px;
+            font-weight: 600;
+        }
+
+        .file-preview {
+            margin-top: 15px;
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
+            gap: 15px;
+        }
+
+        .file-preview-item {
+            position: relative;
+            border: 2px solid #e0e0e0;
+            border-radius: 8px;
+            overflow: hidden;
+            background: #f8f9fa;
+        }
+
+        .file-preview-item img {
+            width: 100%;
+            height: 150px;
+            object-fit: cover;
+            display: block;
+        }
+
+        .file-preview-item .file-info {
+            padding: 10px;
+            font-size: 0.85em;
+            color: #666;
+            word-break: break-all;
+        }
+
+        .file-preview-item .remove-file {
+            position: absolute;
+            top: 5px;
+            right: 5px;
+            background: #e74c3c;
+            color: white;
+            border: none;
+            border-radius: 50%;
+            width: 25px;
+            height: 25px;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 0.9em;
+        }
+
+        .file-preview-item .remove-file:hover {
+            background: #c0392b;
+        }
+
+        .submit-btn {
+            width: 100%;
+            padding: 15px;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            border: none;
+            border-radius: 8px;
+            font-size: 1.1em;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s;
+            margin-top: 20px;
+        }
+
+        .submit-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 4px 15px rgba(102, 126, 234, 0.4);
+        }
+
+        .submit-btn:disabled {
+            opacity: 0.6;
+            cursor: not-allowed;
+            transform: none;
+        }
+
+        .info-box {
+            background: #e3f2fd;
+            border-left: 4px solid #2196f3;
+            padding: 15px;
+            border-radius: 4px;
+            margin-bottom: 30px;
+        }
+
+        .info-box p {
+            margin: 0;
+            color: #1976d2;
+            line-height: 1.6;
+        }
+
+        .info-box i {
+            margin-right: 8px;
+        }
+
+        @media (max-width: 768px) {
+            .form-row {
+                grid-template-columns: 1fr;
+            }
+
+            .page-title {
+                font-size: 2em;
+            }
+
+            .register-form {
+                padding: 25px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <!-- 헤더 포함 -->
+<header>
+    <div id="header-placeholder"></div>
+    <script>
+        // 캐시 방지를 위한 타임스탬프 추가
+        const timestamp = new Date().getTime();
+        fetch(`header.html?v=${timestamp}`, {
+            cache: 'no-store',
+            headers: {
+                'Cache-Control': 'no-cache',
+                'Pragma': 'no-cache'
+            }
+        })
+          .then(res => res.text())
+          .then(data => {
+            document.getElementById("header-placeholder").innerHTML = data;
+            
+            // header 로드 후 이벤트 발생
+            window.dispatchEvent(new Event('headerLoaded'));
+        });
+    </script>
+    
+    <script src="../FEGjs/search.js" defer></script>
+    <script src="../FEGjs/header2.js" defer></script>
+</header>
+
+    <!-- 히어로 배너 -->
+    <section class="hero-banner">
+        <h1>치료사 등록 문의</h1>
+        <p>전문 치료사로 등록하여 더 많은 환자들에게 도움을 주세요</p>
+    </section>
+
+    <div class="container">
+
+        <div class="register-form">
+            <div class="info-box">
+                <p>
+                    <i class="fas fa-info-circle"></i>
+                    등록 문의 시 자격증, 면허증 등의 서류를 첨부해주시면 검토가 더욱 원활하게 진행됩니다.
+                    제출하신 정보는 검토 후 연락드리겠습니다.
+                </p>
+            </div>
+
+            <form id="registerForm">
+                <div class="form-group">
+                    <label>이름 <span class="required">*</span></label>
+                    <input type="text" id="registerName" required>
+                </div>
+
+                <div class="form-row">
+                    <div class="form-group">
+                        <label>치료사 유형 <span class="required">*</span></label>
+                        <select id="registerType" required>
+                            <option value="">선택하세요</option>
+                            <option value="방문치료사">방문치료사</option>
+                            <option value="물리치료사">물리치료사</option>
+                            <option value="재활치료사">재활치료사</option>
+                            <option value="작업치료사">작업치료사</option>
+                            <option value="언어치료사">언어치료사</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label>전화번호 <span class="required">*</span></label>
+                        <input type="tel" id="registerPhone" placeholder="010-1234-5678" required>
+                    </div>
+                </div>
+
+                <div class="form-group">
+                    <label>주소 <span class="required">*</span></label>
+                    <input type="text" id="registerAddress" placeholder="서울시 강남구" required>
+                </div>
+
+                <div class="form-group">
+                    <label>경력 및 전문분야</label>
+                    <textarea id="registerExperience" placeholder="예: 10년 경력, 파킨슨병 전문, 뇌졸중 재활 전문"></textarea>
+                </div>
+
+                <div class="form-group">
+                    <label>자기소개</label>
+                    <textarea id="registerBio" placeholder="치료사에 대한 간단한 소개를 작성해주세요"></textarea>
+                </div>
+
+                <!-- 파일 업로드 섹션 -->
+                <div class="file-upload-group">
+                    <label>프로필 사진</label>
+                    <input type="file" id="profilePhoto" accept="image/*">
+                    <div class="file-preview" id="profilePhotoPreview"></div>
+                </div>
+
+                <div class="file-upload-group">
+                    <label>자격증/면허증 <span class="required">*</span></label>
+                    <input type="file" id="licenseFiles" accept="image/*,application/pdf" multiple required>
+                    <div class="file-preview" id="licensePreview"></div>
+                </div>
+
+                <div class="file-upload-group">
+                    <label>기타 서류 (선택사항)</label>
+                    <input type="file" id="otherDocuments" accept="image/*,application/pdf" multiple>
+                    <div class="file-preview" id="otherDocumentsPreview"></div>
+                </div>
+
+                <button type="submit" class="submit-btn" id="submitBtn">
+                    <i class="fas fa-paper-plane"></i> 등록 문의 제출
+                </button>
+            </form>
+        </div>
+    </div>
+
+        <div id="footer-placeholder"></div>
+    <script>
+        fetch("../FEGhtml/footer.html") 
+          .then(res => res.text())
+          .then(data => {
+            document.getElementById("footer-placeholder").innerHTML = data;
+          });
+    </script>
+
+    <script type="module">
+        import { 
+            db, 
+            auth,
+            storage,
+            collection, 
+            addDoc, 
+            serverTimestamp
+        } from "../FEGjs/firebase-config.js";
+        import { ref, uploadBytes, getDownloadURL } from "https://www.gstatic.com/firebasejs/9.22.1/firebase-storage.js";
+
+
+        // XSS 방지 함수
+        function escapeHtml(text) {
+            if (text == null) return '';
+            const div = document.createElement('div');
+            div.textContent = text;
+            return div.innerHTML;
+        }
+
+        // 파일 미리보기 관리
+        const filePreviews = {
+            profilePhoto: [],
+            licenseFiles: [],
+            otherDocuments: []
+        };
+
+        // 프로필 사진 미리보기
+        document.getElementById('profilePhoto').addEventListener('change', function(e) {
+            const file = e.target.files[0];
+            if (file) {
+                filePreviews.profilePhoto = [file];
+                showFilePreview('profilePhotoPreview', [file]);
+            }
+        });
+
+        // 자격증 파일 미리보기
+        document.getElementById('licenseFiles').addEventListener('change', function(e) {
+            const files = Array.from(e.target.files);
+            filePreviews.licenseFiles = files;
+            showFilePreview('licensePreview', files);
+        });
+
+        // 기타 서류 미리보기
+        document.getElementById('otherDocuments').addEventListener('change', function(e) {
+            const files = Array.from(e.target.files);
+            filePreviews.otherDocuments = files;
+            showFilePreview('otherDocumentsPreview', files);
+        });
+
+        // 파일 미리보기 표시
+        function showFilePreview(containerId, files) {
+            const container = document.getElementById(containerId);
+            container.innerHTML = '';
+
+            files.forEach((file, index) => {
+                const item = document.createElement('div');
+                item.className = 'file-preview-item';
+
+                if (file.type.startsWith('image/')) {
+                    const img = document.createElement('img');
+                    img.src = URL.createObjectURL(file);
+                    item.appendChild(img);
+                } else {
+                    const fileInfo = document.createElement('div');
+                    fileInfo.className = 'file-info';
+                    fileInfo.textContent = file.name;
+                    item.appendChild(fileInfo);
+                }
+
+                const removeBtn = document.createElement('button');
+                removeBtn.className = 'remove-file';
+                removeBtn.innerHTML = '×';
+                removeBtn.onclick = () => {
+                    files.splice(index, 1);
+                    if (containerId === 'profilePhotoPreview') {
+                        filePreviews.profilePhoto = [];
+                        document.getElementById('profilePhoto').value = '';
+                    } else if (containerId === 'licensePreview') {
+                        filePreviews.licenseFiles = files;
+                        const dataTransfer = new DataTransfer();
+                        files.forEach(f => dataTransfer.items.add(f));
+                        document.getElementById('licenseFiles').files = dataTransfer.files;
+                    } else if (containerId === 'otherDocumentsPreview') {
+                        filePreviews.otherDocuments = files;
+                        const dataTransfer = new DataTransfer();
+                        files.forEach(f => dataTransfer.items.add(f));
+                        document.getElementById('otherDocuments').files = dataTransfer.files;
+                    }
+                    showFilePreview(containerId, files);
+                };
+                item.appendChild(removeBtn);
+                container.appendChild(item);
+            });
+        }
+
+        // 파일 업로드 함수
+        async function uploadFiles(files, folderName) {
+            if (!files || files.length === 0) {
+                return [];
+            }
+            const fileUrls = [];
+            const timestamp = Date.now();
+            
+            for (let i = 0; i < files.length; i++) {
+                const file = files[i];
+                const fileName = `${timestamp}_${i}_${file.name}`;
+                const fileRef = ref(storage, `healerRequests/${folderName}/${fileName}`);
+                try {
+                    await uploadBytes(fileRef, file);
+                    const downloadURL = await getDownloadURL(fileRef);
+                    fileUrls.push({
+                        name: file.name,
+                        url: downloadURL,
+                        type: file.type
+                    });
+                } catch (error) {
+                    console.error(`파일 ${i + 1} 업로드 실패:`, error);
+                    throw new Error(`파일 업로드 실패: ${file.name}`);
+                }
+            }
+            return fileUrls;
+        }
+
+        // 폼 제출
+        document.getElementById('registerForm').addEventListener('submit', async (e) => {
+            e.preventDefault();
+
+            const submitBtn = document.getElementById('submitBtn');
+            submitBtn.disabled = true;
+            submitBtn.innerHTML = '<i class="fas fa-spinner fa-spin"></i> 제출 중...';
+
+            try {
+                // 필수 필드 검증
+                const name = document.getElementById('registerName').value.trim();
+                const type = document.getElementById('registerType').value;
+                const phone = document.getElementById('registerPhone').value.trim();
+                const address = document.getElementById('registerAddress').value.trim();
+
+                if (!name || !type || !phone || !address) {
+                    alert('필수 항목을 모두 입력해주세요.');
+                    submitBtn.disabled = false;
+                    submitBtn.innerHTML = '<i class="fas fa-paper-plane"></i> 등록 문의 제출';
+                    return;
+                }
+
+                // 파일 업로드
+                const requestId = `request_${Date.now()}_${Math.random().toString(36).substr(2, 9)}`;
+                const uploadedFiles = {
+                    profilePhoto: [],
+                    licenseFiles: [],
+                    otherDocuments: []
+                };
+
+                try {
+                    // 프로필 사진 업로드
+                    if (filePreviews.profilePhoto.length > 0) {
+                        uploadedFiles.profilePhoto = await uploadFiles(filePreviews.profilePhoto, `${requestId}/profile`);
+                    }
+
+                    // 자격증/면허증 업로드
+                    if (filePreviews.licenseFiles.length > 0) {
+                        uploadedFiles.licenseFiles = await uploadFiles(filePreviews.licenseFiles, `${requestId}/license`);
+                    }
+
+                    // 기타 서류 업로드
+                    if (filePreviews.otherDocuments.length > 0) {
+                        uploadedFiles.otherDocuments = await uploadFiles(filePreviews.otherDocuments, `${requestId}/documents`);
+                    }
+                } catch (uploadError) {
+                    console.error('파일 업로드 오류:', uploadError);
+                    alert('파일 업로드 중 오류가 발생했습니다. 다시 시도해주세요.');
+                    submitBtn.disabled = false;
+                    submitBtn.innerHTML = '<i class="fas fa-paper-plane"></i> 등록 문의 제출';
+                    return;
+                }
+                
+                // 문서 생성
+                await addDoc(collection(db, 'healerRequests'), {
+                    name: escapeHtml(name),
+                    type: escapeHtml(type),
+                    phone: escapeHtml(phone),
+                    address: escapeHtml(address),
+                    experience: escapeHtml(document.getElementById('registerExperience').value.trim()),
+                    bio: escapeHtml(document.getElementById('registerBio').value.trim()),
+                    status: 'pending',
+                    createdAt: serverTimestamp(),
+                    updatedAt: serverTimestamp(),
+                    files: uploadedFiles
+                });
+
+                alert('등록 문의가 성공적으로 제출되었습니다. 검토 후 연락드리겠습니다.');
+                window.location.href = 'healer.html';
+            } catch (error) {
+                console.error('등록 문의 제출 오류:', error);
+                alert('등록 문의 제출에 실패했습니다: ' + error.message);
+                submitBtn.disabled = false;
+                submitBtn.innerHTML = '<i class="fas fa-paper-plane"></i> 등록 문의 제출';
+            }
+        });
+    </script>
+</body>
+</html>
+

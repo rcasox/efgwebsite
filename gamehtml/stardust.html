@@ -1,0 +1,337 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+    <meta charset="UTF-8">
+    <title>GEO-VECTOR TERMINAL v2.1</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <link rel="icon" type="image/png" href="../image/character.png">
+    <script defer src="https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.min.js" crossorigin="anonymous"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Share+Tech+Mono&family=Noto+Sans+KR:wght@400;500&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --term-cyan: #00e5cc;
+            --term-green: #00ff88;
+            --term-amber: #ffb800;
+            --term-bg: #060810;
+            --term-border: rgba(0, 229, 204, 0.25);
+            --term-glow: rgba(0, 229, 204, 0.4);
+        }
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body {
+            font-family: 'Share Tech Mono', 'Consolas', monospace;
+            overflow: hidden;
+            min-height: 100vh;
+            background: var(--term-bg);
+            background-image:
+                linear-gradient(180deg, transparent 0%, transparent 50%, rgba(0, 20, 30, 0.6) 100%),
+                radial-gradient(ellipse 100% 60% at 50% 0%, rgba(0, 40, 50, 0.2) 0%, transparent 50%);
+            color: var(--term-cyan);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            height: 100vh;
+            letter-spacing: 0.08em;
+        }
+        .game-wrapper {
+            position: relative;
+            width: min(1200px, 100vw);
+            height: min(800px, 100vh);
+            overflow: hidden;
+            border: 1px solid var(--term-border);
+            box-shadow:
+                0 0 0 1px rgba(0, 0, 0, 0.5),
+                0 0 40px rgba(0, 229, 204, 0.06),
+                inset 0 0 80px rgba(0, 20, 30, 0.4);
+        }
+        .game-wrapper::before {
+            content: '';
+            position: absolute;
+            inset: 0;
+            background: repeating-linear-gradient(
+                0deg,
+                transparent,
+                transparent 2px,
+                rgba(0, 0, 0, 0.03) 2px,
+                rgba(0, 0, 0, 0.03) 4px
+            );
+            pointer-events: none;
+            z-index: 20;
+        }
+        .game-wrapper::after {
+            content: 'SECURE FEED';
+            position: absolute;
+            top: 6px;
+            left: 12px;
+            font-size: 0.6rem;
+            font-weight: 600;
+            letter-spacing: 0.35em;
+            color: var(--term-green);
+            opacity: 0.85;
+            text-shadow: 0 0 6px var(--term-glow);
+            z-index: 21;
+        }
+        .top-status-bar {
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            height: 28px;
+            background: linear-gradient(180deg, rgba(2, 8, 14, 0.98) 0%, rgba(2, 8, 14, 0.92) 100%);
+            border-bottom: 1px solid rgba(0, 229, 204, 0.2);
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 0 14px;
+            font-family: 'Share Tech Mono', 'Consolas', monospace;
+            font-size: 0.6rem;
+            letter-spacing: 0.22em;
+            color: rgba(0, 229, 204, 0.9);
+            z-index: 22;
+        }
+        .top-status-bar .system-id {
+            color: var(--term-amber);
+            font-weight: 600;
+        }
+        .top-status-bar .status {
+            color: var(--term-green);
+            font-size: 0.55rem;
+            letter-spacing: 0.18em;
+        }
+        video {
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%) scaleX(-1);
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+        }
+        canvas {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            pointer-events: none;
+        }
+        .title-overlay {
+            position: absolute;
+            bottom: 22px;
+            left: 50%;
+            transform: translateX(-50%);
+            font-family: 'Share Tech Mono', monospace;
+            font-size: 0.7rem;
+            font-weight: 400;
+            letter-spacing: 0.28em;
+            color: rgba(0, 229, 204, 0.5);
+            text-shadow: 0 0 12px var(--term-glow);
+            z-index: 10;
+        }
+        .planet-hint {
+            position: absolute;
+            top: 14px;
+            left: 50%;
+            transform: translateX(-50%);
+            font-family: 'Share Tech Mono', monospace;
+            font-size: 0.68rem;
+            letter-spacing: 0.12em;
+            color: rgba(0, 229, 204, 0.75);
+            text-shadow: 0 0 10px rgba(0, 229, 204, 0.2);
+            z-index: 10;
+            text-align: center;
+            max-width: 92%;
+        }
+        #planet-scene {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            pointer-events: none;
+            z-index: 5;
+            transition: top 0.4s ease, left 0.4s ease, width 0.4s ease, height 0.4s ease, right 0.4s ease;
+        }
+        #planet-scene.corner-pinned {
+            top: 16px;
+            left: auto;
+            right: 16px;
+            width: 38%;
+            height: 38%;
+            max-width: 320px;
+            max-height: 320px;
+        }
+        #hand-overlay {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            pointer-events: none;
+            z-index: 8;
+        }
+        .planet-name-card {
+            position: absolute;
+            bottom: 52px;
+            left: 50%;
+            transform: translateX(-50%);
+            padding: 8px 20px;
+            background: rgba(4, 12, 18, 0.92);
+            border: 1px solid var(--term-border);
+            font-family: 'Share Tech Mono', monospace;
+            font-size: 0.85rem;
+            letter-spacing: 0.2em;
+            color: var(--term-cyan);
+            text-shadow: 0 0 14px var(--term-glow);
+            z-index: 12;
+            opacity: 0;
+            transition: opacity 0.35s ease;
+        }
+        .planet-name-card::before {
+            content: 'TARGET: ';
+            color: var(--term-amber);
+            opacity: 0.9;
+        }
+        .planet-name-card.show { opacity: 1; }
+        #size-lock-feedback {
+            position: absolute;
+            bottom: 52px;
+            left: 50%;
+            transform: translateX(-50%);
+            padding: 6px 16px;
+            background: rgba(4, 12, 18, 0.94);
+            border: 1px solid rgba(0, 255, 136, 0.3);
+            font-family: 'Share Tech Mono', monospace;
+            font-size: 0.75rem;
+            letter-spacing: 0.18em;
+            color: var(--term-green);
+            text-shadow: 0 0 10px rgba(0, 255, 136, 0.3);
+            z-index: 12;
+            opacity: 0;
+            transition: opacity 0.3s ease;
+        }
+        #size-lock-feedback.show { opacity: 1; }
+        #country-info-panel {
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            min-width: 260px;
+            padding: 14px 20px;
+            background: rgba(4, 12, 18, 0.96);
+            border: 1px solid var(--term-border);
+            font-family: 'Share Tech Mono', monospace;
+            font-size: 0.72rem;
+            letter-spacing: 0.12em;
+            color: var(--term-cyan);
+            text-shadow: 0 0 10px var(--term-glow);
+            z-index: 25;
+            opacity: 0;
+            pointer-events: none;
+            transition: opacity 0.3s ease;
+        }
+        #country-info-panel.show { opacity: 1; }
+        #country-info-panel .label { color: var(--term-amber); margin-right: 6px; }
+        #country-info-panel .row { margin: 6px 0; }
+        #country-info-panel .title { font-size: 0.85rem; color: var(--term-green); margin-bottom: 10px; }
+        #earth-flash {
+            position: absolute;
+            inset: 0;
+            background: radial-gradient(circle at center, rgba(255,255,255,0.9) 0%, rgba(200,220,255,0.5) 40%, transparent 70%);
+            pointer-events: none;
+            z-index: 15;
+            opacity: 0;
+        }
+        #earth-flash.flash {
+            animation: earthFlash 0.45s ease-out forwards;
+        }
+        @keyframes earthFlash {
+            0% { opacity: 0.85; }
+            100% { opacity: 0; }
+        }
+        /* 대한민국 좌표 마커 (엄지 ↑ 시 표시) */
+        #coordinateImg {
+            position: absolute;
+            left: 68%;
+            top: 42%;
+            transform: translate(-50%, -50%);
+            width: 56px;
+            height: 56px;
+            pointer-events: none;
+            z-index: 14;
+            display: none;
+            filter: drop-shadow(0 0 8px var(--term-cyan));
+        }
+        #coordinateImg.show { display: block; }
+        /* 미사일·폭발 애니메이션 캔버스 */
+        #missileCanvas {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            pointer-events: none;
+            z-index: 7;
+        }
+        .loading {
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            font-family: 'Share Tech Mono', monospace;
+            font-size: 0.9rem;
+            letter-spacing: 0.15em;
+            color: var(--term-cyan);
+            z-index: 200;
+        }
+        .loading::after {
+            content: '...';
+            animation: blink 0.8s step-end infinite;
+        }
+        @keyframes blink {
+            50% { opacity: 0.3; }
+        }
+        .error {
+            font-family: 'Share Tech Mono', monospace;
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            color: #ff4444;
+            font-size: 0.8rem;
+            letter-spacing: 0.1em;
+            text-align: center;
+            z-index: 200;
+            background: rgba(4, 12, 18, 0.98);
+            border: 1px solid rgba(255, 68, 68, 0.4);
+            padding: 20px 28px;
+            max-width: 90%;
+        }
+    </style>
+</head>
+<body>
+    <div class="game-wrapper">
+        <div class="top-status-bar">
+            <span class="system-id">GEO-VECTOR TERMINAL v2.1</span>
+            <span class="status">HAND TRACKING — ACTIVE</span>
+        </div>
+        <video id="video" playsinline></video>
+        <canvas id="canvas"></canvas>
+        <div id="planet-scene"></div>
+        <canvas id="hand-overlay"></canvas>
+        <div id="earth-flash"></div>
+        <div class="planet-hint">[ OPERATOR REF ] V=GLOBE · INDEX=COORD · INDEX HOLD 3s=TARGET</div>
+        <div class="title-overlay">GEO-VECTOR TERMINAL — HAND TRACKING ONLINE</div>
+        <div class="planet-name-card" id="planetNameCard"></div>
+        <div id="size-lock-feedback"></div>
+        <div id="country-info-panel">
+            <div class="title">[ COUNTRY DATA ]</div>
+            <div class="row"><span class="label">NAME:</span><span id="country-name">—</span></div>
+            <div class="row"><span class="label">POPULATION:</span><span id="country-pop">—</span></div>
+            <div class="row"><span class="label">AREA:</span><span id="country-area">—</span></div>
+        </div>
+        <img id="coordinateImg" class="coordinate-marker" src="../image/좌표.png" alt="좌표" />
+        <canvas id="missileCanvas"></canvas>
+    </div>
+    <script type="module" src="../gamejs/stardust.js?v=2"></script>
+</body>
+</html>

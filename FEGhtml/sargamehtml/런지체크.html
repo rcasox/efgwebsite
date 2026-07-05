@@ -1,0 +1,326 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>🦵 런지 상태 체크 - MediaPipe 포즈 감지</title>
+    <script src="https://cdn.jsdelivr.net/npm/@mediapipe/pose@0.5/pose.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/@mediapipe/camera_utils@0.3/camera_utils.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/@mediapipe/drawing_utils@0.3/drawing_utils.js"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;700;900&display=swap" rel="stylesheet">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Noto Sans KR', sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: #ffffff;
+            min-height: 100vh;
+            padding: 20px;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+
+        .header {
+            text-align: center;
+            margin-bottom: 30px;
+        }
+
+        .title {
+            font-size: 2.5rem;
+            font-weight: 900;
+            color: #ffffff;
+            text-shadow: 2px 2px 4px rgba(0, 0, 0, 0.5);
+            margin-bottom: 10px;
+        }
+
+        .subtitle {
+            font-size: 1.2rem;
+            color: rgba(255, 255, 255, 0.8);
+        }
+
+        .main-content {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 30px;
+            margin-bottom: 30px;
+        }
+
+        .video-section {
+            background: rgba(0, 0, 0, 0.3);
+            border-radius: 20px;
+            padding: 20px;
+            border: 2px solid rgba(255, 255, 255, 0.2);
+        }
+
+        .video-container {
+            position: relative;
+            width: 100%;
+            height: 400px;
+            border-radius: 15px;
+            overflow: hidden;
+            margin-bottom: 20px;
+        }
+
+        #video {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            transform: scaleX(-1);
+        }
+
+        .canvas-overlay {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            pointer-events: none;
+        }
+
+        .status-section {
+            background: rgba(0, 0, 0, 0.3);
+            border-radius: 20px;
+            padding: 20px;
+            border: 2px solid rgba(255, 255, 255, 0.2);
+        }
+
+        .status-card {
+            background: rgba(255, 255, 255, 0.1);
+            border-radius: 15px;
+            padding: 20px;
+            margin-bottom: 20px;
+            border: 1px solid rgba(255, 255, 255, 0.2);
+        }
+
+        .status-title {
+            font-size: 1.5rem;
+            font-weight: 700;
+            margin-bottom: 15px;
+            color: #667eea;
+        }
+
+        .status-value {
+            font-size: 2rem;
+            font-weight: 900;
+            margin-bottom: 10px;
+        }
+
+        .status-perfect { color: #ffd700; }
+        .status-good { color: #4ecdc4; }
+        .status-warning { color: #ffa500; }
+        .status-danger { color: #ff4757; }
+
+        .angle-display {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 15px;
+            margin-bottom: 20px;
+        }
+
+        .angle-item {
+            background: rgba(255, 255, 255, 0.05);
+            border-radius: 10px;
+            padding: 15px;
+            text-align: center;
+        }
+
+        .angle-label {
+            font-size: 0.9rem;
+            color: rgba(255, 255, 255, 0.7);
+            margin-bottom: 5px;
+        }
+
+        .angle-value {
+            font-size: 1.5rem;
+            font-weight: 700;
+        }
+
+        .controls {
+            display: flex;
+            gap: 15px;
+            margin-bottom: 20px;
+        }
+
+        .btn {
+            padding: 12px 24px;
+            border: none;
+            border-radius: 25px;
+            font-size: 1rem;
+            font-weight: 700;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+
+        .btn-primary {
+            background: linear-gradient(45deg, #667eea, #764ba2);
+            color: white;
+        }
+
+        .btn-primary:hover {
+            transform: scale(1.05);
+            box-shadow: 0 5px 15px rgba(102, 126, 234, 0.4);
+        }
+
+        .btn-secondary {
+            background: rgba(255, 255, 255, 0.2);
+            color: white;
+            border: 1px solid rgba(255, 255, 255, 0.3);
+        }
+
+        .btn-secondary:hover {
+            background: rgba(255, 255, 255, 0.3);
+        }
+
+        .instructions {
+            background: rgba(0, 0, 0, 0.4);
+            border-radius: 15px;
+            padding: 20px;
+            margin-top: 20px;
+        }
+
+        .instructions h3 {
+            color: #667eea;
+            margin-bottom: 15px;
+            font-size: 1.3rem;
+        }
+
+        .instructions ul {
+            list-style: none;
+            padding-left: 0;
+        }
+
+        .instructions li {
+            margin-bottom: 10px;
+            padding-left: 20px;
+            position: relative;
+        }
+
+        .instructions li::before {
+            content: "🦵";
+            position: absolute;
+            left: 0;
+        }
+
+        .debug-info {
+            background: rgba(0, 0, 0, 0.5);
+            border-radius: 10px;
+            padding: 15px;
+            margin-top: 20px;
+            font-family: 'Courier New', monospace;
+            font-size: 0.9rem;
+            max-height: 200px;
+            overflow-y: auto;
+        }
+
+        .debug-title {
+            color: #4ecdc4;
+            font-weight: 700;
+            margin-bottom: 10px;
+        }
+
+        .debug-text {
+            color: #ffffff;
+            line-height: 1.4;
+        }
+
+        @media (max-width: 768px) {
+            .main-content {
+                grid-template-columns: 1fr;
+            }
+            
+            .title {
+                font-size: 2rem;
+            }
+            
+            .video-container {
+                height: 300px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1 class="title">🦵 런지 상태 체크</h1>
+            <p class="subtitle">MediaPipe를 사용한 실시간 포즈 감지 및 런지 분석</p>
+        </div>
+
+        <div class="main-content">
+            <!-- 비디오 섹션 -->
+            <div class="video-section">
+                <h2 class="status-title">📹 실시간 카메라</h2>
+                <div class="video-container">
+                    <video id="video" autoplay muted playsinline></video>
+                    <canvas id="canvas" class="canvas-overlay"></canvas>
+                </div>
+                
+                <div class="controls">
+                    <button class="btn btn-primary" id="startBtn">카메라 시작</button>
+                    <button class="btn btn-secondary" id="stopBtn">카메라 중지</button>
+                </div>
+            </div>
+
+            <!-- 상태 섹션 -->
+            <div class="status-section">
+                <h2 class="status-title">📊 런지 상태</h2>
+                
+                <div class="status-card">
+                    <div class="status-title">현재 동작</div>
+                    <div class="status-value" id="currentAction">대기 중</div>
+                </div>
+
+                <div class="angle-display">
+                    <div class="angle-item">
+                        <div class="angle-label">왼쪽 무릎 각도</div>
+                        <div class="angle-value" id="leftKneeAngle">0°</div>
+                    </div>
+                    <div class="angle-item">
+                        <div class="angle-label">오른쪽 무릎 각도</div>
+                        <div class="angle-value" id="rightKneeAngle">0°</div>
+                    </div>
+                </div>
+
+                <div class="status-card">
+                    <div class="status-title">좌우 폭</div>
+                    <div class="status-value" id="lateralGap">0.000</div>
+                </div>
+
+                <div class="status-card">
+                    <div class="status-title">감지 상태</div>
+                    <div class="status-value" id="detectionStatus">감지 중...</div>
+                </div>
+            </div>
+        </div>
+
+        <!-- 사용법 안내 -->
+        <div class="instructions">
+            <h3>🎯 사용법</h3>
+            <ul>
+                <li>카메라 시작 버튼을 눌러 카메라를 활성화하세요</li>
+                <li>전신이 잘 보이도록 2-3m 거리에 서세요</li>
+                <li>다양한 런지 동작을 시도해보세요</li>
+                <li>실시간으로 각도와 상태가 표시됩니다</li>
+            </ul>
+        </div>
+
+        <!-- 디버그 정보 -->
+        <div class="debug-info">
+            <div class="debug-title">🔍 디버그 정보</div>
+            <div class="debug-text" id="debugText">카메라를 시작하면 실시간 정보가 표시됩니다...</div>
+        </div>
+    </div>
+
+    <script src="../sargamejs/런지체크.js"></script>
+</body>
+</html>
+
+
+

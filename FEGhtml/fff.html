@@ -1,0 +1,921 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>파킨슨병 극복 사례</title>
+
+    <!-- ✅ 공통 CSS -->
+    <link rel="stylesheet" href="../FEGcss/header.css" />
+    <link rel="stylesheet" href="../FEGcss/hero.css">
+    <link rel="stylesheet" href="../FEGcss/buttons.css">
+    <link rel="stylesheet" href="../FEGcss/cards.css">
+    <link rel="stylesheet" href="../FEGcss/images.css">
+    <link rel="stylesheet" href="../FEGcss/transitions.css">
+    <link rel="stylesheet" href="../FEGcss/footer.css">
+    <link rel="stylesheet" href="../FEGcss/search.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
+    <script src="../FEGjs/search.js"></script>
+
+    <!-- ✅ 전용 CSS (overview 전용 스타일) -->
+    <style>
+        html {
+          scroll-behavior: smooth;
+        }
+
+        body {
+          font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+          margin: 0;
+          padding: 0;
+          background-color: #fff;
+          color: #333;
+          overflow-x: hidden;
+        }
+
+        .hero-banner {
+          background-image: url('../image/FEG2.jpg');
+          background-size: cover;
+          background-position: center;
+          padding: 40px 10% 80px;
+          color: #fff;
+          text-align: center;
+        }
+
+        .hero-banner h1 {
+          font-size: 43px;
+          margin-bottom: 20px;
+        }
+
+        .content {
+          padding: 0px 5% 0px 5%;
+          line-height: 1.8;
+          background-color: #fff;
+        }
+
+        .content h2 {
+          color: #0056d6;
+          margin-top: 10px;
+        }
+
+        .content ul {
+          margin-left: 20px;
+        }
+
+         /* PC: 헤더와 딱 붙이기 */
+        header + section.hero-banner {
+          margin-top: 0;
+        }
+
+
+           @media (max-width: 768px) {
+          header + section.hero-banner {
+            margin-top: 65px;
+          }
+          .hero-banner{
+            padding: 110px 10% 80px;
+          }
+          .content h2 {
+            font-size: 1.0em;
+          }
+          .content h3 {
+            font-size: 1.1em;
+          }
+
+             .hero-banner h1 {
+            font-size: 32px;
+          }
+          
+    </style>
+</head>
+
+<body>
+
+<!-- ✅ 상단 헤더 -->
+<header>
+    <div id="header-placeholder"></div>
+    <script>
+        // 캐시 방지를 위한 타임스탬프 추가
+        const timestamp = new Date().getTime();
+        fetch(`header.html?v=${timestamp}`, {
+            cache: 'no-store',
+            headers: {
+                'Cache-Control': 'no-cache',
+                'Pragma': 'no-cache'
+            }
+        })
+          .then(res => res.text())
+          .then(data => {
+            document.getElementById("header-placeholder").innerHTML = data;
+            
+            // header 로드 후 이벤트 발생
+            window.dispatchEvent(new Event('headerLoaded'));
+        });
+    </script>
+    
+    <script src="../FEGjs/search.js" defer></script>
+    <script src="../FEGjs/header2.js" defer></script>
+</header>
+
+<!-- ✅ 히어로 배너 -->
+<section class="hero-banner">
+    <h1>파킨슨병 극복 사례</h1>
+    <p>희망을 주는 파킨슨 회복 이야기</p>
+</section>
+
+<!-- ✅ 본문 콘텐츠 -->
+<section class="content">
+    <h2>파킨슨병 극복의 희망적인 이야기들</h2>
+    <p>
+        파킨슨병은 만성 신경퇴행성 질환이지만, 적절한 치료와 관리로 충분히 증상을 완화하고 삶의 질을 향상시킬 수 있습니다.
+        많은 환자들이 약물 치료, 물리 치료, 그리고 꾸준한 운동으로 증상을 개선하고, 더욱 활기찬 삶을 살아가고 있습니다.
+    </p>
+
+    <div class="success-story-box">
+        <h3>파킨슨병 극복 사례 목록</h3>
+        <div class="story-list-container">
+            <div class="story-item">
+                <div class="story-header" onclick="toggleStory(this)">
+                    <span class="story-title">김영희님 이야기 (68세, 여성)</span>
+                    <span class="story-count">6개월</span>
+                    <i class="fas fa-chevron-down story-icon"></i>
+                </div>
+                <div class="story-content">
+                    <div class="story-section">
+                        <h4>진단 전 상태</h4>
+                        <ul>
+                            <li>손 떨림: 식사할 때 숟가락 떨어뜨림</li>
+                            <li>걸음걸이 느려짐: 보행 속도 현저히 저하</li>
+                            <li>균형감각 저하: 자주 넘어짐</li>
+                            <li>일상생활 어려움: 옷 입기, 머리 감기 등</li>
+                        </ul>
+                    </div>
+                    <div class="story-section">
+                        <h4>치료 과정</h4>
+                        <ul>
+                            <li><strong>약물 치료:</strong> 레보도파, 도파민 작용제 복용</li>
+                            <li><strong>물리 치료:</strong> 주 3회 균형 운동 + 보행 훈련</li>
+                            <li><strong>작업 치료:</strong> 일상생활 활동 능력 향상</li>
+                            <li><strong>생활습관 개선:</strong> 규칙적인 운동, 충분한 휴식</li>
+                        </ul>
+                    </div>
+                    <div class="story-section">
+                        <h4>개선 결과</h4>
+                        <ul>
+                            <li>손 떨림: 식사 시 안정적인 움직임</li>
+                            <li>걸음걸이: 정상 속도로 걷기 가능</li>
+                            <li>균형감각: 넘어짐 현상 거의 없음</li>
+                            <li>일상생활: 모든 활동 자유롭게 가능</li>
+                        </ul>
+                    </div>
+                </div>
+            </div>
+
+            <div class="story-item">
+                <div class="story-header" onclick="toggleStory(this)">
+                    <span class="story-title">박민수님 이야기 (72세, 남성)</span>
+                    <span class="story-count">8개월</span>
+                    <i class="fas fa-chevron-down story-icon"></i>
+                </div>
+                <div class="story-content">
+                    <div class="story-section">
+                        <h4>진단 전 상태</h4>
+                        <ul>
+                            <li>운동완서: 움직임이 매우 느려짐</li>
+                            <li>경직감: 온몸이 뻣뻣하고 아픔</li>
+                            <li>보행 장애: 걸음걸이 불안정</li>
+                            <li>표정 감소: 무표정한 얼굴</li>
+                        </ul>
+                    </div>
+                    <div class="story-section">
+                        <h4>치료 과정</h4>
+                        <ul>
+                            <li><strong>약물 치료:</strong> 레보도파, MAO-B 억제제 복용</li>
+                            <li><strong>물리 치료:</strong> 주 3회 보행 훈련, 균형 운동</li>
+                            <li><strong>언어 치료:</strong> 말하기, 삼키기 기능 개선</li>
+                            <li><strong>생활습관:</strong> 규칙적인 운동, 충분한 휴식</li>
+                        </ul>
+                    </div>
+                    <div class="story-section">
+                        <h4>개선 결과</h4>
+                        <ul>
+                            <li>운동완서: 정상적인 움직임 회복</li>
+                            <li>경직감: 뻣뻣함과 통증 크게 감소</li>
+                            <li>보행: 안정적인 걸음걸이 가능</li>
+                            <li>표정: 자연스러운 얼굴 표정 회복</li>
+                        </ul>
+                    </div>
+                </div>
+            </div>
+
+            <div class="story-item">
+                <div class="story-header" onclick="toggleStory(this)">
+                    <span class="story-title">이순자님 이야기 (75세, 여성)</span>
+                    <span class="story-count">1년</span>
+                    <i class="fas fa-chevron-down story-icon"></i>
+                </div>
+                <div class="story-content">
+                    <div class="story-section">
+                        <h4>진단 전 상태</h4>
+                        <ul>
+                            <li>손 떨림: 글씨 쓰기, 식사 어려움</li>
+                            <li>보행 장애: 걸음걸이 불안정, 자주 넘어짐</li>
+                            <li>일상생활 제한: 혼자서 생활하기 어려움</li>
+                            <li>정신적 우울: 활동 제한으로 인한 우울감</li>
+                        </ul>
+                    </div>
+                    <div class="story-section">
+                        <h4>치료 과정</h4>
+                        <ul>
+                            <li><strong>약물 치료:</strong> 레보도파, 도파민 작용제</li>
+                            <li><strong>물리 치료:</strong> 보행 훈련, 균형 운동</li>
+                            <li><strong>작업 치료:</strong> 일상생활 활동 능력 향상</li>
+                            <li><strong>정신 건강:</strong> 가족 지원, 환자 모임 참여</li>
+                        </ul>
+                    </div>
+                    <div class="story-section">
+                        <h4>개선 결과</h4>
+                        <ul>
+                            <li>손 떨림: 안정적인 글씨 쓰기, 식사 가능</li>
+                            <li>보행: 안정적인 걸음걸이, 넘어짐 현상 없음</li>
+                            <li>일상생활: 혼자서 모든 생활 가능</li>
+                            <li>정신 건강: 활기찬 생활, 우울감 해소</li>
+                        </ul>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="success-story-box">
+        <h3>파킨슨병 극복의 핵심 요소들</h3>
+        <div class="story-list-container">
+            <div class="story-item">
+                <div class="story-header" onclick="toggleStory(this)">
+                    <span class="story-title">성공적인 치료의 공통점</span>
+                    <i class="fas fa-chevron-down story-icon"></i>
+                </div>
+                <div class="story-content">
+                    <ul>
+                        <li><strong>약물 치료:</strong> 레보도파, 도파민 작용제 등 적절한 약물 복용</li>
+                        <li><strong>물리 치료:</strong> 주 3-4회 규칙적인 보행 훈련, 균형 운동</li>
+                        <li><strong>생활습관 개선:</strong> 규칙적인 운동, 충분한 휴식</li>
+                        <li><strong>정신적 지지:</strong> 가족과 전문가의 지속적인 지원</li>
+                    </ul>
+                </div>
+            </div>
+
+            <div class="story-item">
+                <div class="story-header" onclick="toggleStory(this)">
+                    <span class="story-title">치료 효과</span>
+                    <i class="fas fa-chevron-down story-icon"></i>
+                </div>
+                <div class="story-content">
+                    <ul>
+                        <li>증상 완화: 3-6개월 내 눈에 띄는 개선</li>
+                        <li>보행 능력 향상: 안정적인 걸음걸이 가능</li>
+                        <li>일상생활 개선: 독립적인 생활 가능</li>
+                        <li>정신 건강 향상: 자신감과 삶의 질 향상</li>
+                    </ul>
+                </div>
+            </div>
+
+            <div class="story-item">
+                <div class="story-header" onclick="toggleStory(this)">
+                    <span class="story-title">지속적인 관리의 중요성</span>
+                    <i class="fas fa-chevron-down story-icon"></i>
+                </div>
+                <div class="story-content">
+                    <ul>
+                        <li>약물 치료는 평생 지속적으로</li>
+                        <li>물리 치료의 지속적인 유지</li>
+                        <li>정기적인 건강 체크와 전문가 상담</li>
+                        <li>환자 모임 참여로 동기부여 유지</li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="success-story-box">
+        <h3>파킨슨병 예방과 관리</h3>
+        <div class="story-list-container">
+            <div class="story-item">
+                <div class="story-header" onclick="toggleStory(this)">
+                    <span class="story-title">일차예방</span>
+                    <i class="fas fa-chevron-down story-icon"></i>
+                </div>
+                <div class="story-content">
+                    <div class="story-section">
+                        <h4>규칙적인 운동</h4>
+                        <ul>
+                            <li>보행 운동: 매일 30분 이상</li>
+                            <li>균형 운동: 타이치, 요가</li>
+                            <li>근력 운동: 주 2-3회</li>
+                        </ul>
+                    </div>
+                    <div class="story-section">
+                        <h4>건강한 생활습관</h4>
+                        <ul>
+                            <li>충분한 수면: 7-8시간</li>
+                            <li>스트레스 관리: 명상, 취미 활동</li>
+                            <li>균형 잡힌 식단</li>
+                        </ul>
+                    </div>
+                </div>
+            </div>
+
+            <div class="story-item">
+                <div class="story-header" onclick="toggleStory(this)">
+                    <span class="story-title">이차예방</span>
+                    <i class="fas fa-chevron-down story-icon"></i>
+                </div>
+                <div class="story-content">
+                    <div class="story-section">
+                        <h4>조기 발견</h4>
+                        <ul>
+                            <li>손 떨림 증상</li>
+                            <li>걸음걸이 변화</li>
+                            <li>일상생활 어려움</li>
+                        </ul>
+                    </div>
+                    <div class="story-section">
+                        <h4>고위험군 관리</h4>
+                        <ul>
+                            <li>가족력이 있는 경우</li>
+                            <li>노인 환자</li>
+                            <li>만성 질환자</li>
+                        </ul>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="success-story-box">
+        <h3>파킨슨병 치료의 미래</h3>
+        <div class="story-list-container">
+            <div class="story-item">
+                <div class="story-header" onclick="toggleStory(this)">
+                    <span class="story-title">새로운 치료 방법</span>
+                    <i class="fas fa-chevron-down story-icon"></i>
+                </div>
+                <div class="story-content">
+                    <div class="story-section">
+                        <h4>줄기세포 치료</h4>
+                        <ul>
+                            <li>도파민 신경세포 이식</li>
+                            <li>중간엽 줄기세포 치료</li>
+                        </ul>
+                    </div>
+                    <div class="story-section">
+                        <h4>유전자 치료</h4>
+                        <ul>
+                            <li>유전자 편집 기술</li>
+                            <li>유전자 전달 치료</li>
+                        </ul>
+                    </div>
+                    <div class="story-section">
+                        <h4>디지털 치료</h4>
+                        <ul>
+                            <li>웨어러블 디바이스</li>
+                            <li>AI 기반 증상 모니터링</li>
+                        </ul>
+                    </div>
+                </div>
+            </div>
+
+            <div class="story-item">
+                <div class="story-header" onclick="toggleStory(this)">
+                    <span class="story-title">예방과 관리 연구</span>
+                    <i class="fas fa-chevron-down story-icon"></i>
+                </div>
+                <div class="story-content">
+                    <div class="story-section">
+                        <h4>약물 치료 연구</h4>
+                        <ul>
+                            <li>새로운 도파민 작용제</li>
+                            <li>신경보호 약물 개발</li>
+                        </ul>
+                    </div>
+                    <div class="story-section">
+                        <h4>물리 치료 연구</h4>
+                        <ul>
+                            <li>보행 훈련의 효과</li>
+                            <li>균형 운동의 낙상 방지 효과</li>
+                        </ul>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+
+<section class="content">
+    <h2>파킨슨병 극복의 희망 메시지</h2>
+    <p>
+        파킨슨병은 만성 신경퇴행성 질환이지만, 적절한 치료와 관리로 충분히 증상을 완화하고 삶의 질을 향상시킬 수 있습니다.
+        많은 환자들이 약물 치료, 물리 치료, 그리고 꾸준한 운동으로 증상을 개선하고, 더욱 활기찬 삶을 살아가고 있습니다.
+        여기 소개되는 사례들은 파킨슨병과 함께 살아가는 분들에게 희망과 용기를 전하고자 합니다.
+    </p>
+
+    <div class="success-story-box">
+        <h3>극복 방법별 사례</h3>
+        <div class="story-list-container">
+            <div class="story-item">
+                <div class="story-header" onclick="toggleStory(this)">
+                    <span class="story-title">약물 치료로 극복한 이야기</span>
+                    <i class="fas fa-chevron-down story-icon"></i>
+                </div>
+                <div class="story-content">
+                    <div class="story-section">
+                        <h4>김영희 님 (68세, 파킨슨병 진단 2년차)</h4>
+                        <p>
+                            "처음 진단받았을 때는 세상이 무너지는 것 같았어요. 하지만 적절한 약물 치료를 시작하면서 새로운 희망을 발견했죠.
+                            처음에는 손이 떨려서 식사도 어려웠는데, 이제는 안정적으로 식사할 수 있게 되었습니다. 작년에는 여행도 다녀왔어요."
+                        </p>
+                        <ul>
+                            <li><strong>주요 활동</strong>
+                                <ul>
+                                    <li>주 3회 물리 치료 참여</li>
+                                    <li>환우회 운동 동아리 운영</li>
+                                    <li>연 2회 여행 참여</li>
+                                </ul>
+                            </li>
+                            <li><strong>극복 방법</strong>
+                                <ul>
+                                    <li>규칙적인 약물 복용</li>
+                                    <li>매일 30분 보행 운동</li>
+                                    <li>사회적 관계 유지</li>
+                                </ul>
+                            </li>
+                        </ul>
+                    </div>
+                </div>
+            </div>
+
+            <div class="story-item">
+                <div class="story-header" onclick="toggleStory(this)">
+                    <span class="story-title">물리 치료로 극복한 사례</span>
+                    <i class="fas fa-chevron-down story-icon"></i>
+                </div>
+                <div class="story-content">
+                    <div class="story-section">
+                        <h4>박민수 님 (72세, 파킨슨병 진단 3년차)</h4>
+                        <p>
+                            "의사 선생님께서 물리 치료가 중요하다고 하셔서 보행 훈련과 균형 운동을 시작했습니다. 처음에는 변화를 느끼기 어려웠지만,
+                            꾸준히 하다 보니 이제는 안정적으로 걸을 수 있게 되었어요. 물리 치료사 선생님의 조언도 큰 도움이 되었습니다."
+                        </p>
+                        <ul>
+                            <li><strong>물리 치료 프로그램</strong>
+                                <ul>
+                                    <li>주 3회 보행 훈련</li>
+                                    <li>균형 운동 참여</li>
+                                    <li>근력 강화 운동</li>
+                                </ul>
+                            </li>
+                            <li><strong>건강 개선 효과</strong>
+                                <ul>
+                                    <li>보행 능력 향상</li>
+                                    <li>균형감각 개선</li>
+                                    <li>일상생활 자신감 회복</li>
+                                </ul>
+                            </li>
+                        </ul>
+                    </div>
+                </div>
+            </div>
+
+            <div class="story-item">
+                <div class="story-header" onclick="toggleStory(this)">
+                    <span class="story-title">작업 치료로 극복한 사례</span>
+                    <i class="fas fa-chevron-down story-icon"></i>
+                </div>
+                <div class="story-content">
+                    <div class="story-section">
+                        <h4>이순자 님 (75세, 파킨슨병 진단 4년차)</h4>
+                        <p>
+                            "일상생활이 어려워서 걱정이 많았지만, 작업 치료를 시작하면서 일상생활 능력이 크게 향상되었습니다.
+                            처음에는 옷 입기도 어려웠지만, 이제는 혼자서 모든 일을 할 수 있게 되었어요. 작업 치료사 선생님의 지도도 큰 힘이 되었습니다."
+                        </p>
+                        <ul>
+                            <li><strong>작업 치료 프로그램</strong>
+                                <ul>
+                                    <li>주 3회 일상생활 훈련</li>
+                                    <li>주 2회 미세 운동 훈련</li>
+                                    <li>매일 30분 독립 생활 연습</li>
+                                </ul>
+                            </li>
+                            <li><strong>건강 개선 효과</strong>
+                                <ul>
+                                    <li>일상생활 능력 향상</li>
+                                    <li>독립성 회복</li>
+                                    <li>자신감 회복</li>
+                                </ul>
+                            </li>
+                        </ul>
+                    </div>
+                </div>
+            </div>
+
+            <div class="story-item">
+                <div class="story-header" onclick="toggleStory(this)">
+                    <span class="story-title">가족의 지지로 극복한 사례</span>
+                    <i class="fas fa-chevron-down story-icon"></i>
+                </div>
+                <div class="story-content">
+                    <div class="story-section">
+                        <h4>최영희 님 (63세, 파킨슨병 진단 3년차)</h4>
+                        <p>
+                            "남편과 자녀들의 끊임없는 지지가 없었다면 여기까지 오지 못했을 거예요. 특히 가족들과 함께하는
+                            보행 운동과 물리 치료가 큰 힘이 되었죠. 이제는 손녀와 함께 공원에서 놀 수도 있게 되었답니다."
+                        </p>
+                        <ul>
+                            <li><strong>가족 지원 활동</strong>
+                                <ul>
+                                    <li>주말 가족 보행 운동</li>
+                                    <li>약물 관리 지원</li>
+                                    <li>정서적 지지</li>
+                                </ul>
+                            </li>
+                            <li><strong>일상생활 변화</strong>
+                                <ul>
+                                    <li>안정적인 식사 가능</li>
+                                    <li>손녀와 놀이 가능</li>
+                                    <li>취미 활동 확대</li>
+                                </ul>
+                            </li>
+                        </ul>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="success-story-box">
+        <h3>근감소증 극복을 위한 조언</h3>
+        <div class="story-list-container">
+            <div class="story-item">
+                <div class="story-header" onclick="toggleStory(this)">
+                    <span class="story-title">긍정적 마인드</span>
+                    <i class="fas fa-chevron-down story-icon"></i>
+                </div>
+                <div class="story-content">
+                    <ul>
+                        <li>작은 진전도 인정하기</li>
+                        <li>일상의 기쁨 찾기</li>
+                        <li>목표 설정과 달성</li>
+                    </ul>
+                </div>
+            </div>
+
+            <div class="story-item">
+                <div class="story-header" onclick="toggleStory(this)">
+                    <span class="story-title">사회적 관계</span>
+                    <i class="fas fa-chevron-down story-icon"></i>
+                </div>
+                <div class="story-content">
+                    <ul>
+                        <li>환우회 활동 참여</li>
+                        <li>가족과의 소통</li>
+                        <li>취미 모임 참여</li>
+                    </ul>
+                </div>
+            </div>
+
+            <div class="story-item">
+                <div class="story-header" onclick="toggleStory(this)">
+                    <span class="story-title">전문가 조언</span>
+                    <i class="fas fa-chevron-down story-icon"></i>
+                </div>
+                <div class="story-content">
+                    <ul>
+                        <li>정기적 상담</li>
+                        <li>맞춤형 운동 처방</li>
+                        <li>영양 관리 지도</li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+ <div id="footer-placeholder"></div>
+    <script>
+        fetch("../FEGhtml/footer.html") 
+          .then(res => res.text())
+          .then(data => {
+            document.getElementById("footer-placeholder").innerHTML = data;
+          });
+    </script>
+
+<style>
+    .epidemiology-box, .risk-box, .lifestyle-box, .prevention-box, .research-trends-box {
+        background-color: #f8f9fa;
+        border-radius: 8px;
+        padding: 20px;
+        margin: 20px 0;
+        box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+    }
+
+    .content h2 {
+        color: #2c5282;
+        font-size: 2em;
+        border-bottom: 2px solid #4299e1;
+        padding-bottom: 10px;
+        margin-top: 40px;
+    }
+
+    .content h3 {
+        color: #2b6cb0;
+        margin-top: 20px;
+        font-size: 1.5em;
+    }
+
+    .content ul {
+        list-style-type: none;
+        margin-left: 0;
+    }
+
+    .content ul li {
+        margin: 10px 0;
+        padding-left: 20px;
+        position: relative;
+    }
+
+    .content ul li:before {
+        content: "•";
+        color: #4299e1;
+        font-weight: bold;
+        position: absolute;
+        left: 0;
+    }
+
+    .content ul ul {
+        margin-left: 20px;
+        margin-top: 5px;
+    }
+
+    .content ul ul li:before {
+        content: "◦";
+    }
+
+    .hero-banner {
+        background-image: url('../image/epidemiology-banner.jpg');
+        position: relative;
+    }
+
+    .hero-banner::before {
+        content: '';
+        position: absolute;
+        top: 0;
+        left: 0;
+        right: 0;
+        bottom: 0;
+        background: rgba(0,0,0,0.5);
+        z-index: 1;
+    }
+
+    .hero-banner h1, .hero-banner p {
+        position: relative;
+        z-index: 2;
+    }
+
+    .success-story-box, .tips-box {
+        background-color: #f8f9fa;
+        border-radius: 8px;
+        padding: 20px;
+        margin: 20px 0;
+        box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+    }
+
+    .story-content {
+        padding: 15px;
+        background-color: #fff;
+        border-radius: 6px;
+        margin-top: 10px;
+    }
+
+    .story-content h4 {
+        color: #2c5282;
+        margin: 0 0 15px 0;
+        font-size: 1.2em;
+    }
+
+    .story-content p {
+        font-style: italic;
+        color: #2d3748;
+        line-height: 1.8;
+        margin-bottom: 15px;
+        padding: 10px;
+        background-color: #f7fafc;
+        border-left: 3px solid #4299e1;
+    }
+
+    .story-content ul {
+        list-style-type: none;
+        margin-left: 0;
+    }
+
+    .story-content ul li {
+        margin: 10px 0;
+        padding-left: 20px;
+        position: relative;
+    }
+
+    .story-content ul li:before {
+        content: "•";
+        color: #4299e1;
+        font-weight: bold;
+        position: absolute;
+        left: 0;
+    }
+
+    .story-content ul ul {
+        margin-left: 20px;
+        margin-top: 5px;
+    }
+
+    .story-content ul ul li:before {
+        content: "◦";
+    }
+
+    .hero-banner {
+        background-image: url('../image/overcome.png');
+        position: relative;
+    }
+
+    .hero-banner::before {
+        content: '';
+        position: absolute;
+        top: 0;
+        left: 0;
+        right: 0;
+        bottom: 0;
+        background: rgba(0,0,0,0.5);
+        z-index: 1;
+    }
+
+    .hero-banner h1, .hero-banner p {
+        position: relative;
+        z-index: 2;
+    }
+
+    /* 아코디언 스타일 목록 */
+    .story-list-container {
+        margin-top: 20px;
+    }
+
+    .story-item {
+        background-color: #fff;
+        border: 1px solid #e2e8f0;
+        border-radius: 8px;
+        margin-bottom: 12px;
+        box-shadow: 0 2px 4px rgba(0,0,0,0.05);
+        overflow: hidden;
+        transition: all 0.3s ease;
+    }
+
+    .story-item:hover {
+        box-shadow: 0 4px 8px rgba(0,0,0,0.1);
+    }
+
+    .story-header {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        padding: 18px 20px;
+        cursor: pointer;
+        background-color: #fff;
+        transition: background-color 0.3s ease;
+        user-select: none;
+    }
+
+    .story-header:hover {
+        background-color: #f7fafc;
+    }
+
+    .story-item.active .story-header {
+        background-color: #e6f3ff;
+        border-bottom: 1px solid #cce5ff;
+    }
+
+    .story-title {
+        flex: 1;
+        font-size: 1.1em;
+        font-weight: 600;
+        color: #2c5282;
+    }
+
+    .story-count {
+        margin-right: 15px;
+        color: #666;
+        font-size: 0.9em;
+    }
+
+    .story-icon {
+        color: #0056d6;
+        transition: transform 0.3s ease;
+        font-size: 0.9em;
+    }
+
+    .story-item.active .story-icon {
+        transform: rotate(180deg);
+    }
+
+    .story-content {
+        max-height: 0;
+        overflow: hidden;
+        transition: max-height 0.4s ease, padding 0.4s ease;
+        padding: 0 20px;
+        background-color: #fff;
+    }
+
+    .story-item.active .story-content {
+        max-height: 2000px;
+        padding: 20px;
+    }
+
+    .story-section {
+        margin-bottom: 25px;
+    }
+
+    .story-section:last-child {
+        margin-bottom: 0;
+    }
+
+    .story-section h4 {
+        color: #2c5282;
+        font-size: 1.1em;
+        margin-bottom: 12px;
+        padding-bottom: 8px;
+        border-bottom: 2px solid #e2e8f0;
+    }
+
+    .story-section ul {
+        list-style: none;
+        padding: 0;
+        margin: 0;
+    }
+
+    .story-section ul li {
+        padding: 8px 0;
+        padding-left: 20px;
+        position: relative;
+        line-height: 1.7;
+        color: #4a5568;
+    }
+
+    .story-section ul li:before {
+        content: "•";
+        color: #0056d6;
+        font-weight: bold;
+        position: absolute;
+        left: 0;
+    }
+
+    .story-section ul li strong {
+        color: #2c5282;
+    }
+
+    @media screen and (max-width: 768px) {
+        .story-header {
+            padding: 15px;
+        }
+
+        .story-title {
+            font-size: 1em;
+        }
+
+        .story-count {
+            font-size: 0.85em;
+            margin-right: 10px;
+        }
+
+        .story-item.active .story-content {
+            padding: 15px;
+        }
+    }
+</style>
+
+<script>
+    function toggleStory(header) {
+        const storyItem = header.parentElement;
+        const isActive = storyItem.classList.contains('active');
+        
+        // 모든 항목 닫기 (선택사항 - 원하면 주석 처리)
+        // document.querySelectorAll('.story-item').forEach(item => {
+        //     item.classList.remove('active');
+        // });
+        
+        // 클릭한 항목 토글
+        if (isActive) {
+            storyItem.classList.remove('active');
+        } else {
+            storyItem.classList.add('active');
+        }
+    }
+</script>
+
+</body>
+</html>

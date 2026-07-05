@@ -1,0 +1,1130 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>FEG - 건강상태 평가 설문</title>
+    <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500;700&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --primary-color: #2C6EAB;
+            --secondary-color: #34495e;
+            --accent-color: #3498db;
+            --text-color: #2c3e50;
+            --light-gray: #f5f6fa;
+            --border-color: #e1e8ed;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Noto Sans KR', sans-serif;
+            background-color: var(--light-gray);
+            color: var(--text-color);
+            line-height: 1.6;
+        }
+
+        .header {
+            background: var(--primary-color);
+            color: white;
+            padding: 2rem 0;
+            margin-bottom: 2rem;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+        }
+
+        .header-content {
+            max-width: 800px;
+            margin: 0 auto;
+            padding: 0 2rem;
+        }
+
+        .header h1 {
+            font-size: 2rem;
+            margin-bottom: 0.5rem;
+        }
+
+        .header p {
+            opacity: 0.9;
+            font-size: 1rem;
+        }
+
+        .container {
+            max-width: 800px;
+            margin: 0 auto;
+            padding: 0 2rem 4rem;
+        }
+
+        .survey-info {
+            background: white;
+            padding: 1.5rem;
+            border-radius: 8px;
+            margin-bottom: 2rem;
+            border: 1px solid var(--border-color);
+        }
+
+        .survey-info h2 {
+            color: var(--primary-color);
+            margin-bottom: 1rem;
+            font-size: 1.2rem;
+        }
+
+        .survey-info ul {
+            list-style-type: none;
+            margin-left: 1rem;
+        }
+
+        .survey-info li {
+            margin-bottom: 0.5rem;
+            position: relative;
+        }
+
+        .survey-info li:before {
+            content: "•";
+            color: var(--primary-color);
+            font-weight: bold;
+            position: absolute;
+            left: -1rem;
+        }
+
+        .question {
+            background: white;
+            padding: 2rem;
+            border-radius: 8px;
+            margin-bottom: 1.5rem;
+            border: 1px solid var(--border-color);
+            box-shadow: 0 1px 3px rgba(0,0,0,0.05);
+        }
+
+        .question h3 {
+            color: var(--primary-color);
+            margin-bottom: 1.5rem;
+            font-size: 1.1rem;
+            display: flex;
+            align-items: center;
+        }
+
+        .question h3:before {
+            content: "";
+            display: inline-block;
+            width: 4px;
+            height: 1em;
+            background: var(--primary-color);
+            margin-right: 0.8rem;
+            border-radius: 2px;
+        }
+
+        .options {
+            display: flex;
+            flex-direction: column;
+            gap: 1rem;
+        }
+
+        .option {
+            display: flex;
+            align-items: center;
+            gap: 0.8rem;
+            padding: 0.5rem;
+            border-radius: 4px;
+            transition: background-color 0.2s;
+        }
+
+        .option:hover {
+            background-color: var(--light-gray);
+        }
+
+        .option input[type="radio"],
+        .option input[type="checkbox"] {
+            width: 1.2rem;
+            height: 1.2rem;
+            accent-color: var(--primary-color);
+        }
+
+        textarea {
+            width: 100%;
+            min-height: 100px;
+            padding: 1rem;
+            border-radius: 4px;
+            border: 1px solid var(--border-color);
+            margin-top: 1rem;
+            font-family: inherit;
+            resize: vertical;
+            color: var(--text-color);
+        }
+
+        textarea:focus {
+            outline: none;
+            border-color: var(--accent-color);
+            box-shadow: 0 0 0 2px rgba(52, 152, 219, 0.1);
+        }
+
+        .submit-btn {
+            display: block;
+            width: 100%;
+            max-width: 200px;
+            margin: 2rem auto 0;
+            padding: 1rem;
+            background: var(--primary-color);
+            color: white;
+            border: none;
+            border-radius: 4px;
+            cursor: pointer;
+            font-size: 1.1rem;
+            font-weight: 500;
+            transition: all 0.3s ease;
+        }
+
+        .submit-btn:hover {
+            background: #245a8f;
+            transform: translateY(-1px);
+        }
+
+        .result {
+            display: none;
+            text-align: center;
+            margin-top: 2rem;
+            padding: 2rem;
+            background: white;
+            border-radius: 8px;
+            border: 1px solid var(--border-color);
+        }
+
+        /* 완료 헤더 */
+        .completion-header {
+            text-align: center;
+            margin-bottom: 2rem;
+            padding: 2rem;
+            background: linear-gradient(135deg, #2C6EAB, #3498db);
+            color: white;
+            border-radius: 12px;
+            box-shadow: 0 4px 15px rgba(44, 110, 171, 0.3);
+        }
+
+        .completion-icon {
+            font-size: 3rem;
+            margin-bottom: 1rem;
+            animation: bounce 2s infinite;
+        }
+
+        @keyframes bounce {
+            0%, 20%, 50%, 80%, 100% { transform: translateY(0); }
+            40% { transform: translateY(-10px); }
+            60% { transform: translateY(-5px); }
+        }
+
+        .completion-header h2 {
+            font-size: 2.2rem;
+            margin-bottom: 0.5rem;
+            font-weight: 700;
+        }
+
+        .completion-subtitle {
+            font-size: 1.1rem;
+            opacity: 0.9;
+        }
+
+        /* 결과 요약 */
+        .result-summary {
+            margin-bottom: 2rem;
+        }
+
+        .summary-card {
+            background: linear-gradient(135deg, #f8f9fa, #e9ecef);
+            padding: 2rem;
+            border-radius: 12px;
+            text-align: center;
+            border: 2px solid #dee2e6;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.1);
+        }
+
+        .summary-icon {
+            font-size: 2.5rem;
+            margin-bottom: 1rem;
+        }
+
+        .summary-card h3 {
+            color: var(--primary-color);
+            font-size: 1.5rem;
+            margin-bottom: 1rem;
+        }
+
+        .score-display {
+            display: flex;
+            align-items: baseline;
+            justify-content: center;
+            margin-bottom: 1rem;
+        }
+
+        .score-number {
+            font-size: 4rem;
+            font-weight: 700;
+            color: var(--primary-color);
+            line-height: 1;
+        }
+
+        .score-label {
+            font-size: 1.5rem;
+            color: #6c757d;
+            margin-left: 0.5rem;
+        }
+
+        .score-description {
+            font-size: 1.1rem;
+            color: #495057;
+            font-weight: 500;
+        }
+
+        /* 운동 가능한 부위 */
+        .exercise-areas {
+            margin-top: 1.5rem;
+            padding-top: 1.5rem;
+            border-top: 2px solid #e9ecef;
+        }
+
+        .exercise-areas h4 {
+            color: var(--primary-color);
+            font-size: 1.2rem;
+            margin-bottom: 1rem;
+            font-weight: 600;
+        }
+
+        .areas-list {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 0.5rem;
+            justify-content: center;
+        }
+
+        .area-item {
+            background: linear-gradient(135deg, #2C6EAB, #3498db);
+            color: white;
+            padding: 0.5rem 1rem;
+            border-radius: 20px;
+            font-size: 0.9rem;
+            font-weight: 500;
+            box-shadow: 0 2px 8px rgba(44, 110, 171, 0.3);
+            transition: all 0.3s ease;
+        }
+
+        .area-item:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 4px 12px rgba(44, 110, 171, 0.4);
+        }
+
+        /* 섹션 제목 */
+        .section-title {
+            color: var(--primary-color);
+            font-size: 1.4rem;
+            margin: 2rem 0 1rem 0;
+            font-weight: 600;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        .section-subtitle {
+            color: #6c757d;
+            margin-bottom: 1.5rem;
+            font-size: 1rem;
+        }
+
+        /* 호환성 카드 */
+        .compatibility-card {
+            padding: 1.5rem;
+            background: linear-gradient(135deg, rgba(44, 110, 171, 0.1), rgba(52, 152, 219, 0.1));
+            border-radius: 12px;
+            border-left: 4px solid var(--primary-color);
+            margin-bottom: 1.5rem;
+        }
+
+        /* 액션 버튼 */
+        .action-buttons {
+            display: flex;
+            gap: 1rem;
+            justify-content: center;
+            margin: 2rem 0;
+        }
+
+        .action-btn {
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+            padding: 1rem 2rem;
+            border: none;
+            border-radius: 50px;
+            font-size: 1.1rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            font-family: 'Noto Sans KR', sans-serif;
+        }
+
+        .action-btn.primary {
+            background: linear-gradient(135deg, #2C6EAB, #3498db);
+            color: white;
+            box-shadow: 0 4px 15px rgba(44, 110, 171, 0.3);
+        }
+
+        .action-btn.primary:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 20px rgba(44, 110, 171, 0.4);
+        }
+
+        .action-btn.secondary {
+            background: #f8f9fa;
+            color: #6c757d;
+            border: 2px solid #dee2e6;
+        }
+
+        .action-btn.secondary:hover {
+            background: #e9ecef;
+            transform: translateY(-2px);
+        }
+
+        .btn-icon {
+            font-size: 1.2rem;
+        }
+
+        /* 면책 조항 */
+        .disclaimer {
+            display: flex;
+            align-items: flex-start;
+            gap: 0.75rem;
+            padding: 1.5rem;
+            background: #fff3cd;
+            border: 1px solid #ffeaa7;
+            border-radius: 8px;
+            margin-top: 2rem;
+        }
+
+        .disclaimer-icon {
+            font-size: 1.2rem;
+            color: #856404;
+            margin-top: 0.2rem;
+        }
+
+        .disclaimer p {
+            color: #856404;
+            font-size: 0.9rem;
+            line-height: 1.5;
+            margin: 0;
+        }
+
+        .result h2 {
+            color: var(--primary-color);
+            margin-bottom: 1rem;
+        }
+
+        .progress-bar {
+            width: 100%;
+            height: 4px;
+            background: var(--light-gray);
+            margin-bottom: 2rem;
+            border-radius: 2px;
+            overflow: hidden;
+        }
+
+        .progress {
+            width: 0;
+            height: 100%;
+            background: var(--primary-color);
+            transition: width 0.3s ease;
+        }
+
+        @media (max-width: 600px) {
+            .header {
+                padding: 1.5rem 0;
+            }
+
+            .container {
+                padding: 0 1rem 2rem;
+            }
+
+            .question {
+                padding: 1.5rem;
+            }
+
+            .header h1 {
+                font-size: 1.5rem;
+            }
+        }
+
+        .result-notice {
+            margin-top: 1rem;
+            font-size: 0.9rem;
+            color: #e74c3c;
+        }
+
+        .recommended-games {
+            margin-top: 2rem;
+            padding-top: 2rem;
+            border-top: 1px solid var(--border-color);
+        }
+
+        .recommended-games h3 {
+            color: var(--primary-color);
+            margin-bottom: 1.5rem;
+            font-size: 1.3rem;
+        }
+
+        .games-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 1.5rem;
+            margin-top: 1.5rem;
+        }
+
+        .game-card {
+            background: var(--light-gray);
+            border-radius: 8px;
+            padding: 1.5rem;
+            text-align: left;
+            border: 1px solid var(--border-color);
+            transition: all 0.3s ease;
+        }
+
+        .game-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 5px 15px rgba(0,0,0,0.1);
+            background: white;
+        }
+
+        .game-title {
+            color: var(--primary-color);
+            font-size: 1.1rem;
+            margin-bottom: 0.5rem;
+            font-weight: 500;
+        }
+
+        .game-description {
+            color: var(--text-color);
+            font-size: 0.9rem;
+            margin-bottom: 1rem;
+        }
+
+        .game-benefits {
+            list-style: none;
+            margin-bottom: 1rem;
+        }
+
+        .game-benefits li {
+            font-size: 0.9rem;
+            color: var(--secondary-color);
+            margin-bottom: 0.3rem;
+            padding-left: 1.2rem;
+            position: relative;
+        }
+
+        .game-benefits li::before {
+            content: "✓";
+            color: var(--primary-color);
+            position: absolute;
+            left: 0;
+        }
+
+        .play-button {
+            display: inline-block;
+            padding: 0.8rem 1.5rem;
+            background: var(--primary-color);
+            color: white;
+            border-radius: 5px;
+            text-decoration: none;
+            font-size: 0.9rem;
+            transition: background 0.3s ease;
+        }
+
+        .play-button:hover {
+            background: #245a8f;
+        }
+
+        .difficulty-tag {
+            display: inline-block;
+            padding: 0.3rem 0.8rem;
+            border-radius: 15px;
+            font-size: 0.8rem;
+            margin-bottom: 1rem;
+        }
+
+        .difficulty-easy {
+            background: #e8f5e9;
+            color: #2e7d32;
+        }
+
+        .difficulty-medium {
+            background: #fff3e0;
+            color: #f57c00;
+        }
+
+        .difficulty-hard {
+            background: #fbe9e7;
+            color: #d84315;
+        }
+    </style>
+</head>
+<body>
+    <div class="header">
+        <div class="header-content">
+            <h1>파킨슨병 증상 자가진단 설문</h1>
+            <p>일상생활에서 경험하는 증상을 체크하여 조기에 파킨슨병의 징후를 파악하실 수 있습니다.</p>
+        </div>
+    </div>
+
+    <div class="container">
+        <div class="survey-info">
+            <h2>설문 작성 안내</h2>
+            <ul>
+                <li>본 설문은 전문의의 진단을 대체할 수 없으며, 참고용으로만 사용됩니다.</li>
+                <li>최근 3개월 내의 경험을 기준으로 응답해 주시기 바랍니다.</li>
+                <li>필수 항목(*)은 반드시 작성해 주시기 바랍니다.</li>
+                <li>설문 작성에는 약 3~6분이 소요됩니다.</li>
+            </ul>
+        </div>
+
+        <div class="progress-bar">
+            <div class="progress" id="progressBar"></div>
+        </div>
+
+        <form id="testForm">
+            <div class="question" id="q1">
+                <h3>1. 현재 파킨슨병 진단을 받은 지 얼마나 되었나요? *</h3>
+                <div class="options">
+                    <label class="option">
+                        <input type="radio" name="diagnosis_period" value="1-5" required onclick="showQuestion('q2')">
+                        • 1~5년 이내
+                    </label>
+                    <label class="option">
+                        <input type="radio" name="diagnosis_period" value="5+" onclick="showQuestion('q3')">
+                        • 5년 이상
+                    </label>
+                </div>
+            </div>
+
+            <div class="question" id="q2" style="display: none;">
+                <h3>2. 약 복용 후 몸이 가볍고 움직임이 잘 조절되는 시간이 하루에 1시간 이상 있나요? *</h3>
+                <div class="options">
+                    <label class="option">
+                        <input type="radio" name="medication_effect" value="yes" onclick="showQuestion('q4')">
+                        • 예 (허니문 기간 중일 가능성 높음)
+                    </label>
+                    <label class="option">
+                        <input type="radio" name="medication_effect" value="no" onclick="showQuestion('q3')">
+                        • 아니요
+                    </label>
+                    <textarea placeholder="일상생활에서 느끼는 구체적인 어려움을 설명해 주십시오." name="medication_detail"></textarea>
+                </div>
+            </div>
+
+            <div class="question" id="q3" style="display: none;">
+                <h3>3. 하루 중 몸이 굳어서 움직이기 힘든 시간이 있나요? (약효가 떨어졌다고 느끼는 시간) *</h3>
+                <div class="options">
+                    <label class="option">
+                        <input type="radio" name="stiffness" value="yes" onclick="showQuestion('q5')">
+                        • 예 (허니문 기간 종료 가능성 있음)
+                    </label>
+                    <label class="option">
+                        <input type="radio" name="stiffness" value="no" onclick="showQuestion('q4')">
+                        • 아니요
+                    </label>
+                    <textarea placeholder="증상의 발현 시기와 빈도를 구체적으로 기술해 주십시오." name="stiffness_detail"></textarea>
+                </div>
+            </div>
+
+            <div class="question" id="q4" style="display: none;">
+                <h3>4. 팔을 들어 앞에 있는 물체를 잡거나 버튼을 누르는 것이 가능하신가요? *</h3>
+                <div class="options">
+                    <label class="option">
+                        <input type="radio" name="arm_movement" value="yes" onclick="showFinalSubmit()">
+                        • 예 (게임 수행 가능! 간단한 반응형 게임부터 시작해보세요.)
+                    </label>
+                    <label class="option">
+                        <input type="radio" name="arm_movement" value="no" onclick="showQuestion('q5')">
+                        • 아니요
+                    </label>
+                    <textarea placeholder="일상생활에서 겪는 구체적인 어려움이나 변화를 설명해 주십시오." name="arm_detail"></textarea>
+                </div>
+            </div>
+
+            <div class="question" id="q5" style="display: none;">
+                <h3>5. 아래 중 해당되는 항목이 있나요? (복수 선택 가능) *</h3>
+                <div class="options">
+                    <label class="option">
+                        <input type="checkbox" name="symptoms[]" value="arm" onchange="checkQ5Completion()">
+                        • 팔이 잘 안 올라감
+                    </label>
+                    <label class="option">
+                        <input type="checkbox" name="symptoms[]" value="tremor" onchange="checkQ5Completion()">
+                        • 떨림이 심해서 손을 정확히 움직이기 어려움
+                    </label>
+                    <label class="option">
+                        <input type="checkbox" name="symptoms[]" value="neck" onchange="checkQ5Completion()">
+                        • 고개가 돌아가거나 목이 뻣뻣해서 집중이 어렍다
+                    </label>
+                    <label class="option">
+                        <input type="checkbox" name="symptoms[]" value="freezing" onchange="checkQ5Completion()">
+                        • 약효가 짧고 갑자기 몸이 멈추는 느낌이 있다
+                    </label>
+                    <label class="option">
+                        <input type="checkbox" name="symptoms[]" value="dyskinesia" onchange="checkQ5Completion()">
+                        • 과도하게 몸이 움직일 때가 있다 (이상운동)
+                    </label>
+                    <textarea placeholder="일상생활에서 겪는 구체적인 어려움이나 변화를 설명해 주십시오." name="symptoms_detail"></textarea>
+                </div>
+            </div>
+
+            <button type="submit" class="submit-btn" id="submitBtn" style="display: none;">결과 확인하기</button>
+        </form>
+
+        <div class="result" id="resultSection">
+            <div class="completion-header">
+                <div class="completion-icon"></div>
+                <h2>설문이 완료되었습니다!</h2>
+                <p class="completion-subtitle">소중한 시간을 내어 설문에 응해주셔서 감사합니다.</p>
+            </div>
+            
+            <div class="result-summary">
+                <div class="summary-card">
+                    <div class="summary-icon"></div>
+                    <h3>종합 평가</h3>
+                    <div class="score-display" id="overallScore">
+                        <span class="score-number">85</span>
+                        <span class="score-label">점</span>
+                    </div>
+                    <p class="score-description">전반적으로 양호한 상태입니다</p>
+                    <div class="exercise-areas" id="exerciseAreas">
+                        <h4>운동 가능한 부위</h4>
+                        <div class="areas-list">
+                            <span class="area-item">상체</span>
+                            <span class="area-item">하체</span>
+                            <span class="area-item">손목</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+
+            <div class="recommended-games" id="recommendedGamesSection">
+                <h3 class="section-title">맞춤형 재활 게임 추천</h3>
+                <p class="section-subtitle">귀하의 증상 개선에 도움이 될 수 있는 재활 게임들입니다.</p>
+                
+                <div class="games-grid" id="gamesGrid">
+                    <!-- 게임 카드들은 동적으로 추가됩니다 -->
+                </div>
+            </div>
+
+            <div class="action-buttons">
+                <button onclick="goHome()" class="action-btn primary">
+                    <span class="btn-icon"></span>
+                    홈으로
+                </button>
+                <button onclick="retryTest()" class="action-btn secondary">
+                    <span class="btn-icon"></span>
+                    다시하기
+                </button>
+            </div>
+
+            <div class="disclaimer">
+                <div class="disclaimer-icon">⚠️</div>
+                <p>※ 본 결과는 참고용이며, 정확한 진단을 위해서는 반드시 전문의와 상담하시기 바랍니다.</p>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Q5 체크박스 선택 완료 확인
+        function checkQ5Completion() {
+            const checkedSymptoms = document.querySelectorAll('input[name="symptoms[]"]:checked').length;
+            if (checkedSymptoms > 0) {
+                showFinalSubmit();
+            } else {
+                document.getElementById('submitBtn').style.display = 'none';
+            }
+        }
+
+        // 질문 표시 함수
+        function showQuestion(questionId) {
+            document.querySelectorAll('.question').forEach(q => {
+                q.style.display = 'none';
+            });
+            document.getElementById(questionId).style.display = 'block';
+            document.getElementById('submitBtn').style.display = 'none';
+        }
+
+        // 최종 제출 버튼 표시
+        function showFinalSubmit() {
+            document.getElementById('submitBtn').style.display = 'block';
+        }
+
+        // 진행 상태 표시 함수
+        function updateProgress() {
+            const totalQuestions = 5;
+            const answeredQuestions = document.querySelectorAll('input[type="radio"]:checked, input[type="checkbox"]:checked').length;
+            const progress = (answeredQuestions / totalQuestions) * 100;
+            document.getElementById('progressBar').style.width = `${progress}%`;
+        }
+
+        // 체크박스 변경 이벤트 리스너
+        document.querySelectorAll('input[type="checkbox"]').forEach(checkbox => {
+            checkbox.addEventListener('change', () => {
+                updateProgress();
+            });
+        });
+
+        // 게임 적합도 평가 함수
+        function evaluateGameCompatibility(formData) {
+            const q2Answer = formData.get('medication_effect') === 'yes';
+            const q3Answer = formData.get('stiffness') === 'yes';
+            const q4Answer = formData.get('arm_movement') === 'yes';
+            const q5Checks = document.querySelectorAll('input[name="symptoms[]"]:checked').length;
+
+            let result = {
+                status: '',
+                message: '',
+                color: '',
+                icon: '',
+                games: [],
+                q5Message: '',
+                compatibility: 0 // 게임 적합도 퍼센트
+            };
+
+            // 게임 적합도 계산
+            let compatibilityScore = 100; // 시작점 100%
+
+            // Q2 (약 효과) 평가
+            if (q2Answer) {
+                compatibilityScore *= 1; // 유지
+            } else {
+                compatibilityScore *= 0.8; // 20% 감소
+            }
+
+            // Q3 (경직) 평가
+            if (q3Answer) {
+                compatibilityScore *= 0.8; // 20% 감소
+            }
+
+            // Q4 (팔 움직임) 평가
+            if (q4Answer) {
+                compatibilityScore *= 1; // 유지
+            } else {
+                compatibilityScore *= 0.7; // 30% 감소
+            }
+
+            // Q5 (증상 체크) 평가
+            if (q5Checks > 0) {
+                compatibilityScore *= (1 - (q5Checks * 0.15)); // 각 증상당 15% 감소
+            }
+
+            result.compatibility = Math.max(Math.round(compatibilityScore), 0);
+
+            // Q5 체크 개수에 따른 메시지
+            if (q5Checks >= 2) {
+                result.q5Message = '복잡한 게임은 어려울 수 있으나, 약효가 잘 듣는 시간에 맞춘 단순한 동작 위주의 게임은 가능합니다.';
+                result.q5Color = '#f39c12';
+            } else {
+                result.q5Message = '게임 가능! 천천히 시작해 보세요.';
+                result.q5Color = '#2ecc71';
+            }
+
+            // 게임 적합도 평가
+            if (q2Answer && q4Answer) {
+                result.status = '게임 수행 적극 권장';
+                result.message = '허니문 중 + 상지 기능 양호 → 자유로운 게임 가능';
+                result.color = '#2ecc71';
+                result.icon = '';
+                result.games = ['all'];
+            } else if (q3Answer && q5Checks >= 2) {
+                result.status = '게임 수행 주의 필요';
+                result.message = '허니문 종료 + 기능 제한 → 단순 게임만 가능';
+                result.color = '#f39c12';
+                result.icon = '';
+                result.games = ['easy'];
+            } else if (q5Checks >= 3) {
+                result.status = '게임 수행 제한';
+                result.message = '게임 수행 어려움 → 비운동 중재 먼저 권장';
+                result.color = '#e74c3c';
+                result.icon = '';
+                result.games = ['none'];
+            }
+
+            return result;
+        }
+
+        // XSS 방지를 위한 HTML 이스케이프 함수
+        function escapeHtml(text) {
+            if (text == null) return '';
+            const div = document.createElement('div');
+            div.textContent = String(text);
+            return div.innerHTML;
+        }
+
+        // 게임 추천 목록 업데이트 (점수 기반)
+        function updateGameRecommendations(score) {
+            const gamesGrid = document.getElementById('gamesGrid');
+            gamesGrid.innerHTML = '';
+
+            // 점수에 따른 난이도 결정
+            let difficulty, difficultyText, recommendedGames;
+            
+            if (score >= 0 && score <= 40) {
+                difficulty = 'easy';
+                difficultyText = '초급';
+                recommendedGames = [
+                    {
+                        title: '무릎각도보석수집',
+                        description: '무릎 각도를 조절하여 보석을 수집하는 게임',
+                        benefits: ['하체 근력 강화', '균형감각 개선', '집중력 향상'],
+                        link: '../gamehtml/무릎각도보석수집.html'
+                    },
+                    {
+                        title: '과일 썰기 게임',
+                        description: '손 떨림을 조절하고 미세한 움직임을 개선하는 훈련 게임',
+                        benefits: ['손 떨림 감소 효과', '소근육 조절력 향상', '집중력 강화'],
+                        link: '../gamehtml/3.html'
+                    },
+                    {
+                        title: '도형 그리기 게임',
+                        description: '전신 균형감각과 보행 능력을 향상시키는 운동 게임',
+                        benefits: ['균형감각 개선', '하체 근력 강화', '보행 안정성 향상'],
+                        link: '../gamehtml/4.html'
+                    },
+                    {
+                        title: '코스모스 히어로',
+                        description: '우주를 배경으로 한 재활 운동 게임',
+                        benefits: ['전신 협응력 향상', '집중력 강화', '재미있는 운동 경험'],
+                        link: '../gamehtml/11.html'
+                    }
+                ];
+            } else if (score >= 41 && score <= 70) {
+                difficulty = 'medium';
+                difficultyText = '중급';
+                recommendedGames = [
+                    {
+                        title: '무릎각도보석수집',
+                        description: '무릎 각도를 조절하여 보석을 수집하는 게임',
+                        benefits: ['하체 근력 강화', '균형감각 개선', '집중력 향상'],
+                        link: '../gamehtml/무릎각도보석수집.html'
+                    },
+                    {
+                        title: '과일 썰기 게임',
+                        description: '손 떨림을 조절하고 미세한 움직임을 개선하는 훈련 게임',
+                        benefits: ['손 떨림 감소 효과', '소근육 조절력 향상', '집중력 강화'],
+                        link: '../gamehtml/3.html'
+                    },
+                    {
+                        title: '도형 그리기 게임',
+                        description: '전신 균형감각과 보행 능력을 향상시키는 운동 게임',
+                        benefits: ['균형감각 개선', '하체 근력 강화', '보행 안정성 향상'],
+                        link: '../gamehtml/4.html'
+                    },
+                    {
+                        title: '코스모스 히어로',
+                        description: '우주를 배경으로 한 재활 운동 게임',
+                        benefits: ['전신 협응력 향상', '집중력 강화', '재미있는 운동 경험'],
+                        link: '../gamehtml/11.html'
+                    }
+                ];
+            } else if (score >= 71 && score <= 100) {
+                difficulty = 'hard';
+                difficultyText = '상급';
+                recommendedGames = [
+                    {
+                        title: '무릎각도보석수집',
+                        description: '무릎 각도를 조절하여 보석을 수집하는 게임',
+                        benefits: ['하체 근력 강화', '균형감각 개선', '집중력 향상'],
+                        link: '../gamehtml/무릎각도보석수집.html'
+                    },
+                    {
+                        title: '과일 썰기 게임',
+                        description: '손 떨림을 조절하고 미세한 움직임을 개선하는 훈련 게임',
+                        benefits: ['손 떨림 감소 효과', '소근육 조절력 향상', '집중력 강화'],
+                        link: '../gamehtml/3.html'
+                    },
+                    {
+                        title: '도형 그리기 게임',
+                        description: '전신 균형감각과 보행 능력을 향상시키는 운동 게임',
+                        benefits: ['균형감각 개선', '하체 근력 강화', '보행 안정성 향상'],
+                        link: '../gamehtml/4.html'
+                    },
+                    {
+                        title: '코스모스 히어로',
+                        description: '우주를 배경으로 한 재활 운동 게임',
+                        benefits: ['전신 협응력 향상', '집중력 강화', '재미있는 운동 경험'],
+                        link: '../gamehtml/11.html'
+                    }
+                ];
+            } else {
+                gamesGrid.innerHTML = `
+                    <div style="grid-column: 1/-1; text-align: center; padding: 20px;">
+                        <p style="color: #e74c3c;">현재 상태에서는 게임 수행이 어려울 수 있습니다.<br>
+                        전문의와 상담 후 컨디션이 개선된 뒤 시도해보시기를 권장드립니다.</p>
+                    </div>
+                `;
+                return;
+            }
+
+            // 난이도 표시 추가
+            gamesGrid.innerHTML = `
+                <div style="grid-column: 1/-1; text-align: center; margin-bottom: 20px;">
+                    <span style="background: linear-gradient(135deg, #667eea, #764ba2); color: white; padding: 8px 20px; border-radius: 20px; font-weight: 600; font-size: 1.1rem;">
+                        추천 난이도: ${escapeHtml(difficultyText)} (${escapeHtml(score)}점)
+                    </span>
+                </div>
+            `;
+
+            recommendedGames.forEach(game => {
+                const gameCard = `
+                    <div class="game-card">
+                        <span class="difficulty-tag difficulty-${difficulty}">난이도: ${escapeHtml(difficultyText)}</span>
+                        <div class="game-title">${escapeHtml(game.title)}</div>
+                        <p class="game-description">${escapeHtml(game.description)}</p>
+                        <ul class="game-benefits">
+                            ${game.benefits.map(benefit => `<li>${escapeHtml(benefit)}</li>`).join('')}
+                        </ul>
+                        <a href="${escapeHtml(game.link)}" class="play-button">게임 시작하기</a>
+                    </div>
+                `;
+                gamesGrid.innerHTML += gameCard;
+            });
+        }
+
+        document.getElementById('testForm').addEventListener('submit', function(e) {
+            e.preventDefault();
+            
+            const currentQuestion = document.querySelector('.question[style*="display: block"]');
+            if (!currentQuestion) return;
+
+            // Q5인 경우
+            if (currentQuestion.id === 'q5') {
+                const checkedSymptoms = document.querySelectorAll('input[name="symptoms[]"]:checked').length;
+                if (checkedSymptoms === 0) {
+                    alert('하나 이상의 항목을 선택해주세요.');
+                    return;
+                }
+            }
+            // 다른 질문들의 경우
+            else {
+                const radioButtons = currentQuestion.querySelectorAll('input[type="radio"]');
+                if (radioButtons.length > 0) {
+                    const isChecked = Array.from(radioButtons).some(radio => radio.checked);
+                    if (!isChecked) {
+                        alert('답변을 선택해주세요.');
+                        return;
+                    }
+                }
+            }
+
+            // 결과 표시 로직
+            const formData = new FormData(this);
+            const result = evaluateGameCompatibility(formData);
+            
+            // 종합 점수 업데이트
+            const overallScore = document.getElementById('overallScore');
+            const scoreNumber = overallScore.querySelector('.score-number');
+            const scoreDescription = document.querySelector('.score-description');
+            
+            // 점수 계산 (호환도 기반)
+            const finalScore = Math.round(result.compatibility);
+            scoreNumber.textContent = finalScore;
+            
+            // 점수에 따른 설명 업데이트
+            if (finalScore >= 90) {
+                scoreDescription.textContent = '매우 우수한 상태입니다!';
+            } else if (finalScore >= 80) {
+                scoreDescription.textContent = '전반적으로 양호한 상태입니다';
+            } else if (finalScore >= 70) {
+                scoreDescription.textContent = '보통 수준의 상태입니다';
+            } else {
+                scoreDescription.textContent = '개선이 필요한 상태입니다';
+            }
+
+            // 운동 가능한 부위 업데이트
+            const exerciseAreas = document.getElementById('exerciseAreas');
+            const areasList = exerciseAreas.querySelector('.areas-list');
+            
+            // 설문 결과에 따른 운동 가능한 부위 결정
+            const q2Answer = formData.get('medication_effect') === 'yes';
+            const q3Answer = formData.get('stiffness') === 'yes';
+            const q4Answer = formData.get('arm_movement') === 'yes';
+            
+            let availableAreas = [];
+            
+            // 상체 운동 가능 여부
+            if (q4Answer) {
+                availableAreas.push('상체');
+            }
+            
+            // 하체 운동 가능 여부 (경직이 없으면 가능)
+            if (!q3Answer) {
+                availableAreas.push('하체');
+            }
+            
+            // 손목 운동 가능 여부 (약 효과가 있으면 가능)
+            if (q2Answer) {
+                availableAreas.push('손목');
+            }
+            
+            // 균형 운동 가능 여부 (전반적인 상태가 좋으면)
+            if (finalScore >= 70) {
+                availableAreas.push('균형');
+            }
+            
+            // 어깨 운동 가능 여부 (상체가 가능하면)
+            if (q4Answer) {
+                availableAreas.push('어깨');
+            }
+            
+            // 운동 가능한 부위가 없으면 기본값
+            if (availableAreas.length === 0) {
+                availableAreas = ['전신'];
+            }
+            
+            // HTML 업데이트
+            areasList.innerHTML = availableAreas.map(area => 
+                `<span class="area-item">${area}</span>`
+            ).join('');
+            
+
+            // 게임 추천 업데이트 (점수 기반)
+            updateGameRecommendations(finalScore);
+
+            // 결과 섹션 표시
+            document.getElementById('resultSection').style.display = 'block';
+            this.style.display = 'none';
+        });
+
+        // 초기 진행 상태 표시
+        updateProgress();
+    </script>
+
+    <script>
+        // 홈으로 가기 함수
+        function goHome() {
+            if (confirm('홈으로 돌아가시겠습니까?')) {
+                window.location.href = 'newfotalu.html';
+            }
+        }
+
+        // 다시하기 함수
+        function retryTest() {
+            if (confirm('다시 테스트를 진행하시겠습니까?')) {
+                // 폼 리셋
+                document.getElementById('testForm').reset();
+                
+                // 결과 섹션 숨기기
+                document.getElementById('resultSection').style.display = 'none';
+                
+                // 폼 섹션 다시 보이기
+                document.getElementById('testForm').style.display = 'block';
+                
+                // 페이지 상단으로 스크롤
+                window.scrollTo({ top: 0, behavior: 'smooth' });
+                
+                // 진행 상태 초기화
+                updateProgress();
+            }
+        }
+    </script>
+</body>
+</html>

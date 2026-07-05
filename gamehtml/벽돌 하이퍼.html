@@ -1,0 +1,617 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+    <meta charset="UTF-8">
+    <title>벽돌 깨기</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <script src="https://cdn.jsdelivr.net/npm/@mediapipe/hands/hands.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/@mediapipe/camera_utils/camera_utils.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/@mediapipe/drawing_utils/drawing_utils.js"></script>
+    <!-- Firebase -->
+    <!-- Firebase v8 compat SDK 로드 (기존 코드 호환성) -->
+    <script src="https://www.gstatic.com/firebasejs/10.7.1/firebase-app-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/10.7.1/firebase-firestore-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/10.7.1/firebase-auth-compat.js"></script>
+    <!-- Firebase 설정 중앙화 -->
+    <script src="../../FEGjs/firebase-config-global.js"></script>
+    <script>
+        console.log('✅ Firebase v8 compat SDK 초기화 완료');
+    </script>
+    <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;700&display=swap" rel="stylesheet">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            margin: 0;
+            font-family: 'Noto Sans KR', sans-serif;
+            overflow: hidden;
+            background: linear-gradient(45deg, #1a1a2e, #16213e, #1a1a2e);
+            color: #00fff2;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            height: 100vh;
+        }
+
+        .game-wrapper {
+            position: relative;
+            width: 1200px;
+            height: 800px;
+            border-radius: 20px;
+            overflow: hidden;
+            box-shadow: 0 0 50px rgba(0, 255, 255, 0.2);
+        }
+
+        video {
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%) scaleX(-1);
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+        }
+
+        canvas {
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.5);
+        }
+
+        .status-panel {
+            position: absolute;
+            top: 33px;
+            left: 50%;
+            transform: translateX(-50%);
+            background: rgba(0,0,0,0.85);
+            padding: 15px 30px;
+            border-radius: 50px;
+            display: flex;
+            align-items: center;
+            gap: 30px;
+            border: 2px solid rgba(0,255,255,0.5);
+            z-index: 10;
+            box-shadow: 0 4px 20px rgba(0,255,255,0.3);
+        }
+
+        .status-item {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            font-size: 1.2em;
+            color: #00fff2;
+        }
+
+        #score, #timer {
+            font-size: 1.0em;
+            text-shadow: 0 0 10px rgba(0,255,255,0.5);
+        }
+
+        #retryBtn {
+            display: none;
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            padding: 20px 60px;
+            font-size: 1.5em;
+            background: linear-gradient(45deg, #00fff2, #0099ff);
+            color: #000;
+            border: none;
+            border-radius: 50px;
+            cursor: pointer;
+            transition: all 0.3s;
+            z-index: 10;
+            text-shadow: 0 0 5px rgba(0, 0, 0, 0.3);
+        }
+
+        #retryBtn:hover {
+            transform: translate(-50%, -50%) scale(1.1);
+            box-shadow: 0 0 30px rgba(0, 255, 242, 0.7);
+            background: linear-gradient(45deg, #00fff2, #00ccff, #0099ff);
+            background-size: 200% 200%;
+            animation: gradient 3s ease infinite;
+        }
+
+        @keyframes gradient {
+            0% { background-position: 0% 50%; }
+            50% { background-position: 100% 50%; }
+            100% { background-position: 0% 50%; }
+        }
+
+        #rankingBtn {
+            position: absolute;
+            top: 10px;
+            right: 20px;
+            padding: 10px 20px;
+            font-size: 1.0em;
+            background: rgba(0,0,0,0.7);
+            color: #00fff2;
+            border: 2px solid rgba(0,255,255,0.3);
+            border-radius: 50px;
+            cursor: pointer;
+            transition: all 0.3s;
+            z-index: 11;
+        }
+
+        #rankingBtn:hover {
+            background: rgba(0,255,255,0.1);
+            box-shadow: 0 0 20px rgba(0, 255, 242, 0.3);
+        }
+
+        #ranking {
+            position: absolute;
+            right: 20px;
+            top: 80px;
+            background: rgba(0,0,0,0.8);
+            padding: 20px;
+            border-radius: 15px;
+            min-width: 250px;
+            border: 2px solid rgba(0,255,255,0.3);
+            z-index: 10;
+            transform: translateX(120%);
+            transition: transform 0.3s ease;
+        }
+
+        #ranking.show {
+            transform: translateX(0);
+        }
+
+        .ranking-title {
+            color: #00fff2;
+            font-size: 1.3em;
+            margin-bottom: 15px;
+            text-align: center;
+        }
+
+        .ranking-item {
+            margin: 10px 0;
+            padding: 10px;
+            background: rgba(0,255,255,0.1);
+            border-radius: 8px;
+            transition: all 0.3s;
+        }
+
+        .ranking-item:hover {
+            background: rgba(0,255,255,0.15);
+            transform: translateX(10px);
+        }
+
+        #startScreen {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0,0,0,0.7);
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            z-index: 100;
+        }
+
+            #guideScreen {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100vh;
+            background: rgba(0, 0, 0, 0.95);
+            display: none;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            z-index: 1000;
+            opacity: 0;
+            transition: opacity 0.5s ease;
+        }
+
+
+        .guide-content {
+            width: 600px;
+            height: 400px;
+            background: linear-gradient(135deg, #0a0a0a 0%, #1a1a2e 100%);
+            border: 2px solid #00fff2;
+            border-radius: 20px;
+            padding: 40px;
+            overflow-y: auto;
+            box-shadow: 0 0 50px rgba(0, 255, 242, 0.5);
+        }
+
+        .guide-content::-webkit-scrollbar {
+            width: 8px;
+        }
+
+        .guide-content::-webkit-scrollbar-track {
+            background: rgba(0, 255, 242, 0.1);
+            border-radius: 4px;
+        }
+
+        .guide-content::-webkit-scrollbar-thumb {
+            background: #00fff2;
+            border-radius: 4px;
+        }
+
+        .guide-content::-webkit-scrollbar-thumb:hover {
+            background: #00ccff;
+        }
+
+        .guide-title {
+            font-size: 2.5em;
+            color: #00fff2;
+            text-align: center;
+            margin-bottom: 30px;
+            text-shadow: 0 0 20px rgba(0, 255, 242, 0.8);
+        }
+
+         .guide-step {
+            background: rgba(0, 255, 242, 0.05);
+            border: 1px solid rgba(0, 255, 242, 0.3);
+            border-radius: 10px;
+            padding: 20px;
+            margin-bottom: 20px;
+            color: #fff;
+            font-size: 1.1em;
+            line-height: 1.6;
+        }
+
+        .guide-step span {
+            display: block;
+            color: #00fff2;
+            font-weight: bold;
+            font-size: 1.3em;
+            margin-bottom: 10px;
+            text-shadow: 0 0 10px rgba(0, 255, 242, 0.6);
+        }
+
+
+        #closeGuideBtn {
+            position: relative;
+            margin-top: 30px;
+            padding: 15px 50px;
+            font-size: 1.3em;
+            background: linear-gradient(45deg, #00fff2, #00ccff);
+            border: none;
+            border-radius: 30px;
+            color: #000;
+            font-weight: bold;
+            cursor: pointer;
+            transition: all 0.3s;
+            box-shadow: 0 0 30px rgba(0, 255, 242, 0.5);
+        }
+
+        #closeGuideBtn:hover {
+            transform: scale(1.05);
+            box-shadow: 0 0 50px rgba(0, 255, 242, 0.8);
+        }
+
+
+        #startBtn, #showGuideBtn, #closeGuideBtn {
+            padding: 20px 60px;
+            font-size: 1.5em;
+            background: linear-gradient(45deg, #00fff2, #0099ff);
+            border: none;
+            border-radius: 50px;
+            color: #000;
+            cursor: pointer;
+            transition: all 0.3s;
+            margin-top: 30px;
+            position: relative;
+            overflow: hidden;
+            text-shadow: 0 0 5px rgba(0, 0, 0, 0.3);
+        }
+
+        #startBtn:hover, #showGuideBtn:hover, #closeGuideBtn:hover {
+            transform: scale(1.1);
+            box-shadow: 0 0 30px rgba(0, 255, 242, 0.7);
+            background: linear-gradient(45deg, #00fff2, #00ccff, #0099ff);
+            background-size: 200% 200%;
+            animation: gradient 3s ease infinite;
+        }
+
+        .game-title {
+            font-size: 4em;
+            background: linear-gradient(45deg, #00fff2, #0099ff);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            margin-bottom: 40px;
+            text-align: center;
+            text-shadow: 0 0 20px rgba(0,255,255,0.5);
+        }
+
+       /* ========== 모바일 버전 스타일 ========== */
+        @media screen and (max-width: 768px) {
+            /* 모바일: 전체 화면 레이아웃 */
+            html {
+                overflow-x: hidden !important;
+                max-width: 100vw !important;
+                width: 100% !important;
+                position: fixed !important;
+                height: 100% !important;
+                height: 100dvh !important;
+            }
+
+            body {
+                padding: 0;
+                margin: 0;
+                overflow: hidden !important;
+                overflow-x: hidden !important;
+                max-width: 100vw !important;
+                width: 100% !important;
+                height: 100vh !important;
+                height: 100dvh !important;
+                position: fixed !important;
+                top: 0 !important;
+                left: 0 !important;
+                right: 0 !important;
+                bottom: 0 !important;
+            }
+
+            /* 모바일: 전체 화면 게임 래퍼 */
+            .game-wrapper {
+                width: 100vw !important;
+                width: 100dvw !important;
+                height: 100vh !important;
+                height: 100dvh !important;
+                max-width: 100% !important;
+                max-height: 100% !important;
+                border-radius: 0 !important;
+                position: fixed !important;
+                top: 0 !important;
+                left: 0 !important;
+                right: 0 !important;
+                bottom: 0 !important;
+                box-shadow: none !important;
+            }
+
+            /* 모바일: 비디오/캔버스 전체 화면 */
+            canvas {
+                top: 0 !important;
+                left: 0 !important;
+                transform: none !important;
+                width: 100% !important;
+                height: 100% !important;
+                max-width: 100vw !important;
+                max-width: 100dvw !important;
+                max-height: 100vh !important;
+                max-height: 100dvh !important;
+                object-fit: cover;
+                touch-action: none;
+            }
+
+            video {
+                top: 0 !important;
+                left: 0 !important;
+                transform: scaleX(-1) !important;
+                width: 100% !important;
+                height: 100% !important;
+                max-width: 100vw !important;
+                max-width: 100dvw !important;
+                max-height: 100vh !important;
+                max-height: 100dvh !important;
+                object-fit: cover;
+                touch-action: none;
+            }
+
+            /* 모바일: 상태 패널 최적화 */
+            .status-panel {
+                top: max(10px, env(safe-area-inset-top)) !important;
+                left: max(10px, env(safe-area-inset-left)) !important;
+                transform: translateX(0) !important;
+                padding: 12px 20px !important;
+                gap: 20px !important;
+                flex-wrap: wrap !important;
+                justify-content: flex-start !important;
+                max-width: 95% !important;
+                border-radius: 35px !important;
+                background: rgba(0,0,0,0.9) !important;
+                border: 3px solid rgba(0,255,255,0.6) !important;
+                box-shadow: 0 4px 25px rgba(0,255,255,0.4) !important;
+                touch-action: none;
+                pointer-events: auto;
+            }
+
+            .status-item {
+                font-size: 1.0em !important;
+                gap: 8px !important;
+                font-weight: 700 !important;
+            }
+
+            #score, #timer {
+                font-size: 1.0em !important;
+                font-weight: 800 !important;
+                text-shadow: 0 0 15px rgba(0,255,255,0.7) !important;
+            }
+
+            /* 모바일: 랭킹 버튼 최적화 */
+            #rankingBtn {
+                top: max(10px, env(safe-area-inset-top)) !important;
+                right: max(10px, env(safe-area-inset-right)) !important;
+                padding: 12px 20px !important;
+                font-size: 1.1em !important;
+                min-height: 48px !important;
+                min-width: 48px !important;
+                border-radius: 35px !important;
+                touch-action: manipulation;
+            }
+
+            /* 모바일: 랭킹 패널 최적화 */
+            #ranking {
+                right: max(8px, env(safe-area-inset-right)) !important;
+                top: calc(70px + env(safe-area-inset-top)) !important;
+                min-width: 160px !important;
+                padding: 12px !important;
+                font-size: 1em !important;
+                max-width: 48% !important;
+                background: rgba(0,0,0,0.95) !important;
+                border: 2px solid rgba(0,255,255,0.6) !important;
+                box-shadow: 0 4px 20px rgba(0,255,255,0.4) !important;
+                touch-action: pan-y;
+                -webkit-overflow-scrolling: touch;
+            }
+
+            .ranking-title {
+                font-size: 1.2em !important;
+                margin-bottom: 12px !important;
+                font-weight: 800 !important;
+                text-shadow: 0 0 12px rgba(0,255,255,0.6) !important;
+            }
+
+            .ranking-item {
+                margin: 8px 0 !important;
+                padding: 10px !important;
+                font-size: 1em !important;
+                font-weight: 700 !important;
+            }
+
+            /* 모바일: 시작 화면 최적화 */
+            #startScreen h1 {
+                font-size: 2.2em !important;
+                margin-bottom: 30px !important;
+                padding: 0 20px !important;
+            }
+
+            #startBtn, #showGuideBtn {
+                padding: 18px 45px !important;
+                font-size: 1.3em !important;
+                min-height: 60px !important;
+                width: 90% !important;
+                max-width: 350px !important;
+                touch-action: manipulation;
+            }
+
+            #startScreen p {
+                font-size: 1.1em !important;
+                padding: 0 20px !important;
+            }
+
+
+            .guide-content {
+                width: 90% !important;
+                height: 400px !important;
+                max-height: 600px !important;
+                padding: 30px 20px !important;
+            }
+
+            .guide-title {
+                font-size: 1.8em !important;
+                margin-bottom: 20px !important;
+            }
+
+            .guide-step {
+                font-size: 1em !important;
+                padding: 15px !important;
+                margin-bottom: 15px !important;
+            }
+
+            .guide-step span {
+                font-size: 1.1em !important;
+                margin-bottom: 8px !important;
+            }
+
+            #closeGuideBtn {
+                position: static !important;
+                width: 90% !important;
+                max-width: 350px !important;
+                margin-top: 20px !important;
+                padding: 15px 40px !important;
+                font-size: 1.2em !important;
+            }
+
+            #closeGuideBtn:hover {
+                transform: scale(1.05) !important;
+            }
+
+            /* 모바일: 다시 시작 버튼 최적화 */
+            #retryBtn {
+                padding: 18px 45px !important;
+                font-size: 1.3em !important;
+                min-height: 60px !important;
+                width: 90% !important;
+                max-width: 350px !important;
+                touch-action: manipulation;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="game-wrapper">
+        <video id="video" playsinline></video>
+        <canvas id="canvas"></canvas>
+        
+        <div class="status-panel">
+            <div class="status-item">
+                <span id="score">점수: 0</span>
+            </div>
+            <div class="status-item">
+                <span id="timer">남은 시간: 60초</span>
+            </div>
+        </div>
+
+        <div id="startScreen">
+            <h1 style="color: #00fff2; font-size: 3em; margin-bottom: 30px; text-shadow: 0 0 20px rgba(0,255,255,0.5);">
+                벽돌 깨기 게임
+            </h1>
+            <button id="startBtn">게임 시작하기</button>
+            <p style="color: #00fff2; font-size: 1.2em; text-align: center; margin-top: 20px;">
+                손으로 패들을 움직여 공으로 벽돌을 깨세요!
+            </p>
+        </div>
+
+        <!-- 가이드 화면 -->
+        <div id="guideScreen">
+            <div class="guide-content">
+                <h2 class="guide-title">Bouncing the ball 가이드</h2>
+                
+                <div class="guide-step">
+                    <span>📱 카메라 설정</span>
+                    카메라 권한을 허용하고 화면에 손이 잘 보이도록 위치를 조정하세요.
+                </div>
+                
+                <div class="guide-step">
+                    <span>✋ 손 인식</span>
+                    카메라 앞에 손이 잘 보이도록 위치시키면 손 뼈대가 화면에 표시됩니다.
+                </div>
+                
+                <div class="guide-step">
+                    <span>🎮 조작</span>
+                    손의 가로 위치로 패들을 움직입니다. 패들로 공을 반사해 벽돌을 깨세요.
+                </div>
+                
+                <div class="guide-step">
+                    <span>🎯 목표</span>
+                    화면의 모든 벽돌을 제거하면 다음 단계로 넘어갑니다.
+                </div>
+                
+                <div class="guide-step">
+                    <span>⏰ 시간 제한</span>
+                    제한 시간 안에 가능한 많은 벽돌을 제거해 높은 점수를 노려보세요.
+                </div>
+                
+                <div class="guide-step">
+                    <span>🏆 랭킹</span>
+                    게임 종료 후 우측 상단의 랭킹 버튼을 눌러 최고 점수를 확인할 수 있습니다.
+                </div>
+            </div>
+            
+            <button id="closeGuideBtn" style="padding:20px 60px 20px 60px">게임 시작하기</button>
+            
+        </div>
+
+        <button id="retryBtn">다시 시작</button>
+        <button id="rankingBtn">랭킹 보기</button>
+        <div id="ranking"></div>
+    </div>
+
+    <script src="../gamejs/벽돌 하이퍼.js"></script>
+</body>
+</html>

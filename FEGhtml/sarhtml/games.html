@@ -1,0 +1,231 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+    <meta charset="UTF-8">
+    <title>재활 운동 게임</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🏋️</text></svg>">
+    <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;700;900&display=swap" rel="stylesheet">
+    
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Noto Sans KR', sans-serif;
+            background: linear-gradient(135deg, #1a1a2e 0%, #16213e 100%);
+            color: white;
+            min-height: 100vh;
+            padding: 40px 20px;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+
+        .header {
+            text-align: center;
+            margin-bottom: 60px;
+        }
+
+        .header h1 {
+            font-size: 3em;
+            font-weight: 900;
+            background: linear-gradient(45deg, #4facfe, #00f2fe);
+            -webkit-background-clip: text;
+            background-clip: text;
+            -webkit-text-fill-color: transparent;
+            margin-bottom: 10px;
+        }
+
+        .header p {
+            font-size: 1.2em;
+            color: rgba(255, 255, 255, 0.6);
+        }
+
+        .games-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(320px, 1fr));
+            gap: 30px;
+            margin-bottom: 50px;
+        }
+
+        .game-card {
+            background: rgba(255, 255, 255, 0.05);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            border-radius: 20px;
+            padding: 30px;
+            text-align: center;
+            transition: all 0.3s ease;
+            cursor: pointer;
+        }
+
+        .game-card:hover {
+            transform: translateY(-10px);
+            background: rgba(255, 255, 255, 0.08);
+            border-color: #4facfe;
+            box-shadow: 0 15px 40px rgba(79, 172, 254, 0.3);
+        }
+
+        .game-icon {
+            font-size: 4em;
+            margin-bottom: 20px;
+            display: block;
+        }
+
+        .game-title {
+            font-size: 1.6em;
+            font-weight: 700;
+            margin-bottom: 15px;
+            color: #fff;
+        }
+
+        .game-description {
+            color: rgba(255, 255, 255, 0.7);
+            line-height: 1.6;
+            margin-bottom: 25px;
+        }
+
+        .play-button {
+            width: 100%;
+            background: linear-gradient(45deg, #4facfe, #00f2fe);
+            color: white;
+            border: none;
+            padding: 15px;
+            border-radius: 10px;
+            font-size: 1.1em;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+
+        .play-button:hover {
+            box-shadow: 0 5px 20px rgba(79, 172, 254, 0.5);
+            transform: scale(1.02);
+        }
+
+        .back-button {
+            display: inline-block;
+            padding: 15px 40px;
+            background: rgba(255, 255, 255, 0.1);
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            border-radius: 50px;
+            color: white;
+            text-decoration: none;
+            font-size: 1.1em;
+            font-weight: 600;
+            transition: all 0.3s ease;
+        }
+
+        .back-button:hover {
+            background: rgba(255, 255, 255, 0.15);
+            transform: translateY(-3px);
+        }
+
+        .back-section {
+            text-align: center;
+            margin-top: 40px;
+        }
+
+        @media (max-width: 768px) {
+            .header h1 {
+                font-size: 2em;
+            }
+
+            .games-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>🏋️ 재활 운동 게임</h1>
+            <p>근감소증 환자를 위한 재활 운동 게임</p>
+        </div>
+
+        <div class="games-grid">
+            <!-- 스쿼트 -->
+            <div class="game-card" onclick="location.href='../sargamehtml/스쿼트.html'">
+                <div class="game-icon">🦵</div>
+                <h3 class="game-title">스쿼트</h3>
+                <p class="game-description">무릎을 굽혔다 펴는 스쿼트 동작</p>
+                <button class="play-button">게임 시작</button>
+            </div>
+
+            <!-- 런지 -->
+            <div class="game-card" onclick="location.href='../sargamehtml/런지.html'">
+                <div class="game-icon">🏃</div>
+                <h3 class="game-title">런지</h3>
+                <p class="game-description">발을 앞으로 내밀며 런지 동작</p>
+                <button class="play-button">게임 시작</button>
+            </div>
+
+            <!-- 런지소닉 -->
+            <div class="game-card" onclick="location.href='../sargamehtml/런지소닉.html'">
+                <div class="game-icon">🎵</div>
+                <h3 class="game-title">런지소닉</h3>
+                <p class="game-description">리듬에 맞춘 런지와 팔 들기</p>
+                <button class="play-button">게임 시작</button>
+            </div>
+
+            <!-- 사이드런지 -->
+            <div class="game-card" onclick="location.href='../sargamehtml/사이드런지.html'">
+                <div class="game-icon">↔️</div>
+                <h3 class="game-title">사이드런지</h3>
+                <p class="game-description">좌우로 움직이는 사이드런지</p>
+                <button class="play-button">게임 시작</button>
+            </div>
+
+            <!-- 리프팅 -->
+            <div class="game-card" onclick="location.href='../sargamehtml/리프팅.html'">
+                <div class="game-icon">⚽</div>
+                <h3 class="game-title">무릎 리프팅</h3>
+                <p class="game-description">무릎을 들어 공 리프팅</p>
+                <button class="play-button">게임 시작</button>
+            </div>
+
+            <!-- 오버헤드프레스 -->
+            <div class="game-card" onclick="location.href='../sargamehtml/오버헤드프레스.html'">
+                <div class="game-icon">🏋️</div>
+                <h3 class="game-title">오버헤드 프레스</h3>
+                <p class="game-description">양손으로 과일 수확하기</p>
+                <button class="play-button">게임 시작</button>
+            </div>
+
+            <!-- 사경 -->
+            <div class="game-card" onclick="location.href='../sargamehtml/사경.html'">
+                <div class="game-icon">👀</div>
+                <h3 class="game-title">사경 운동</h3>
+                <p class="game-description">고개를 움직이는 목 운동</p>
+                <button class="play-button">게임 시작</button>
+            </div>
+        </div>
+
+        <div class="back-section">
+            <a href="../fotal.html" class="back-button">← 전체 게임 목록</a>
+        </div>
+    </div>
+
+    <script>
+        // 버튼 클릭 시 카드 클릭 방지
+        document.querySelectorAll('.play-button').forEach(btn => {
+            btn.addEventListener('click', function(e) {
+                e.stopPropagation();
+                const card = this.closest('.game-card');
+                if (card) {
+                    const onclick = card.getAttribute('onclick');
+                    if (onclick) {
+                        eval(onclick);
+                    }
+                }
+            });
+        });
+    </script>
+</body>
+</html>

@@ -1,0 +1,51 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+    <meta charset="UTF-8">
+    <title>게임 3</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+    <link rel="icon" type="image/png" href="../image/character.png">
+    <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="../gamecss/game1.css">
+</head>
+<body>
+    <div class="game-wrapper">
+        <video id="video" playsinline></video>
+        <canvas id="canvas"></canvas>
+
+        <div class="status-panel">
+            <div class="status-item">
+                <span id="score">점수: 0</span>
+            </div>
+            <div class="status-item">
+                <span id="timer">남은 시간: 90초</span>
+            </div>
+        </div>
+
+        <div id="startScreen">
+            <h1 class="game-title">게임 3</h1>
+            <div class="menu-container">
+                <button id="showGuideBtn" class="pulse">게임 시작하기</button>
+            </div>
+        </div>
+
+        <div id="guideScreen">
+            <div class="guide-content">
+                <h2 class="guide-title">게임 가이드</h2>
+                <div class="guide-step">
+                    <span>🎮 게임 3</span><br>
+                    이 화면과 스크립트를 기반으로 자유롭게 구현하세요.
+                </div>
+            </div>
+            <button id="startGameBtn">이해했습니다! 게임 시작</button>
+        </div>
+
+        <button id="retryBtn">다시 시작</button>
+        <button id="rankingBtn">랭킹 보기</button>
+        <div id="ranking"></div>
+    </div>
+
+    <script src="../gamejs/game3.js"></script>
+</body>
+</html>
+

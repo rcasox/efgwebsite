@@ -1,0 +1,940 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+    <meta charset="UTF-8" />
+    <link rel="icon" type="image/x-icon" href="../../image/FEG1.jpg">
+    <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate" />
+    <meta http-equiv="Pragma" content="no-cache" />
+    <meta http-equiv="Expires" content="0" />
+    <link rel="stylesheet" href="../../FEGcss/header.css?v=1.0.2" />
+    <link rel="stylesheet" href="../../FEGcss/hero.css?v=1.0.2">
+    <link rel="stylesheet" href="../../FEGcss/buttons.css?v=1.0.2">
+    <link rel="stylesheet" href="../../FEGcss/cards.css?v=1.0.2">
+    <link rel="stylesheet" href="../../FEGcss/images.css?v=1.0.2">
+    <link rel="stylesheet" href="../../FEGcss/transitions.css?v=1.0.2">
+    <link rel="stylesheet" href="../../FEGcss/footer.css?v=1.0.2">
+    <script src="../../FEGjs/search.js"></script>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>근감소증 - EFG</title>
+    
+    <style>
+        /* 근감소증 테마 색상 */
+        :root {
+            --sarcopenia-primary: #B19CD9;
+            --sarcopenia-secondary: #C7B3E8;
+            --sarcopenia-accent: #D4C5E8;
+            --sarcopenia-light: #f8f5ff;
+        }
+
+        /* 히어로 섹션 배경 이미지 변경 */
+        .hero {
+            background-image: url('../sarimage/sar1.jpg');
+            background-size: cover;
+            background-position: center top;
+        }
+
+        /* 근감소증 테마 버튼 */
+        .btn-primary {
+            background: linear-gradient(135deg, var(--sarcopenia-primary), var(--sarcopenia-secondary));
+            border: none;
+        }
+
+        .btn-primary:hover {
+            background: linear-gradient(135deg, #ff5252, #ff7979);
+            transform: translateY(-2px);
+        }
+
+        /* 플립 카드 앞면에 근감소증 색상 적용 */
+        .flip-card-front {
+            background: linear-gradient(135deg, var(--sarcopenia-secondary), var(--sarcopenia-primary)) !important;
+        }
+
+        /* 플립 카드 뒷면에 근감소증 색상 적용 */
+        .flip-card-back {
+            background: linear-gradient(135deg, var(--sarcopenia-primary), var(--sarcopenia-secondary)) !important;
+        }
+
+        /* 카드 호버 효과에 근감소증 색상 적용 */
+        .flip-card:hover .flip-card-front {
+            background: linear-gradient(135deg, var(--sarcopenia-light), #ffe8e8) !important;
+        }
+
+        .flip-card:hover .flip-card-back {
+            background: linear-gradient(135deg, var(--sarcopenia-primary), var(--sarcopenia-secondary)) !important;
+        }
+
+        /* 근감소증 정보 섹션 */
+        .sarcopenia-info {
+            background: linear-gradient(135deg, #f8f9fa 0%, #e9ecef 100%);
+            padding: 4rem 2rem;
+            margin: 2rem 0;
+        }
+
+        .info-container {
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+
+        .info-title {
+            text-align: center;
+            margin-bottom: 3rem;
+        }
+
+        .info-title h2 {
+            color: var(--sarcopenia-primary);
+            font-size: 2.5rem;
+            margin-bottom: 1rem;
+            font-weight: 700;
+        }
+
+        .info-title p {
+            color: #6c757d;
+            font-size: 1.2rem;
+        }
+
+        .info-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 2rem;
+            margin-bottom: 3rem;
+        }
+
+        .info-card {
+            background: white;
+            border-radius: 15px;
+            padding: 2rem;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.1);
+            transition: all 0.3s ease;
+            border-left: 4px solid var(--sarcopenia-primary);
+        }
+
+        .info-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 20px 40px rgba(0,0,0,0.15);
+        }
+
+        .info-card h3 {
+            color: var(--sarcopenia-primary);
+            font-size: 1.5rem;
+            margin-bottom: 1rem;
+            font-weight: 600;
+        }
+
+        .info-card p {
+            color: #6c757d;
+            line-height: 1.8;
+            margin-bottom: 1rem;
+        }
+
+        .info-card ul {
+            color: #6c757d;
+            padding-left: 1.5rem;
+        }
+
+        .info-card li {
+            margin-bottom: 0.5rem;
+        }
+
+        /* 근감소증 통계 섹션 */
+        .stats-section {
+            background: linear-gradient(135deg, var(--sarcopenia-primary), var(--sarcopenia-secondary));
+            color: white;
+            padding: 3rem 2rem;
+            margin: 2rem 0;
+        }
+
+        .stats-container {
+            max-width: 1200px;
+            margin: 0 auto;
+            text-align: center;
+        }
+
+        .stats-title {
+            font-size: 2rem;
+            margin-bottom: 2rem;
+            font-weight: 700;
+        }
+
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 2rem;
+        }
+
+        .stat-item {
+            background: rgba(255, 255, 255, 0.1);
+            border-radius: 15px;
+            padding: 2rem;
+            backdrop-filter: blur(10px);
+        }
+
+        .stat-number {
+            font-size: 3rem;
+            font-weight: 700;
+            margin-bottom: 0.5rem;
+        }
+
+        .stat-label {
+            font-size: 1.1rem;
+            opacity: 0.9;
+        }
+
+        /* 근감소증 예방법 섹션 */
+        .prevention-section {
+            background: white;
+            padding: 4rem 2rem;
+            margin: 2rem 0;
+        }
+
+        .prevention-container {
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+
+        .prevention-title {
+            text-align: center;
+            margin-bottom: 3rem;
+        }
+
+        .prevention-title h2 {
+            color: var(--sarcopenia-primary);
+            font-size: 2.5rem;
+            margin-bottom: 1rem;
+            font-weight: 700;
+        }
+
+        .prevention-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 2rem;
+        }
+
+        .prevention-card {
+            background: var(--sarcopenia-light);
+            border-radius: 15px;
+            padding: 2rem;
+            text-align: center;
+            transition: all 0.3s ease;
+            border: 2px solid transparent;
+        }
+
+        .prevention-card:hover {
+            border-color: var(--sarcopenia-primary);
+            transform: translateY(-5px);
+        }
+
+        .prevention-icon {
+            font-size: 3rem;
+            margin-bottom: 1rem;
+        }
+
+        .prevention-card h3 {
+            color: var(--sarcopenia-primary);
+            font-size: 1.3rem;
+            margin-bottom: 1rem;
+            font-weight: 600;
+        }
+
+        .prevention-card p {
+            color: #6c757d;
+            line-height: 1.6;
+        }
+
+        /* 슬라이더 컨트롤 위치 조정 */
+        .slider-controls {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 0 20px;
+            pointer-events: none;
+        }
+
+        .slider-btn {
+            background: rgba(255, 255, 255, 0.2);
+            border: none;
+            color: white;
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.2rem;
+            transition: all 0.3s ease;
+            pointer-events: auto;
+        }
+
+        .slider-btn:hover {
+            background: rgba(255, 255, 255, 0.3);
+        }
+
+        .slider-indicators {
+            position: absolute;
+            bottom: 20px;
+            left: 50%;
+            transform: translateX(-50%);
+            display: flex;
+            gap: 10px;
+            pointer-events: auto;
+        }
+
+        .indicator {
+            width: 12px;
+            height: 12px;
+            border-radius: 50%;
+            background: rgba(255, 255, 255, 0.5);
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+
+        .indicator.active {
+            background: white;
+        }
+
+        /* 최신 연구/치료법 및 전문의 상담 섹션 */
+        .info-section {
+            display: flex;
+            gap: 20px;
+            padding: 20px;
+            background: #f5f5f5;
+        }
+
+        .info-box {
+            flex: 1;
+            background: white;
+            border-radius: 10px;
+            padding: 20px;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+        }
+
+        .info-box-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 20px;
+        }
+
+        .info-box-header h2 {
+            margin: 0;
+            color: #333;
+            font-size: 1.5em;
+        }
+
+        .more-info-btn {
+            background: none;
+            border: none;
+            color: var(--sarcopenia-primary);
+            cursor: pointer;
+            font-size: 1.2em;
+            padding: 5px;
+            transition: color 0.3s;
+        }
+
+        .more-info-btn:hover {
+            color: var(--sarcopenia-dark);
+        }
+
+        .info-list {
+            display: flex;
+            flex-direction: column;
+            gap: 15px;
+        }
+
+        .info-card {
+            padding: 15px;
+            border-radius: 8px;
+            background: #f8f9fa;
+            transition: transform 0.2s;
+        }
+
+        .info-card:hover {
+            transform: translateY(-2px);
+            background: #e9ecef;
+        }
+
+        .info-card h3 {
+            margin: 0 0 8px 0;
+            color: #333;
+            font-size: 1.1em;
+        }
+
+        .info-card p {
+            margin: 0;
+            color: #666;
+            font-size: 0.9em;
+        }
+
+        .card-image {
+            margin-bottom: 10px;
+        }
+
+        .card-image img {
+            width: 100%;
+            height: 80px;
+            object-fit: cover;
+            border-radius: 6px;
+        }
+
+        /* 유튜브 및 뉴스 섹션 */
+        .image-row-2 {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            grid-template-rows: auto auto;
+            gap: 30px;
+            padding: 60px 5%;
+        }
+
+        .image-row-2 > * {
+            border-radius: 12px;
+            overflow: hidden;
+            background-color: #fff;
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.08);
+        }
+
+        .img-large {
+            width: 100%;
+            height: 100%;
+            background-size: cover;
+            background-position: center;
+            aspect-ratio: 4 / 3;
+        }
+
+        .news-box {
+            padding: 20px;
+            background: #f9f9f9;
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+        }
+
+        .news-box h2 {
+            font-size: 1.3em;
+            margin-bottom: 15px;
+            color: var(--sarcopenia-primary);
+        }
+
+        .news-list {
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+            flex-grow: 1;
+        }
+
+        .news-card {
+            background: white;
+            padding: 14px;
+            border-radius: 10px;
+            box-shadow: 0 1px 4px rgba(0, 0, 0, 0.08);
+            transition: transform 0.25s ease;
+        }
+
+        .news-card:hover {
+            transform: scale(1.03);
+        }
+
+        .news-card h3 {
+            font-size: 1.05em;
+            margin-bottom: 6px;
+        }
+
+        .news-card h3 a {
+            text-decoration: none;
+            color: inherit;
+            transition: color 0.3s ease;
+        }
+
+        .news-card h3 a:hover {
+            color: var(--sarcopenia-primary);
+        }
+
+        .news-card p {
+            font-size: 0.9em;
+            color: #555;
+        }
+
+        .more-news-btn {
+            background: transparent;
+            border: none;
+            color: var(--sarcopenia-primary);
+            font-size: 24px;
+            cursor: pointer;
+            transition: transform 0.3s ease;
+        }
+
+        .more-news-btn:hover {
+            transform: scale(1.2);
+        }
+
+        /* 반응형 디자인 */
+        @media (max-width: 768px) {
+            .info-title h2, .prevention-title h2 {
+                font-size: 2rem;
+            }
+            
+            .stats-title {
+                font-size: 1.5rem;
+            }
+            
+            .stat-number {
+                font-size: 2rem;
+            }
+            
+            .info-grid, .prevention-grid {
+                grid-template-columns: 1fr;
+            }
+            
+            .info-section {
+                flex-direction: column;
+            }
+            
+            .image-row-2 {
+                grid-template-columns: 1fr;
+                padding: 30px 5%;
+            }
+        }
+    </style>
+</head>
+<body>
+<header>
+    <div id="header-placeholder"></div>
+    <script>
+        fetch("../../FEGhtml/header.html")
+          .then(res => res.text())
+          .then(data => {
+            document.getElementById("header-placeholder").innerHTML = data;
+
+            // scroll-behavior 스타일 추가
+            const style = document.createElement("style");
+            style.textContent = `
+                html {
+                    scroll-behavior: smooth;
+                }
+                
+                /* 근감소증 테마 - 연보라색 */
+                :root {
+                    --theme-primary: #B19CD9;
+                    --theme-secondary: #C7B3E8;
+                    --theme-hover: #9B7BC7;
+                    --theme-shadow: rgba(177, 156, 217, 0.2);
+                    --theme-shadow-hover: rgba(177, 156, 217, 0.3);
+                }
+
+                /* 로고 스타일 */
+                .logo-container::after {
+                    background: linear-gradient(90deg, transparent, var(--theme-primary), transparent) !important;
+                }
+
+                .logo-icon {
+                    background: linear-gradient(135deg, var(--theme-primary), var(--theme-secondary)) !important;
+                    box-shadow: 0 4px 15px var(--theme-shadow) !important;
+                }
+
+                .logo-icon:hover {
+                    box-shadow: 0 6px 20px var(--theme-shadow-hover) !important;
+                }
+
+                .logo-text h1 {
+                    background: linear-gradient(135deg, var(--theme-primary), var(--theme-secondary)) !important;
+                    -webkit-background-clip: text !important;
+                    -webkit-text-fill-color: transparent !important;
+                }
+
+                /* 네비게이션 스타일 */
+                .nav-banner-item:hover {
+                    color: var(--theme-primary) !important;
+                }
+
+                .sub-menu a::before {
+                    background-color: var(--theme-primary) !important;
+                }
+
+                .sub-menu a::after {
+                    background-color: var(--theme-primary) !important;
+                }
+
+                .sub-menu a:hover {
+                    color: var(--theme-primary) !important;
+                }
+
+                .menu-toggle span {
+                    background-color: var(--theme-primary) !important;
+                }
+            `;
+            document.head.appendChild(style);
+
+            // 검색 기능 초기화
+            if (typeof initSearch === 'function') {
+                initSearch();
+            }
+
+            // 로고 링크를 근감소증 홈페이지로 변경
+            const logoLink = document.querySelector('.logo-container');
+            if (logoLink) {
+                logoLink.href = 'index.html';
+            }
+        });
+    </script>
+</header>
+
+<section class="hero" id="heroSection">
+    <div class="hero-text fade-in">
+        <h1>근감소증 극복의 새로운 시작</h1>
+        <p>
+            나이와 함께 찾아오는 근육량 감소,<br>
+            이제 과학적 접근으로 예방하고 관리하세요.<br><br>
+            <strong>EFG</strong>와 함께 근력 회복의<br>
+            새로운 여정을 시작해보세요.
+        </p>
+        <div class="hero-buttons">
+            <button class="btn-primary" onclick="location.href='diagnosis.html'">근감소증 진단하기</button>
+            <button class="btn-secondary" onclick="location.href='exercises.html'">근력 운동 시작하기</button>
+        </div>
+    </div>
+    
+    <!-- 슬라이더 컨트롤 추가 -->
+    <div class="slider-controls">
+        <button class="slider-btn prev" aria-label="이전 슬라이드">
+            <i class="fas fa-chevron-left"></i>
+        </button>
+        <div class="slider-indicators"></div>
+        <button class="slider-btn next" aria-label="다음 슬라이드">
+            <i class="fas fa-chevron-right"></i>
+        </button>
+    </div>
+</section>
+
+<div class="card-container">
+    <!-- 카드 1 -->
+    <div class="flip-card">
+        <div class="flip-card-inner">
+            <div class="flip-card-front">
+                <h3>근감소증이란?</h3>
+                <p>
+                    나이가 들면서 근육량과 근력이<br>
+                    점진적으로 감소하는 질환입니다.<br><br>
+                    30세 이후부터 매년 1-2%씩<br>
+                    근육량이 감소하며, 60세 이후에는<br>
+                    더욱 빠르게 진행됩니다.
+                </p>
+            </div>
+            <div class="flip-card-back" onclick="location.href='overview.html'">
+                <h3>자세히 알아보기</h3>
+                <p>
+                    근감소증의 원인과 증상,<br>
+                    진단 방법에 대해<br>
+                    자세히 알아보세요.
+                </p>
+            </div>
+        </div>
+    </div>
+
+    <!-- 카드 2 -->
+    <div class="flip-card">
+        <div class="flip-card-inner">
+            <div class="flip-card-front">
+                <h3>근력 운동 게임</h3>
+                <p>
+                    재미있는 게임으로<br>
+                    근력 운동을 시작해보세요.<br><br>
+                    <strong>EFG</strong>의 근력 운동 게임은<br>
+                    지루하지 않게 꾸준히<br>
+                    운동할 수 있도록 도와줍니다.
+                </p>
+            </div>
+            <div class="flip-card-back" onclick="location.href='exercises.html'">
+                <div class="badge">🔥 추천</div>
+                <h3>게임으로 근력 운동</h3>
+                <p>
+                    재미와 근력 회복을 동시에!<br>
+                    지금 바로 시작하세요.
+                </p>
+            </div>
+        </div>
+    </div>
+
+    <!-- 카드 3 -->
+    <div class="flip-card">
+        <div class="flip-card-inner">
+            <div class="flip-card-front">
+                <h3>근감소증 자가 진단</h3>
+                <p>
+                    간단한 체크리스트로<br>
+                    나의 근력 상태를 확인해보세요.<br><br>
+                    <strong>EFG</strong>의 자가 진단으로<br>
+                    근감소증 위험도를<br>
+                    미리 파악할 수 있습니다.
+                </p>
+            </div>
+            <div class="flip-card-back" onclick="location.href='diagnosis.html'">
+                <h3>진단 시작하기</h3>
+                <p>
+                    체계적인 평가를 통해<br>
+                    정확한 진단을 받아보세요.
+                </p>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- 근감소증 정보 섹션 -->
+
+
+<!-- 최신 연구/치료법 및 전문의 상담 섹션 -->
+<div class="info-section">
+    <div class="info-box research">
+        <div class="info-box-header">
+            <h2>최신 연구/치료법</h2>
+            <button class="more-info-btn" onclick="location.href='research.html'" title="자세히 보기">
+                <i class="fas fa-arrow-right"></i>
+            </button>
+        </div>
+        <div class="info-list">
+            <div class="info-card">
+                <div class="card-image">
+                    <img src="../sarimage/sar1.jpg" alt="근육 재생 연구" style="width: 100%; height: 80px; object-fit: cover; border-radius: 6px; margin-bottom: 10px;">
+                </div>
+                <h3>근육 재생 연구</h3>
+                <p>줄기세포를 이용한 근육 재생 연구 진행 중</p>
+            </div>
+            <div class="info-card">
+                <div class="card-image">
+                    <img src="../sarimage/sar2.jpg" alt="AI 진단 시스템" style="width: 100%; height: 80px; object-fit: cover; border-radius: 6px; margin-bottom: 10px;">
+                </div>
+                <h3>AI 진단 시스템</h3>
+                <p>인공지능 기반 근감소증 조기 진단 기술</p>
+            </div>
+            <div class="info-card">
+                <div class="card-image">
+                    <img src="../sarimage/sar3.jpg" alt="비침습적 치료" style="width: 100%; height: 80px; object-fit: cover; border-radius: 6px; margin-bottom: 10px;">
+                </div>
+                <h3>비침습적 치료</h3>
+                <p>초음파/전기자극을 이용한 근육 자극 치료</p>
+            </div>
+        </div>
+    </div>
+
+    <div class="info-box consultation">
+        <div class="info-box-header">
+            <h2>전문의 상담</h2>
+            <button class="more-info-btn" onclick="location.href='consultation.html'" title="상담 예약">
+                <i class="fas fa-arrow-right"></i>
+            </button>
+        </div>
+        <div class="info-list">
+            <div class="info-card">
+                <div class="card-image">
+                    <img src="../sarimage/sar1.jpg" alt="약물 치료 상담" style="width: 100%; height: 80px; object-fit: cover; border-radius: 6px; margin-bottom: 10px;">
+                </div>
+                <h3>약물 치료 상담</h3>
+                <p>개인별 맞춤 약물 치료 상담</p>
+            </div>
+            <div class="info-card">
+                <div class="card-image">
+                    <img src="../sarimage/sar2.jpg" alt="운동 치료 상담" style="width: 100%; height: 80px; object-fit: cover; border-radius: 6px; margin-bottom: 10px;">
+                </div>
+                <h3>운동 치료 상담</h3>
+                <p>전문가와 함께하는 운동 처방</p>
+            </div>
+            <div class="info-card">
+                <div class="card-image">
+                    <img src="../sarimage/sar3.jpg" alt="영양 상담" style="width: 100%; height: 80px; object-fit: cover; border-radius: 6px; margin-bottom: 10px;">
+                </div>
+                <h3>영양 상담</h3>
+                <p>식이요법과 영양 관리 상담</p>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- 유튜브 및 뉴스 섹션 -->
+<section class="image-row-2">
+    <a href="https://www.youtube.com/@kmdsspb1119" target="_blank" style="display: block;">
+        <div class="img-large" style="
+    background-image: url('../sarimage/sar1.jpg');
+    background-position: center center;
+    background-size: cover;
+  "></div>
+    </a>
+
+    <div class="news-box">
+        <div class="news-box-header">
+            <h2>근감소증 뉴스</h2>
+            <button class="more-news-btn" onclick="location.href='news.html'" title="더 많은 뉴스 보기">
+                <i class="fas fa-plus"></i>
+            </button>
+        </div>
+        <div class="news-list">
+
+            <div class="news-card">
+                <h3>
+                    <a href="#" target="_blank">
+                        근감소증 조기 진단 기술 발전...AI 기반 진단 시스템 도입
+                    </a>
+                </h3>
+                <p>인공지능을 활용한 근감소증 조기 진단 기술이 의료 현장에 도입되기 시작</p>
+            </div>
+
+            <div class="news-card">
+                <h3>
+                    <a href="#" target="_blank">
+                        고령자 근력 운동의 중요성...전문가들이 강조하는 예방법
+                    </a>
+                </h3>
+                <p>의료진들이 고령자 대상 근력 운동의 중요성을 강조하며 예방의 중요성 부각</p>
+            </div>
+
+            <div class="news-card">
+                <h3>
+                    <a href="#" target="_blank">
+                        근감소증 치료제 개발 가속화...줄기세포 치료 임상시험 진행
+                    </a>
+                </h3>
+                <p>줄기세포를 이용한 근육 재생 치료제 개발이 임상시험 단계에 진입</p>
+            </div>
+
+        </div>
+    </div>
+</section>
+
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+    const hero = document.getElementById('heroSection');
+    const heroText = hero.querySelector('.hero-text');
+    const prevBtn = hero.querySelector('.prev');
+    const nextBtn = hero.querySelector('.next');
+    const indicatorsContainer = hero.querySelector('.slider-indicators');
+
+    const images = [
+        '../sarimage/sar1.jpg',
+        '../sarimage/sar2.jpg',
+        '../sarimage/sar3.jpg'
+    ];
+    
+    const messages = [
+        {
+            title: '근감소증 극복의 새로운 시작',
+            desc: '나이와 함께 찾아오는 근육량 감소, 이제 과학적 접근으로 예방하고 관리하세요.'
+        },
+        {
+            title: '과학적 접근으로 근력을',
+            desc: '운동과 영양 관리를 통해 근감소증을 이겨내는 길을 안내합니다.'
+        },
+        {
+            title: '작은 실천이 큰 변화로',
+            desc: '근력 운동과 일상관리로 건강한 삶을 이어가세요.'
+        }
+    ];
+
+    let index = 0;
+    let slideInterval;
+
+    // 인디케이터 생성
+    images.forEach((_, i) => {
+        const indicator = document.createElement('div');
+        indicator.className = `indicator ${i === 0 ? 'active' : ''}`;
+        indicator.addEventListener('click', () => goToSlide(i));
+        indicatorsContainer.appendChild(indicator);
+    });
+
+    function updateSlide(direction = 1) {
+        heroText.classList.remove('fade-in');
+        heroText.classList.add('fade-out');
+
+        setTimeout(() => {
+            if (direction > 0) {
+                index = (index + 1) % images.length;
+            } else {
+                index = (index - 1 + images.length) % images.length;
+            }
+            
+            updateSlideContent();
+        }, 400);
+    }
+
+    function updateSlideContent() {
+        hero.style.backgroundImage = `url(${images[index]})`;
+        heroText.querySelector('h1').textContent = messages[index].title;
+        heroText.querySelector('p').textContent = messages[index].desc;
+        
+        // 인디케이터 업데이트
+        document.querySelectorAll('.indicator').forEach((ind, i) => {
+            ind.classList.toggle('active', i === index);
+        });
+
+        heroText.classList.remove('fade-out');
+        heroText.classList.add('fade-in');
+    }
+
+    function goToSlide(newIndex) {
+        if (newIndex === index) return;
+        const direction = newIndex > index ? 1 : -1;
+        index = newIndex;
+        updateSlideContent();
+    }
+
+    function startSlideshow() {
+        if (slideInterval) clearInterval(slideInterval);
+        slideInterval = setInterval(() => updateSlide(), 5000);
+    }
+
+    // 터치/스와이프 지원
+    let touchStartX = 0;
+    let touchEndX = 0;
+
+    hero.addEventListener('touchstart', e => {
+        touchStartX = e.changedTouches[0].screenX;
+    });
+
+    hero.addEventListener('touchend', e => {
+        touchEndX = e.changedTouches[0].screenX;
+        handleSwipe();
+    });
+
+    function handleSwipe() {
+        const swipeThreshold = 50;
+        const diff = touchEndX - touchStartX;
+        
+        if (Math.abs(diff) > swipeThreshold) {
+            if (diff > 0) {
+                updateSlide(-1); // 오른쪽으로 스와이프
+            } else {
+                updateSlide(1); // 왼쪽으로 스와이프
+            }
+        }
+    }
+
+    // 이벤트 리스너
+    prevBtn.addEventListener('click', () => updateSlide(-1));
+    nextBtn.addEventListener('click', () => updateSlide(1));
+
+    // 키보드 네비게이션
+    document.addEventListener('keydown', (e) => {
+        if (e.key === 'ArrowLeft') {
+            updateSlide(-1);
+        } else if (e.key === 'ArrowRight') {
+            updateSlide(1);
+        }
+    });
+
+    // 초기 슬라이드쇼 시작
+    startSlideshow();
+    updateSlideContent();
+});
+</script>
+
+<div id="footer-placeholder"></div>
+<script>
+    fetch("../../FEGhtml/footer.html") 
+      .then(res => res.text())
+      .then(data => {
+        document.getElementById("footer-placeholder").innerHTML = data;
+      });
+  </script>
+</body>
+</html>

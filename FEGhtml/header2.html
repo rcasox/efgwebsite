@@ -1,0 +1,1000 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0, user-scalable=yes">
+    <title>EFG - 파킨슨 재활 플랫폼</title>
+    <link rel="icon" type="image/x-icon" href="../image/FEG1.jpg">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
+    <link rel="manifest" href="../manifest.json">
+    <meta name="theme-color" content="#667eea">
+    <style>
+/* ================================
+   Modern Header 2 - Purple Gradient Theme
+   ================================ */
+
+/* Base Reset & Variables */
+:root {
+    --primary-purple: #667eea;
+    --secondary-purple: #764ba2;
+    --dark-purple: #5a4a8f;
+    --light-purple: #9f7aea;
+    --white: #ffffff;
+    --text-dark: #2d3748;
+    --text-light: #718096;
+    --shadow-sm: 0 2px 8px rgba(0, 0, 0, 0.08);
+    --shadow-md: 0 4px 16px rgba(0, 0, 0, 0.12);
+    --shadow-lg: 0 8px 32px rgba(0, 0, 0, 0.16);
+    --header-height: 80px;
+    --transition-speed: 0.3s;
+}
+
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+}
+
+html {
+    scroll-behavior: smooth;
+}
+
+/* ================================
+   Header Modern Container
+   ================================ */
+.header-modern {
+    position: sticky;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: var(--header-height);
+    background: #f8fafd;
+    box-shadow: var(--shadow-md);
+    z-index: 1000;
+    transition: all var(--transition-speed) cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+.header-modern.scrolled {
+    height: 65px;
+    box-shadow: var(--shadow-lg);
+}
+
+.header-modern.hidden {
+    transform: translateY(-100%);
+}
+
+.header-container {
+    max-width: 1400px;
+    height: 100%;
+    margin: 0 auto;
+    padding: 0 2rem;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+}
+
+/* ================================
+   Logo Section
+   ================================ */
+.logo-section {
+    display: flex;
+    align-items: center;
+    gap: 1rem;
+    flex-shrink: 0;
+}
+
+.logo-link {
+    text-decoration: none;
+    display: flex;
+    align-items: center;
+    transition: transform var(--transition-speed) ease;
+}
+
+.logo-link:hover {
+    transform: translateY(-2px);
+}
+
+.logo-image {
+    height: 65px;
+    width: auto;
+    transition: all var(--transition-speed) ease;
+}
+
+.header-modern.scrolled .logo-image {
+    height: 50px;
+}
+
+/* ================================
+   Desktop Navigation
+   ================================ */
+.desktop-navigation {
+    display: flex;
+    align-items: center;
+    gap: 2rem;
+    flex: 1;
+    margin: 0 3rem;
+}
+
+.nav-menu {
+    display: flex;
+    gap: 0.5rem;
+    list-style: none;
+    align-items: center;
+}
+
+.nav-item {
+    position: relative;
+}
+
+.nav-link {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    padding: 0.75rem 1.25rem;
+    color: var(--text-dark);
+    text-decoration: none;
+    font-size: 0.95rem;
+    font-weight: 500;
+    border-radius: 8px;
+    transition: all var(--transition-speed) ease;
+    white-space: nowrap;
+}
+
+.nav-link:hover,
+.nav-link.active {
+    background: rgba(102, 126, 234, 0.1);
+    color: var(--primary-purple);
+}
+
+.nav-link i {
+    font-size: 0.85rem;
+    opacity: 0.8;
+}
+
+/* Dropdown Menu */
+.dropdown-menu {
+    position: absolute;
+    top: calc(100% + 0.5rem);
+    left: 0;
+    min-width: 250px;
+    background: var(--white);
+    border-radius: 12px;
+    box-shadow: var(--shadow-lg);
+    opacity: 0;
+    visibility: hidden;
+    transform: translateY(-10px);
+    transition: all var(--transition-speed) cubic-bezier(0.4, 0, 0.2, 1);
+    overflow: hidden;
+    z-index: 100;
+}
+
+.nav-item:hover .dropdown-menu {
+    opacity: 1;
+    visibility: visible;
+    transform: translateY(0);
+}
+
+.dropdown-menu a {
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+    padding: 1rem 1.25rem;
+    color: var(--text-dark);
+    text-decoration: none;
+    font-size: 0.9rem;
+    transition: all 0.2s ease;
+    border-left: 3px solid transparent;
+}
+
+.dropdown-menu a:hover {
+    background: linear-gradient(90deg, rgba(102, 126, 234, 0.1) 0%, rgba(255, 255, 255, 0) 100%);
+    border-left-color: var(--primary-purple);
+    padding-left: 1.5rem;
+}
+
+.dropdown-menu a i {
+    color: var(--primary-purple);
+    font-size: 1rem;
+}
+
+.dropdown-menu a:not(:last-child) {
+    border-bottom: 1px solid #f0f0f0;
+}
+
+/* ================================
+   Search Section
+   ================================ */
+.search-section {
+    display: flex;
+    align-items: center;
+    gap: 1rem;
+}
+
+.search-toggle {
+    background: rgba(102, 126, 234, 0.1);
+    border: 1px solid rgba(102, 126, 234, 0.2);
+    color: var(--primary-purple);
+    width: 42px;
+    height: 42px;
+    border-radius: 10px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    transition: all var(--transition-speed) ease;
+    font-size: 1.1rem;
+}
+
+.search-toggle:hover {
+    background: rgba(102, 126, 234, 0.15);
+    transform: scale(1.05);
+}
+
+/* Search Overlay */
+.search-overlay {
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    background: rgba(0, 0, 0, 0.7);
+    backdrop-filter: blur(5px);
+    display: flex;
+    align-items: flex-start;
+    justify-content: center;
+    padding-top: 10rem;
+    opacity: 0;
+    visibility: hidden;
+    transition: all var(--transition-speed) ease;
+    z-index: 10000;
+}
+
+.search-overlay.active {
+    opacity: 1;
+    visibility: visible;
+}
+
+.search-overlay-content {
+    width: 90%;
+    max-width: 700px;
+    transform: translateY(-30px);
+    transition: transform var(--transition-speed) ease;
+}
+
+.search-overlay.active .search-overlay-content {
+    transform: translateY(0);
+}
+
+.search-box {
+    position: relative;
+    width: 100%;
+}
+
+.search-input {
+    width: 100%;
+    padding: 1.5rem 4rem 1.5rem 2rem;
+    font-size: 1.5rem;
+    border: none;
+    border-radius: 16px;
+    background: var(--white);
+    box-shadow: var(--shadow-lg);
+    outline: none;
+}
+
+/* 검색 input의 기본 x 버튼 제거 */
+.search-input::-webkit-search-cancel-button {
+    display: none;
+}
+
+/* 자동완성 리스트 */
+.autocomplete-items {
+    position: absolute;
+    top: calc(100% + 0.5rem);
+    left: 0;
+    right: 0;
+    background: var(--white);
+    border-radius: 12px;
+    box-shadow: var(--shadow-lg);
+    max-height: 300px;
+    overflow-y: auto;
+    list-style: none;
+    padding: 0;
+    margin: 0;
+    z-index: 100;
+}
+
+.autocomplete-items li {
+    padding: 1rem 1.5rem;
+    cursor: pointer;
+    color: var(--text-dark);
+    transition: all 0.2s ease;
+    border-bottom: 1px solid #f0f0f0;
+}
+
+.autocomplete-items li:last-child {
+    border-bottom: none;
+}
+
+.autocomplete-items li:hover {
+    background: linear-gradient(90deg, rgba(102, 126, 234, 0.1) 0%, rgba(255, 255, 255, 0) 100%);
+    color: var(--primary-purple);
+}
+
+.search-submit {
+    position: absolute;
+    right: 1.5rem;
+    top: 50%;
+    transform: translateY(-50%);
+    background: linear-gradient(135deg, var(--primary-purple), var(--secondary-purple));
+    border: none;
+    color: var(--white);
+    width: 50px;
+    height: 50px;
+    border-radius: 12px;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 1.2rem;
+    transition: all var(--transition-speed) ease;
+}
+
+.search-submit:hover {
+    transform: translateY(-50%) scale(1.05);
+    box-shadow: 0 4px 12px rgba(102, 126, 234, 0.4);
+}
+
+/* ================================
+   Mobile Menu Toggle
+   ================================ */
+.mobile-toggle {
+    display: none;
+    flex-direction: column;
+    gap: 6px;
+    background: rgba(102, 126, 234, 0.1);
+    border: 1px solid rgba(102, 126, 234, 0.2);
+    padding: 12px;
+    border-radius: 10px;
+    cursor: pointer;
+    transition: all var(--transition-speed) ease;
+}
+
+.mobile-toggle:hover {
+    background: rgba(102, 126, 234, 0.15);
+}
+
+.mobile-toggle span {
+    width: 25px;
+    height: 3px;
+    background: var(--primary-purple);
+    border-radius: 3px;
+    transition: all var(--transition-speed) ease;
+}
+
+.mobile-toggle.active span:nth-child(1) {
+    transform: rotate(45deg) translate(8px, 8px);
+}
+
+.mobile-toggle.active span:nth-child(2) {
+    opacity: 0;
+}
+
+.mobile-toggle.active span:nth-child(3) {
+    transform: rotate(-45deg) translate(7px, -7px);
+}
+
+/* ================================
+   Mobile Fullscreen Menu
+   ================================ */
+.mobile-fullscreen-menu {
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100vh;
+    background: linear-gradient(135deg, var(--primary-purple) 0%, var(--secondary-purple) 100%);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    transform: translateX(100%);
+    transition: transform 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+    z-index: 9999;
+    overflow-y: auto;
+}
+
+.mobile-fullscreen-menu.active {
+    transform: translateX(0);
+}
+
+.mobile-nav {
+    width: 100%;
+    max-width: 500px;
+    padding: 2rem;
+}
+
+.mobile-nav-list {
+    list-style: none;
+}
+
+.mobile-nav-item {
+    margin-bottom: 0.5rem;
+}
+
+.mobile-nav-link {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 1.25rem 1.5rem;
+    color: var(--white);
+    text-decoration: none;
+    font-size: 1.1rem;
+    font-weight: 500;
+    background: rgba(255, 255, 255, 0.1);
+    backdrop-filter: blur(10px);
+    border-radius: 12px;
+    transition: all var(--transition-speed) ease;
+}
+
+.mobile-nav-link:hover,
+.mobile-nav-link.active {
+    background: rgba(255, 255, 255, 0.2);
+    transform: translateX(10px);
+}
+
+.mobile-nav-link i {
+    font-size: 1rem;
+}
+
+/* Mobile Submenu */
+.mobile-submenu {
+    max-height: 0;
+    overflow: hidden;
+    transition: max-height 0.4s ease;
+    margin-top: 0.5rem;
+}
+
+.mobile-nav-item.active .mobile-submenu {
+    max-height: 500px;
+}
+
+.mobile-submenu a {
+    display: flex;
+    align-items: center;
+    gap: 1rem;
+    padding: 1rem 1.5rem;
+    color: rgba(255, 255, 255, 0.9);
+    text-decoration: none;
+    font-size: 0.95rem;
+    background: rgba(255, 255, 255, 0.05);
+    backdrop-filter: blur(10px);
+    border-radius: 8px;
+    margin-bottom: 0.5rem;
+    transition: all 0.2s ease;
+}
+
+.mobile-submenu a:hover {
+    background: rgba(255, 255, 255, 0.15);
+    padding-left: 2rem;
+}
+
+.mobile-submenu a i {
+    color: rgba(255, 255, 255, 0.7);
+    font-size: 0.9rem;
+}
+
+/* Mobile Close Button */
+.mobile-close-btn {
+    position: absolute;
+    top: 1.5rem;
+    right: 1.5rem;
+    background: rgba(255, 255, 255, 0.2);
+    backdrop-filter: blur(10px);
+    border: none;
+    color: var(--white);
+    width: 50px;
+    height: 50px;
+    border-radius: 50%;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 1.5rem;
+    transition: all var(--transition-speed) ease;
+    z-index: 10;
+}
+
+.mobile-close-btn:hover {
+    background: rgba(255, 255, 255, 0.3);
+    transform: rotate(90deg);
+}
+
+/* ================================
+   Responsive Design
+   ================================ */
+
+/* Tablet & Large Mobile */
+@media (max-width: 1200px) {
+    .header-container {
+        padding: 0 1.5rem;
+    }
+
+    .desktop-navigation {
+        gap: 1.5rem;
+        margin: 0 2rem;
+    }
+
+    .nav-menu {
+        gap: 0.25rem;
+    }
+
+    .nav-link {
+        padding: 0.65rem 1rem;
+        font-size: 0.9rem;
+    }
+}
+
+@media (max-width: 1024px) {
+    .desktop-navigation {
+        margin: 0 1.5rem;
+    }
+
+    .nav-link {
+        padding: 0.6rem 0.9rem;
+        font-size: 0.85rem;
+    }
+
+    .dropdown-menu {
+        min-width: 220px;
+    }
+}
+
+/* Mobile Breakpoint */
+@media (max-width: 768px) {
+    :root {
+        --header-height: 70px;
+    }
+
+    .header-modern.scrolled {
+        height: 60px;
+    }
+
+    .header-container {
+        padding: 0 1rem;
+    }
+
+    .desktop-navigation {
+        display: none;
+    }
+
+    .mobile-toggle {
+        display: flex;
+    }
+
+    .logo-image {
+        height: 42px;
+    }
+
+    .header-modern.scrolled .logo-image {
+        height: 36px;
+    }
+
+    .search-section .search-toggle {
+        width: 38px;
+        height: 38px;
+        font-size: 1rem;
+    }
+
+    .search-overlay {
+        padding-top: 6rem;
+    }
+
+    .search-input {
+        font-size: 1.2rem;
+        padding: 1.25rem 3.5rem 1.25rem 1.5rem;
+    }
+
+    .search-submit {
+        width: 45px;
+        height: 45px;
+        right: 1rem;
+    }
+}
+
+@media (max-width: 480px) {
+    :root {
+        --header-height: 65px;
+    }
+
+    .header-container {
+        padding: 0 0.75rem;
+    }
+
+    .logo-section {
+        gap: 0.5rem;
+    }
+
+    .logo-icon {
+        width: 35px;
+        height: 35px;
+        font-size: 1.1rem;
+    }
+
+    .logo-text {
+        font-size: 1.1rem;
+    }
+
+    .mobile-toggle {
+        padding: 10px;
+        gap: 5px;
+    }
+
+    .mobile-toggle span {
+        width: 22px;
+        height: 2.5px;
+    }
+
+    .search-toggle {
+        width: 35px;
+        height: 35px;
+        font-size: 0.95rem;
+    }
+
+    .mobile-nav {
+        padding: 1.5rem;
+    }
+
+    .mobile-nav-link {
+        padding: 1rem 1.25rem;
+        font-size: 1rem;
+    }
+
+    .search-input {
+        font-size: 1.1rem;
+        padding: 1rem 3rem 1rem 1.25rem;
+    }
+}
+
+/* ================================
+   Animations
+   ================================ */
+@keyframes fadeInUp {
+    from {
+        opacity: 0;
+        transform: translateY(20px);
+    }
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
+@keyframes fadeInDown {
+    from {
+        opacity: 0;
+        transform: translateY(-20px);
+    }
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
+/* ================================
+   Utility Classes
+   ================================ */
+.no-scroll {
+    overflow: hidden;
+}
+    </style>
+</head>
+<body>
+
+<!-- 모던 헤더 -->
+<header class="header-modern">
+    <div class="header-container">
+        <!-- 로고 섹션 -->
+        <div class="logo-section">
+            <a href="newfotalu.html" class="logo-link">
+                <img src="../image/EFG 게임기 사진수정-01.svg" alt="EFG 로고" class="logo-image">
+            </a>
+        </div>
+
+        <!-- 데스크톱 네비게이션 -->
+        <nav class="desktop-navigation">
+            <ul class="nav-menu">
+                <li class="nav-item">
+                    <a href="#" class="nav-link">
+                        <i class="fas fa-book"></i>
+                        질병 이해
+                    </a>
+                    <div class="dropdown-menu">
+                        <a href="overview.html">
+                            <i class="fas fa-info-circle"></i>
+                            파킨슨병 개요
+                        </a>
+                        <a href="diagnosis.html">
+                            <i class="fas fa-stethoscope"></i>
+                            증상 및 진단
+                        </a>
+                    </div>
+                </li>
+
+                <li class="nav-item">
+                    <a href="#" class="nav-link">
+                        <i class="fas fa-heart"></i>
+                        생활 관리
+                    </a>
+                    <div class="dropdown-menu">
+                        <a href="diet.html">
+                            <i class="fas fa-utensils"></i>
+                            식이요법
+                        </a>
+                        <a href="aaa.html">
+                            <i class="fas fa-calendar-check"></i>
+                            일상 습관
+                        </a>
+                    </div>
+                </li>
+
+                <li class="nav-item">
+                    <a href="#" class="nav-link">
+                        <i class="fas fa-dumbbell"></i>
+                        운동 & 재활
+                    </a>
+                    <div class="dropdown-menu">
+                        <a href="Stretching.html">
+                            <i class="fas fa-running"></i>
+                            스트레칭
+                        </a>
+                        <a href="ccc.html">
+                            <i class="fas fa-clipboard-check"></i>
+                            자가 테스트
+                        </a>
+                        <a href="healer.html">
+                            <i class="fas fa-user-md"></i>
+                            방문 PT 문의
+                        </a>
+                    </div>
+                </li>
+
+                <li class="nav-item">
+                    <a href="#" class="nav-link">
+                        <i class="fas fa-user-tie"></i>
+                        전문가 칼럼
+                    </a>
+                    <div class="dropdown-menu">
+                        <a href="ddd.html">
+                            <i class="fas fa-microphone"></i>
+                            의사 인터뷰
+                        </a>
+                        <a href="eee.html">
+                            <i class="fas fa-file-alt"></i>
+                            논문 요약
+                        </a>
+                        <a href="clinical-activity.html">
+                            <i class="fas fa-newspaper"></i>
+                            EFG 소식
+                        </a>
+                    </div>
+                </li>
+
+                <li class="nav-item">
+                    <a href="#" class="nav-link">
+                        <i class="fas fa-users"></i>
+                        환자 이야기
+                    </a>
+                    <div class="dropdown-menu">
+                        <a href="fff.html">
+                            <i class="fas fa-trophy"></i>
+                            극복 사례
+                        </a>
+                        <a href="ggg.html">
+                            <i class="fas fa-comments"></i>
+                            환자 인터뷰
+                        </a>
+                        <a href="community.html">
+                            <i class="fas fa-user-friends"></i>
+                            커뮤니티
+                        </a>
+                    </div>
+                </li>
+
+                <li class="nav-item">
+                    <a href="#" class="nav-link">
+                        <i class="fas fa-gamepad"></i>
+                        재활게임
+                    </a>
+                    <div class="dropdown-menu">
+                        <a href="fotal.html">
+                            <i class="fas fa-play-circle"></i>
+                            게임하기
+                        </a>
+                        <a href="gamerules.html">
+                            <i class="fas fa-book-open"></i>
+                            게임방법
+                        </a>
+                        <a href="iii.html">
+                            <i class="fas fa-question-circle"></i>
+                            자주 묻는 질문
+                        </a>
+                        <a href="review.html">
+                            <i class="fas fa-star"></i>
+                            후기
+                        </a>
+                        <a href="QnA.html">
+                            <i class="fas fa-comment-dots"></i>
+                            Q&A
+                        </a>
+                    </div>
+                </li>
+            </ul>
+        </nav>
+
+        <!-- 검색 & 모바일 토글 -->
+        <div class="search-section">
+            <button class="search-toggle" aria-label="검색">
+                <i class="fas fa-search"></i>
+            </button>
+            <button class="mobile-toggle" aria-label="메뉴">
+                <span></span>
+                <span></span>
+                <span></span>
+            </button>
+        </div>
+    </div>
+</header>
+
+
+<!-- 검색 오버레이 -->
+<div class="search-overlay">
+   
+    <div class="search-overlay-content">
+        <div class="search-box">
+            <input type="search" id="search-input" class="search-input" placeholder="검색어를 입력하세요..." autocomplete="off">
+            <ul id="autocomplete-list" class="autocomplete-items"></ul>
+            <button id="search-btn" class="search-submit" aria-label="검색">
+                <i class="fas fa-search"></i>
+            </button>
+        </div>
+    </div>
+</div>
+
+<!-- 모바일 풀스크린 메뉴 -->
+<div class="mobile-fullscreen-menu">
+    <button class="mobile-close-btn" aria-label="메뉴 닫기">
+        <i class="fas fa-times"></i>
+    </button>
+    <nav class="mobile-nav">
+        <ul class="mobile-nav-list">
+            <li class="mobile-nav-item">
+                <a href="#" class="mobile-nav-link">
+                    <span>질병 이해</span>
+                    <i class="fas fa-chevron-down"></i>
+                </a>
+                <div class="mobile-submenu">
+                    <a href="overview.html">
+                        <i class="fas fa-info-circle"></i>
+                        파킨슨병 개요
+                    </a>
+                    <a href="diagnosis.html">
+                        <i class="fas fa-stethoscope"></i>
+                        증상 및 진단
+                    </a>
+                </div>
+            </li>
+
+            <li class="mobile-nav-item">
+                <a href="#" class="mobile-nav-link">
+                    <span>생활 관리</span>
+                    <i class="fas fa-chevron-down"></i>
+                </a>
+                <div class="mobile-submenu">
+                    <a href="diet.html">
+                        <i class="fas fa-utensils"></i>
+                        식이요법
+                    </a>
+                    <a href="aaa.html">
+                        <i class="fas fa-calendar-check"></i>
+                        일상 습관
+                    </a>
+                </div>
+            </li>
+
+            <li class="mobile-nav-item">
+                <a href="#" class="mobile-nav-link">
+                    <span>운동 & 재활</span>
+                    <i class="fas fa-chevron-down"></i>
+                </a>
+                <div class="mobile-submenu">
+                    <a href="Stretching.html">
+                        <i class="fas fa-running"></i>
+                        스트레칭
+                    </a>
+                    <a href="ccc.html">
+                        <i class="fas fa-clipboard-check"></i>
+                        자가 테스트
+                    </a>
+                    <a href="healer.html">
+                        <i class="fas fa-user-md"></i>
+                        방문 PT 문의
+                    </a>
+                </div>
+            </li>
+
+            <li class="mobile-nav-item">
+                <a href="#" class="mobile-nav-link">
+                    <span>전문가 칼럼</span>
+                    <i class="fas fa-chevron-down"></i>
+                </a>
+                <div class="mobile-submenu">
+                    <a href="ddd.html">
+                        <i class="fas fa-microphone"></i>
+                        의사 인터뷰
+                    </a>
+                    <a href="eee.html">
+                        <i class="fas fa-file-alt"></i>
+                        논문 요약
+                    </a>
+                    <a href="clinical-activity.html">
+                        <i class="fas fa-newspaper"></i>
+                        EFG 소식
+                    </a>
+                </div>
+            </li>
+
+            <li class="mobile-nav-item">
+                <a href="#" class="mobile-nav-link">
+                    <span>환자 이야기</span>
+                    <i class="fas fa-chevron-down"></i>
+                </a>
+                <div class="mobile-submenu">
+                    <a href="fff.html">
+                        <i class="fas fa-trophy"></i>
+                        극복 사례
+                    </a>
+                    <a href="ggg.html">
+                        <i class="fas fa-comments"></i>
+                        환자 인터뷰
+                    </a>
+                    <a href="community.html">
+                        <i class="fas fa-user-friends"></i>
+                        커뮤니티
+                    </a>
+                </div>
+            </li>
+
+            <li class="mobile-nav-item">
+                <a href="#" class="mobile-nav-link">
+                    <span>재활게임</span>
+                    <i class="fas fa-chevron-down"></i>
+                </a>
+                <div class="mobile-submenu">
+                    <a href="fotal.html">
+                        <i class="fas fa-play-circle"></i>
+                        게임하기
+                    </a>
+                    <a href="gamerules.html">
+                        <i class="fas fa-book-open"></i>
+                        게임방법
+                    </a>
+                    <a href="iii.html">
+                        <i class="fas fa-question-circle"></i>
+                        자주 묻는 질문
+                    </a>
+                    <a href="review.html">
+                        <i class="fas fa-star"></i>
+                        후기
+                    </a>
+                    <a href="QnA.html">
+                        <i class="fas fa-comment-dots"></i>
+                        Q&A
+                    </a>
+                </div>
+            </li>
+        </ul>
+    </nav>
+</div>
+
+</body>
+</html>

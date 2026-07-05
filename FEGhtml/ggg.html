@@ -1,0 +1,874 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>파킨슨병 환자 인터뷰</title>
+
+    <!-- ✅ 공통 CSS -->
+    <link rel="stylesheet" href="../FEGcss/header.css" />
+    <link rel="stylesheet" href="../FEGcss/hero.css">
+    <link rel="stylesheet" href="../FEGcss/buttons.css">
+    <link rel="stylesheet" href="../FEGcss/cards.css">
+    <link rel="stylesheet" href="../FEGcss/images.css">
+    <link rel="stylesheet" href="../FEGcss/transitions.css">
+    <link rel="stylesheet" href="../FEGcss/footer.css">
+    <link rel="stylesheet" href="../FEGcss/search.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
+    <script src="../FEGjs/search.js"></script>
+
+    <!-- ✅ 전용 CSS (overview 전용 스타일) -->
+    <style>
+        html {
+          scroll-behavior: smooth;
+        }
+
+         body {
+          font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+          margin: 0;
+          padding: 0;
+          background-color: #fff;
+          color: #333;
+          overflow-x: hidden;
+        }
+
+        .hero-banner {
+          background-image: url('../image/FEG2.jpg');
+          background-size: cover;
+          background-position: center;
+          padding: 40px 10% 80px;
+          color: #fff;
+          text-align: center;
+        }
+
+        .hero-banner h1 {
+          font-size: 38px;
+          margin-bottom: 20px;
+        }
+
+        .content {
+          padding: 30px 5%;
+          line-height: 1.8;
+          background-color: #fff;
+        }
+
+        .content h2 {
+          color: #0056d6;
+          margin-top: 10px;
+        }
+
+        .content ul {
+          margin-left: 20px;
+        }
+
+         /* PC: 헤더와 딱 붙이기 */
+        header + section.hero-banner {
+          margin-top: 0;
+        }
+
+
+           @media (max-width: 768px) {
+          header + section.hero-banner {
+            margin-top: 65px;
+          }
+          .hero-banner{
+            padding: 110px 10% 80px;
+          }
+          .content h2 {
+            font-size: 1.0em;
+          }
+          .content h3 {
+            font-size: 1.1em;
+          }
+            .hero-banner h1 {
+            font-size: 32px;
+          }
+        }
+
+          
+    </style>
+</head>
+
+<body>
+
+<!-- ✅ 상단 헤더 -->
+<header>
+    <div id="header-placeholder"></div>
+</header>
+
+<!-- ✅ 상단 헤더 -->
+<header>
+    <div id="header-placeholder"></div>
+    <script>
+        // 캐시 방지를 위한 타임스탬프 추가
+        const timestamp = new Date().getTime();
+        fetch(`header.html?v=${timestamp}`, {
+            cache: 'no-store',
+            headers: {
+                'Cache-Control': 'no-cache',
+                'Pragma': 'no-cache'
+            }
+        })
+          .then(res => res.text())
+          .then(data => {
+            document.getElementById("header-placeholder").innerHTML = data;
+            
+            // header 로드 후 이벤트 발생
+            window.dispatchEvent(new Event('headerLoaded'));
+        });
+    </script>
+    
+    <script src="../FEGjs/search.js" defer></script>
+    <script src="../FEGjs/header2.js" defer></script>
+</header>
+
+<!-- ✅ 히어로 배너 -->
+<section class="hero-banner">
+    <h1>파킨슨병 환자 인터뷰</h1>
+    <p>희망과 극복의 생생한 이야기</p>
+</section>
+
+<!-- ✅ 본문 콘텐츠 -->
+<section class="content">
+
+    <p class="intro-text">
+        파킨슨병과 함께 살아가는 환자분들의 생생한 이야기를 담았습니다. 
+        일상의 어려움과 극복 과정, 그리고 희망의 메시지를 전합니다.
+    </p>
+
+    <div class="success-story-box">
+        <div class="section-header-with-more">
+            <h3>파킨슨병 환자 인터뷰</h3>
+            <a href="interviews.html" class="view-more-btn" style="text-decoration: none; display: inline-flex; align-items: center; gap: 5px;">
+                더보기 <i class="fas fa-chevron-right"></i>
+            </a>
+        </div>
+        <div class="story-list-container" id="interviewsContainer">
+            <!-- 인터뷰 목록이 여기에 동적으로 로드됩니다 -->
+            <div style="text-align: center; padding: 40px; color: #7f8c8d;">
+                <i class="fas fa-spinner fa-spin" style="font-size: 2em; margin-bottom: 15px;"></i>
+                <p>인터뷰를 불러오는 중...</p>
+            </div>
+        </div>
+    </div>
+
+    <div class="success-story-box">
+        <h3>인터뷰에서 얻은 주요 조언</h3>
+        <div class="story-list-container" id="adviceContainer">
+            <!-- AI가 추출한 조언이 여기에 동적으로 로드됩니다 -->
+            <div style="text-align: center; padding: 40px; color: #7f8c8d;">
+                <i class="fas fa-spinner fa-spin" style="font-size: 2em; margin-bottom: 15px;"></i>
+                <p>조언을 분석하는 중...</p>
+            </div>
+        </div>
+    </div>
+</section>
+ <div id="footer-placeholder"></div>
+    <script>
+        fetch("../FEGhtml/footer.html") 
+          .then(res => res.text())
+          .then(data => {
+            document.getElementById("footer-placeholder").innerHTML = data;
+          });
+    </script>
+
+<style>
+    .interview-box {
+        background-color: #f8f9fa;
+        border-radius: 8px;
+        padding: 25px;
+        margin: 30px 0;
+        box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+    }
+
+    .patient-info {
+        border-bottom: 2px solid #4299e1;
+        padding-bottom: 15px;
+        margin-bottom: 20px;
+    }
+
+    .profile {
+        display: flex;
+        gap: 20px;
+        color: #4a5568;
+        font-size: 0.9em;
+    }
+
+    .profile span {
+        padding: 5px 10px;
+        background-color: #ebf8ff;
+        border-radius: 4px;
+    }
+
+    .qa-section {
+        padding: 10px;
+    }
+
+    .question {
+        margin-bottom: 25px;
+    }
+
+    .question h4 {
+        color: #2c5282;
+        margin-bottom: 10px;
+        font-size: 1.1em;
+    }
+
+    .question p {
+        background-color: #fff;
+        padding: 15px;
+        border-left: 3px solid #4299e1;
+        margin: 10px 0;
+        font-style: italic;
+        line-height: 1.8;
+    }
+
+    .tips-from-interviews {
+        background-color: #edf2f7;
+        padding: 20px;
+        border-radius: 8px;
+        margin-top: 40px;
+    }
+
+    .tips-from-interviews h3 {
+        color: #2c5282;
+        margin-bottom: 20px;
+    }
+
+    .tips-from-interviews ul {
+        list-style-type: none;
+        padding: 0;
+    }
+
+    .tips-from-interviews ul li {
+        margin: 10px 0;
+        padding-left: 20px;
+        position: relative;
+    }
+
+    .tips-from-interviews ul li:before {
+        content: "•";
+        color: #4299e1;
+        font-weight: bold;
+        position: absolute;
+        left: 0;
+    }
+
+    .tips-from-interviews ul ul {
+        margin-left: 20px;
+    }
+
+    .tips-from-interviews ul ul li:before {
+        content: "◦";
+    }
+
+    .intro-text {
+        font-size: 1.1em;
+        color: #4a5568;
+        text-align: left;
+        margin-bottom: 50px;
+        padding: 0px;
+        margin-top:20px;
+    }
+
+    .hero-banner {
+        background-image: url('../image/interview.png');
+        position: relative;
+    }
+
+    .hero-banner::before {
+        content: '';
+        position: absolute;
+        top: 0;
+        left: 0;
+        right: 0;
+        bottom: 0;
+        background: rgba(0,0,0,0.5);
+        z-index: 1;
+    }
+
+    .hero-banner h1, .hero-banner p {
+        position: relative;
+        z-index: 2;
+    }
+
+    /* 아코디언 스타일 목록 */
+    .success-story-box {
+        background-color: #f8f9fa;
+        border-radius: 8px;
+        padding: 20px;
+        margin: 20px 0;
+        box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+    }
+
+    .story-list-container {
+        margin-top: 20px;
+    }
+
+    .story-item {
+        background-color: #fff;
+        border: 1px solid #e2e8f0;
+        border-radius: 8px;
+        margin-bottom: 12px;
+        box-shadow: 0 2px 4px rgba(0,0,0,0.05);
+        overflow: hidden;
+        transition: all 0.3s ease;
+    }
+
+    .story-item:hover {
+        box-shadow: 0 4px 8px rgba(0,0,0,0.1);
+    }
+
+    .story-header {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        padding: 18px 20px;
+        cursor: pointer;
+        background-color: #fff;
+        transition: background-color 0.3s ease;
+        user-select: none;
+    }
+
+    .story-header:hover {
+        background-color: #f7fafc;
+    }
+
+    .story-item.active .story-header {
+        background-color: #e6f3ff;
+        border-bottom: 1px solid #cce5ff;
+    }
+
+    .story-title {
+        flex: 1;
+        font-size: 1.1em;
+        font-weight: 600;
+        color: #2c5282;
+    }
+
+    .story-icon {
+        color: #0056d6;
+        transition: transform 0.3s ease;
+        font-size: 0.9em;
+    }
+
+    .story-item.active .story-icon {
+        transform: rotate(180deg);
+    }
+
+    .story-content {
+        max-height: 0;
+        overflow: hidden;
+        transition: max-height 0.4s ease, padding 0.4s ease;
+        padding: 0 20px;
+        background-color: #fff;
+    }
+
+    .story-item.active .story-content {
+        max-height: 2000px;
+        padding: 20px;
+    }
+
+    .story-section {
+        margin-bottom: 25px;
+    }
+
+    .story-section:last-child {
+        margin-bottom: 0;
+    }
+
+    .story-section h4 {
+        color: #2c5282;
+        font-size: 1.1em;
+        margin-bottom: 12px;
+        padding-bottom: 8px;
+        border-bottom: 2px solid #e2e8f0;
+    }
+
+    .story-section p {
+        background-color: #fff;
+        padding: 15px;
+        border-left: 3px solid #4299e1;
+        margin: 10px 0;
+        font-style: italic;
+        line-height: 1.8;
+        color: #4a5568;
+    }
+
+    .story-section ul {
+        list-style: none;
+        padding: 0;
+        margin: 0;
+    }
+
+    .story-section ul li {
+        padding: 8px 0;
+        padding-left: 20px;
+        position: relative;
+        line-height: 1.7;
+        color: #4a5568;
+    }
+
+    .story-section ul li:before {
+        content: "•";
+        color: #0056d6;
+        font-weight: bold;
+        position: absolute;
+        left: 0;
+    }
+
+    .story-content ul li {
+        padding: 8px 0;
+        padding-left: 20px;
+        position: relative;
+        line-height: 1.7;
+        color: #4a5568;
+    }
+
+    .story-content ul li:before {
+        content: "•";
+        color: #0056d6;
+        font-weight: bold;
+        position: absolute;
+        left: 0;
+    }
+
+    @media screen and (max-width: 768px) {
+        .story-header {
+            padding: 15px;
+        }
+
+        .story-title {
+            font-size: 1em;
+        }
+
+        .story-item.active .story-content {
+            padding: 15px;
+        }
+    }
+
+    /* 섹션 헤더와 더보기 버튼 */
+    .section-header-with-more {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        margin-bottom: 20px;
+    }
+
+    .section-header-with-more h3 {
+        margin: 0;
+        color: #2c5282;
+    }
+
+    .view-more-btn {
+        display: inline-flex;
+        align-items: center;
+        gap: 8px;
+        padding: 10px 20px;
+        background: linear-gradient(135deg, #0056d6, #00b2ff);
+        color: white;
+        border: none;
+        border-radius: 6px;
+        font-size: 0.95em;
+        font-weight: 600;
+        cursor: pointer;
+        transition: all 0.3s ease;
+        box-shadow: 0 2px 4px rgba(0, 86, 214, 0.2);
+    }
+
+    .view-more-btn:hover {
+        background: linear-gradient(135deg, #0044b3, #0099e6);
+        transform: translateY(-2px);
+        box-shadow: 0 4px 8px rgba(0, 86, 214, 0.3);
+    }
+
+    .view-more-btn i {
+        transition: transform 0.3s ease;
+    }
+
+    .view-more-btn:hover i {
+        transform: translateX(3px);
+    }
+
+    @media screen and (max-width: 768px) {
+        .section-header-with-more {
+            flex-direction: column;
+            align-items: flex-start;
+            gap: 15px;
+        }
+
+        .view-more-btn {
+            width: 100%;
+            justify-content: center;
+        }
+    }
+</style>
+
+<!-- Firebase CDN -->
+<script src="https://www.gstatic.com/firebasejs/9.22.1/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/9.22.1/firebase-firestore-compat.js"></script>
+
+<!-- Firebase 설정 중앙화 -->
+<script src="../FEGjs/firebase-config-global.js"></script>
+<script>
+    const db = firebase.firestore();
+
+    // 인터뷰 로드 함수
+    async function loadInterviews() {
+        const container = document.getElementById('interviewsContainer');
+        if (!container) return;
+
+        try {
+            // 최근 200개만 가져오기 (읽기 수 제한)
+            const snapshot = await db.collection("interviews")
+                .orderBy("timestamp", "desc")
+                .limit(200)
+                .get();
+
+            container.innerHTML = '';
+
+            if (snapshot.empty) {
+                container.innerHTML = `
+                    <div style="text-align: center; padding: 40px; color: #7f8c8d;">
+                        <i class="fas fa-inbox" style="font-size: 3em; margin-bottom: 15px; opacity: 0.5;"></i>
+                        <p>등록된 인터뷰가 없습니다.</p>
+                    </div>
+                `;
+                return;
+            }
+
+            snapshot.forEach((doc) => {
+                const data = doc.data();
+                const name = data.name || '익명';
+                const age = data.age || '';
+                const duration = data.duration || '';
+                const title = data.title || '';
+                const questions = data.questions || [];
+
+                // 인터뷰 제목 생성
+                let interviewTitle = `${name}님 이야기`;
+                if (age) {
+                    interviewTitle += ` (${age}세`;
+                    if (duration) {
+                        interviewTitle += `, ${duration})`;
+                    } else {
+                        interviewTitle += ')';
+                    }
+                } else if (duration) {
+                    interviewTitle += ` (${duration})`;
+                }
+                if (title) {
+                    interviewTitle += ` - ${title}`;
+                }
+
+                // 아코디언 아이템 생성
+                const storyItem = document.createElement('div');
+                storyItem.className = 'story-item';
+
+                let questionsHTML = '';
+                questions.forEach((qa, index) => {
+                    if (qa.question && qa.answer) {
+                        questionsHTML += `
+                            <div class="story-section">
+                                <h4>${qa.question}</h4>
+                                <p>${qa.answer}</p>
+                            </div>
+                        `;
+                    }
+                });
+
+                storyItem.innerHTML = `
+                    <div class="story-header" onclick="toggleStory(this)">
+                        <span class="story-title">${interviewTitle}</span>
+                        <i class="fas fa-chevron-down story-icon"></i>
+                    </div>
+                    <div class="story-content">
+                        ${questionsHTML}
+                    </div>
+                `;
+
+                container.appendChild(storyItem);
+            });
+        } catch (error) {
+            console.error('인터뷰 로드 오류:', error);
+            container.innerHTML = `
+                <div style="text-align: center; padding: 40px; color: #e74c3c;">
+                    <i class="fas fa-exclamation-triangle" style="font-size: 2em; margin-bottom: 15px;"></i>
+                    <p>인터뷰를 불러오는 중 오류가 발생했습니다.</p>
+                    <p style="font-size: 0.9em; margin-top: 10px; color: #7f8c8d;">${error.message}</p>
+                </div>
+            `;
+        }
+    }
+
+    function toggleStory(header) {
+        const storyItem = header.parentElement;
+        const isActive = storyItem.classList.contains('active');
+        
+        // 클릭한 항목 토글
+        if (isActive) {
+            storyItem.classList.remove('active');
+        } else {
+            storyItem.classList.add('active');
+        }
+    }
+
+
+    // 유사도 체크 함수 (중복 제거용)
+    function isSimilar(str1, str2) {
+        const s1 = str1.toLowerCase().replace(/\s+/g, '');
+        const s2 = str2.toLowerCase().replace(/\s+/g, '');
+        
+        // 완전히 동일한 경우
+        if (s1 === s2) return true;
+        
+        // 한 문장이 다른 문장에 포함되는 경우
+        if (s1.length > 20 && s2.length > 20) {
+            if (s1.includes(s2) || s2.includes(s1)) return true;
+        }
+        
+        // 유사도 계산 (간단한 방법)
+        const longer = s1.length > s2.length ? s1 : s2;
+        const shorter = s1.length > s2.length ? s2 : s1;
+        if (longer.length === 0) return true;
+        
+        // 짧은 문장이 긴 문장의 80% 이상 포함되면 유사하다고 판단
+        let matchCount = 0;
+        for (let i = 0; i < shorter.length; i++) {
+            if (longer.includes(shorter[i])) matchCount++;
+        }
+        return (matchCount / shorter.length) > 0.8;
+    }
+
+    // 문장이 의미 있는지 체크
+    function isValidAdvice(sentence) {
+        const trimmed = sentence.trim();
+        
+        // 너무 짧거나 긴 경우 제외
+        if (trimmed.length < 15 || trimmed.length > 120) return false;
+        
+        // 의미 없는 패턴 제외
+        const invalidPatterns = [
+            /^[^가-힣]*$/,  // 한글이 없는 경우
+            /^(그리고|그런데|하지만|그래서|그러나|그럼|그래|그|이|저|그것|이것|저것)/,  // 접속사로 시작
+            /(\.\.\.|…|,,|,,,)/,  // 반복된 구두점
+        ];
+        
+        for (const pattern of invalidPatterns) {
+            if (pattern.test(trimmed)) return false;
+        }
+        
+        return true;
+    }
+
+    // AI 키워드 추출 함수 (개선된 버전)
+    function extractAdviceKeywords(questions) {
+        const categories = {
+            '일상생활 관리': {
+                keywords: ['약물', '복용', '물리치료', '운동', '규칙', '시간', '일기', '증상', '관리', '습관', '생활', '루틴', '식사', '수면', '일상'],
+                advice: []
+            },
+            '치료와 건강관리': {
+                keywords: ['치료', '의사', '병원', '약', '수술', '재활', '보행', '운동', '건강', '개선', '회복', '증상', '관리', '방법', '요법'],
+                advice: []
+            },
+            '사회적 지지': {
+                keywords: ['가족', '지지', '대화', '모임', '환우', '상담', '전문가', '지원', '도움', '함께', '이해', '공감', '소통', '관계'],
+                advice: []
+            },
+            '정신건강': {
+                keywords: ['스트레스', '우울', '불안', '마음', '정신', '긍정', '희망', '극복', '의지', '마음가짐', '태도', '생각'],
+                advice: []
+            },
+            '식이와 영양': {
+                keywords: ['식사', '영양', '음식', '식이', '섭취', '식단', '영양소', '비타민', '미네랄', '건강식'],
+                advice: []
+            }
+        };
+
+        // 모든 답변 텍스트 수집
+        const allAnswers = questions.map(q => q.answer).join(' ').toLowerCase();
+
+        // 각 카테고리별로 키워드 매칭 및 조언 추출
+        Object.keys(categories).forEach(category => {
+            const categoryData = categories[category];
+            const matchedKeywords = categoryData.keywords.filter(keyword => 
+                allAnswers.includes(keyword.toLowerCase())
+            );
+
+            if (matchedKeywords.length > 0) {
+                questions.forEach(q => {
+                    const answer = q.answer;
+                    
+                    // 문장 구분: 마침표, 느낌표, 물음표, 줄바꿈, 쉼표 등
+                    const sentences = answer.split(/[.!?。！？\n\r，,]/)
+                        .map(s => s.trim())
+                        .filter(s => s.length > 0);
+                    
+                    sentences.forEach(sentence => {
+                        const trimmedSentence = sentence.trim();
+                        const lowerSentence = trimmedSentence.toLowerCase();
+                        const hasKeyword = categoryData.keywords.some(keyword => 
+                            lowerSentence.includes(keyword.toLowerCase())
+                        );
+                        
+                        // 유효성 검사 및 중복 체크
+                        if (hasKeyword && isValidAdvice(trimmedSentence)) {
+                            // 유사한 조언이 이미 있는지 확인
+                            const isDuplicate = categoryData.advice.some(existing => 
+                                isSimilar(trimmedSentence, existing)
+                            );
+                            
+                            if (!isDuplicate) {
+                                categoryData.advice.push(trimmedSentence);
+                            }
+                        }
+                    });
+                });
+            }
+        });
+
+        // 결과 정리 및 정렬 (길이순, 최대 5개)
+        const result = {};
+        Object.keys(categories).forEach(category => {
+            if (categories[category].advice.length > 0) {
+                // 중복 제거 및 정렬 (길이순)
+                const uniqueAdvice = [];
+                categories[category].advice.forEach(advice => {
+                    const isDuplicate = uniqueAdvice.some(existing => 
+                        isSimilar(advice, existing)
+                    );
+                    if (!isDuplicate) {
+                        uniqueAdvice.push(advice);
+                    }
+                });
+                
+                // 길이순 정렬 (적당한 길이의 문장 우선)
+                uniqueAdvice.sort((a, b) => {
+                    const aLen = a.length;
+                    const bLen = b.length;
+                    // 20-80자 사이의 문장을 우선
+                    const aScore = (aLen >= 20 && aLen <= 80) ? 1 : 0;
+                    const bScore = (bLen >= 20 && bLen <= 80) ? 1 : 0;
+                    if (aScore !== bScore) return bScore - aScore;
+                    return aLen - bLen;
+                });
+                
+                result[category] = uniqueAdvice.slice(0, 5);
+            }
+        });
+
+        return result;
+    }
+
+    // AI 추출 조언 로드 함수
+    async function loadExtractedAdvice() {
+        const container = document.getElementById('adviceContainer');
+        if (!container) return;
+
+        try {
+            const snapshot = await db.collection("interviews")
+                .get();
+
+            // 모든 인터뷰에서 추출된 조언 수집
+            const adviceByCategory = {
+                '일상생활 관리': [],
+                '치료와 건강관리': [],
+                '사회적 지지': [],
+                '정신건강': [],
+                '식이와 영양': []
+            };
+
+            snapshot.forEach((doc) => {
+                const data = doc.data();
+                let extractedAdvice = data.extractedAdvice;
+                
+                // extractedAdvice가 없으면 실시간으로 추출
+                if (!extractedAdvice && data.questions && data.questions.length > 0) {
+                    extractedAdvice = extractAdviceKeywords(data.questions);
+                    
+                    // 추출된 조언을 Firestore에 저장 (비동기, 에러 무시)
+                    if (Object.keys(extractedAdvice).length > 0) {
+                        db.collection("interviews").doc(doc.id).update({
+                            extractedAdvice: extractedAdvice
+                        }).catch(err => console.log('조언 저장 실패 (무시 가능):', err));
+                    }
+                }
+                
+                if (extractedAdvice) {
+                    Object.keys(extractedAdvice).forEach(category => {
+                        if (adviceByCategory[category]) {
+                            extractedAdvice[category].forEach(advice => {
+                                // 중복 제거
+                                if (!adviceByCategory[category].includes(advice)) {
+                                    adviceByCategory[category].push(advice);
+                                }
+                            });
+                        }
+                    });
+                }
+            });
+
+            // 조언이 있는 카테고리만 표시
+            const categoriesWithAdvice = Object.keys(adviceByCategory).filter(
+                category => adviceByCategory[category].length > 0
+            );
+
+            if (categoriesWithAdvice.length === 0) {
+                container.innerHTML = `
+                    <div style="text-align: center; padding: 40px; color: #7f8c8d;">
+                        <i class="fas fa-info-circle" style="font-size: 2em; margin-bottom: 15px; opacity: 0.5;"></i>
+                        <p>아직 추출된 조언이 없습니다.<br>인터뷰가 등록되면 AI가 자동으로 주요 조언을 추출합니다.</p>
+                    </div>
+                `;
+                return;
+            }
+
+            // HTML 생성
+            let adviceHTML = '';
+            categoriesWithAdvice.forEach(category => {
+                const adviceList = adviceByCategory[category].slice(0, 5); // 최대 5개만 표시
+                adviceHTML += `
+                    <div class="story-item">
+                        <div class="story-header" onclick="toggleStory(this)">
+                            <span class="story-title">${category}</span>
+                            <i class="fas fa-chevron-down story-icon"></i>
+                        </div>
+                        <div class="story-content">
+                            <ul>
+                                ${adviceList.map(advice => `<li>${escapeHtml(advice)}</li>`).join('')}
+                            </ul>
+                        </div>
+                    </div>
+                `;
+            });
+
+            container.innerHTML = adviceHTML;
+        } catch (error) {
+            console.error('조언 로드 오류:', error);
+            container.innerHTML = `
+                <div style="text-align: center; padding: 40px; color: #e74c3c;">
+                    <i class="fas fa-exclamation-triangle" style="font-size: 2em; margin-bottom: 15px;"></i>
+                    <p>조언을 불러오는 중 오류가 발생했습니다.</p>
+                </div>
+            `;
+        }
+    }
+
+    // XSS 방지 함수
+    function escapeHtml(text) {
+        if (text == null) return '';
+        const div = document.createElement('div');
+        div.textContent = text;
+        return div.innerHTML;
+    }
+
+    // 페이지 로드 시 인터뷰 및 조언 로드
+    document.addEventListener('DOMContentLoaded', function() {
+        loadInterviews();
+        loadExtractedAdvice();
+    });
+</script>
+
+</body>
+</html>

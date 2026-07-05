@@ -1,0 +1,88 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+    <meta charset="UTF-8">
+    <title>모기 잡기 게임</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+    <script src="https://cdn.jsdelivr.net/npm/@mediapipe/hands/hands.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/@mediapipe/camera_utils/camera_utils.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/@mediapipe/drawing_utils/drawing_utils.js"></script>
+    <!-- Firebase -->
+    <!-- Firebase v8 compat SDK 로드 (기존 코드 호환성) -->
+    <script src="https://www.gstatic.com/firebasejs/10.7.1/firebase-app-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/10.7.1/firebase-firestore-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/10.7.1/firebase-auth-compat.js"></script>
+    <!-- Firebase 설정 중앙화 -->
+    <script src="../../FEGjs/firebase-config-global.js"></script>
+    <script>
+        console.log('✅ Firebase v8 compat SDK 초기화 완료');
+    </script>
+    <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="../gamecss/game1.css">
+</head>
+<body>
+    <div class="game-wrapper">
+        <video id="video" playsinline></video>
+        <canvas id="canvas"></canvas>
+        
+        <div class="status-panel">
+            <div class="status-item">
+                <span id="score">점수: 0</span>
+            </div>
+            <div class="status-item">
+                <span id="timer">남은 시간: 90초</span>
+            </div>
+        </div>
+
+        <div id="startScreen">
+            <h1 style="color: #00fff2; font-size: 3em; margin-bottom: 30px; text-shadow: 0 0 20px rgba(0,255,255,0.5);">
+                모기 잡기 게임
+            </h1>
+            <button id="startBtn">게임 시작하기</button>
+            <p style="color: #00fff2; font-size: 1.2em; text-align: center; margin-top: 20px;">
+                두 손으로 모기를 잡아보세요!
+            </p>
+        </div>
+
+        <!-- 가이드 화면 -->
+        <div id="guideScreen">
+            <div class="guide-content">
+                <h2 class="guide-title">🦟 모기 잡기 게임 가이드</h2>
+                
+                <div class="guide-step">
+                    <span>📱 카메라 설정</span>
+                    카메라 권한을 허용하고 화면에 손이 잘 보이도록 위치를 조정하세요.
+                </div>
+                
+                <div class="guide-step">
+                    <span>✋ 양손 인식</span>
+                    양손을 카메라 앞에 펼쳐서 두 손이 모두 정확히 인식되도록 하세요.
+                </div>
+                
+                <div class="guide-step">
+                    <span>✋ 모기 잡기</span>
+                    날아다니는 모기 근처에서 두 손을 가까이 하면 모기를 잡을 수 있습니다.
+                </div>
+                
+                <div class="guide-step">
+                    <span>🎯 정확도</span>
+                    손 위치가 모기와 가까워야 정확히 잡힙니다. 모기 크기의 5배 범위 내에서 잡으세요.
+                </div>
+                
+                <div class="guide-step">
+                    <span>⏰ 시간 제한</span>
+                    제한 시간 내에 최대한 많은 모기를 잡아서 높은 점수를 달성하세요!
+                </div>
+                
+                <!-- 랭킹 안내 문구 제거 -->
+            </div>
+            
+            <button id="closeGuideBtn">이해했습니다! 게임 시작하기</button>
+        </div>
+
+        <button id="retryBtn">다시 시작</button>
+    </div>
+
+    <script src="../gamejs/game2.js"></script>
+</body>
+</html>

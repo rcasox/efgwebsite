@@ -1,0 +1,801 @@
+/* game-flow.css */
+/* 상단 HUD: 일시정지(좌) + 점수/제한시간(중앙) */
+.status-panel {
+    position: absolute;
+    top: max(36px, calc(env(safe-area-inset-top) + 20px));
+    left: 0;
+    right: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    z-index: 100;
+    min-height: 52px;
+    background: transparent;
+    border: none;
+    box-shadow: none;
+    padding: 0 max(14px, env(safe-area-inset-right)) 0 max(14px, env(safe-area-inset-left));
+    pointer-events: none;
+}
+
+.status-panel > * {
+    pointer-events: auto;
+}
+
+.game-pause-btn {
+    position: absolute;
+    left: max(14px, env(safe-area-inset-left));
+    top: 0;
+    z-index: 101;
+    transform: none;
+    width: 48px;
+    height: 48px;
+    border: none;
+    border-radius: 50%;
+    background: #fff;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    flex-shrink: 0;
+    box-shadow: 0 2px 10px rgba(0, 0, 0, 0.25);
+    touch-action: manipulation;
+}
+
+.game-pause-btn:hover {
+    transform: scale(1.04);
+}
+
+.pause-icon {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 5px;
+    width: 18px;
+    height: 18px;
+}
+
+.pause-icon::before,
+.pause-icon::after {
+    content: '';
+    width: 4px;
+    height: 16px;
+    background: #2b2b2b;
+    border-radius: 1px;
+}
+
+.game-pause-btn.is-paused .pause-icon {
+    gap: 0;
+}
+
+.game-pause-btn.is-paused .pause-icon::before {
+    width: 0;
+    height: 0;
+    border-style: solid;
+    border-width: 9px 0 9px 14px;
+    border-color: transparent transparent transparent #2b2b2b;
+    background: transparent;
+    margin-left: 3px;
+}
+
+.game-pause-btn.is-paused .pause-icon::after {
+    display: none;
+}
+
+.status-stats {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 10px;
+    flex-shrink: 0;
+    margin: 32px auto 0;
+}
+
+.status-pill {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 10px 16px;
+    background: rgba(32, 32, 34, 0.78);
+    border: 1px solid rgba(255, 255, 255, 0.22);
+    border-radius: 999px;
+    backdrop-filter: blur(6px);
+    -webkit-backdrop-filter: blur(6px);
+}
+
+.status-label {
+    font-size: 0.88rem;
+    font-weight: 400;
+    color: rgba(255, 255, 255, 0.92);
+    white-space: nowrap;
+}
+
+.status-divider {
+    width: 1px;
+    height: 18px;
+    background: rgba(255, 255, 255, 0.35);
+    flex-shrink: 0;
+}
+
+.status-value {
+    font-size: 1.15rem;
+    font-weight: 700;
+    color: #fff;
+    white-space: nowrap;
+    min-width: 2.5em;
+    text-align: right;
+}
+
+.game-wrapper:not(.game-playing) .status-panel {
+    visibility: hidden;
+    pointer-events: none;
+}
+
+.game-wrapper.game-playing .status-panel {
+    visibility: visible;
+    pointer-events: none;
+}
+
+.game-wrapper:not(.game-playing) .game-pause-btn {
+    visibility: hidden;
+    pointer-events: none;
+}
+
+.game-wrapper.game-playing .game-pause-btn {
+    visibility: visible;
+}
+
+
+#startScreen {
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    background: transparent;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    align-items: center;
+    z-index: 100;
+    padding: 12px 6px;
+}
+
+
+/* 인트로·가이드 공통 카드 크기 */
+.intro-card,
+.guide-panel,
+.pause-card {
+    width: 96%;
+    max-width: 760px;
+    border-radius: 28px;
+    box-shadow: 0 16px 40px rgba(0, 0, 0, 0.28);
+}
+
+#startScreen .intro-card,
+#guideScreen .intro-card {
+    display: flex;
+    flex-direction: column;
+    box-sizing: border-box;
+}
+
+#startScreen .intro-card {
+    min-height: auto;
+    max-height: min(76vh, 580px);
+}
+
+#guideScreen .intro-card {
+    min-height: min(68vh, 520px);
+    max-height: min(84vh, 660px);
+}
+
+#startScreen .intro-card-banner {
+    height: 200px;
+}
+
+#startScreen .intro-card-body {
+    padding: 28px 28px 22px;
+}
+
+#startScreen .intro-title {
+    margin-bottom: 14px;
+}
+
+#startScreen .intro-desc {
+    margin-bottom: 20px;
+}
+
+.intro-card {
+    overflow: hidden;
+    background: #1a1a1a;
+}
+
+.intro-card-banner {
+    width: 100%;
+    height: 260px;
+    object-fit: cover;
+    display: block;
+}
+
+.intro-card-body {
+    position: relative;
+    padding: 36px 28px 32px;
+    background: rgba(28, 28, 30, 0.96);
+    text-align: center;
+}
+
+.intro-version {
+    position: absolute;
+    top: 16px;
+    right: 22px;
+    font-size: 0.85rem;
+    color: rgba(255, 255, 255, 0.45);
+    font-weight: 400;
+}
+
+.intro-title {
+    font-size: 2rem;
+    font-weight: 700;
+    color: #fff;
+    margin: 0 0 18px;
+    letter-spacing: -0.02em;
+}
+
+.intro-desc {
+    font-size: 1.1rem;
+    line-height: 1.6;
+    color: rgba(255, 255, 255, 0.88);
+    margin: 0 0 28px;
+    word-break: keep-all;
+}
+
+#showGuideBtn,
+#startGameBtn {
+    width: 100%;
+    padding: 18px 28px;
+    font-size: 1.2rem;
+    font-weight: 700;
+    background: #fff;
+    border: none;
+    border-radius: 16px;
+    color: #111;
+    cursor: pointer;
+    transition: transform 0.2s, box-shadow 0.2s;
+    margin-top: 0;
+    margin-bottom: 0;
+    min-height: 56px;
+    text-shadow: none;
+}
+
+#showGuideBtn:hover,
+#startGameBtn:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 8px 20px rgba(255, 255, 255, 0.2);
+}
+
+#showGuideBtn::before {
+    display: none;
+}
+
+
+
+ #guideScreen {
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    background: transparent;
+    display: none;
+    flex-direction: column;
+    justify-content: center;
+    align-items: center;
+    z-index: 1000;
+    opacity: 0;
+    transition: opacity 0.35s ease;
+    padding: 12px 6px;
+}
+
+.intro-close-btn,
+.guide-close-btn {
+    position: relative;
+    width: 44px;
+    height: 44px;
+    margin-bottom: 14px;
+    border: none;
+    border-radius: 50%;
+    background: rgba(255, 255, 255, 0.92);
+    color: #111;
+    font-size: 1.35rem;
+    line-height: 1;
+    cursor: pointer;
+    box-shadow: 0 4px 16px rgba(0, 0, 0, 0.25);
+    flex-shrink: 0;
+}
+
+.intro-close-btn:hover,
+.guide-close-btn:hover {
+    background: #fff;
+    transform: scale(1.05);
+}
+
+#guideScreen .intro-card-body {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    padding: 32px 28px 28px;
+}
+
+.guide-steps {
+    display: flex;
+    gap: 20px;
+    margin-bottom: 28px;
+    align-items: stretch;
+}
+
+#guideScreen .guide-steps {
+    margin-bottom: 24px;
+    flex: 1;
+    min-height: 0;
+}
+
+.guide-step-card {
+    flex: 1;
+    min-width: 0;
+    text-align: center;
+    display: flex;
+    flex-direction: column;
+}
+
+#guideScreen .guide-step-img {
+    width: 100%;
+    flex: 1;
+    min-height: 240px;
+    height: 240px;
+    object-fit: cover;
+    border-radius: 16px;
+    display: block;
+    margin-bottom: 14px;
+}
+
+.guide-step-text {
+    color: #fff;
+    font-size: 1.1rem;
+    line-height: 1.55;
+    margin: 0;
+    word-break: keep-all;
+}
+
+.guide-step-num {
+    font-weight: 700;
+    margin-right: 4px;
+}
+
+/* 일시정지 화면 */
+#pauseScreen {
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    background: rgba(0, 0, 0, 0.38);
+    backdrop-filter: blur(8px);
+    -webkit-backdrop-filter: blur(8px);
+    display: none;
+    flex-direction: column;
+    justify-content: center;
+    align-items: center;
+    z-index: 1200;
+    padding: 12px 6px;
+}
+
+.pause-card {
+    width: 96%;
+    max-width: 760px;
+    background: rgba(28, 28, 30, 0.96);
+    border-radius: 28px;
+    padding: 36px 28px 32px;
+    box-shadow: 0 16px 40px rgba(0, 0, 0, 0.28);
+    text-align: center;
+    box-sizing: border-box;
+}
+
+.pause-title {
+    font-size: 2rem;
+    font-weight: 700;
+    color: #fff;
+    margin: 0 0 16px;
+    letter-spacing: -0.02em;
+}
+
+.pause-desc {
+    font-size: 1.05rem;
+    line-height: 1.65;
+    color: rgba(255, 255, 255, 0.88);
+    margin: 0 0 28px;
+    word-break: keep-all;
+}
+
+.pause-card .guide-step-card {
+    text-align: left;
+}
+
+.pause-actions {
+    display: flex;
+    gap: 12px;
+    margin-top: 4px;
+}
+
+.pause-action-btn {
+    flex: 1;
+    min-height: 56px;
+    padding: 16px 20px;
+    border-radius: 16px;
+    font-size: 1.15rem;
+    font-weight: 700;
+    border: none;
+    cursor: pointer;
+    touch-action: manipulation;
+    transition: transform 0.2s, box-shadow 0.2s;
+}
+
+#pauseResumeBtn {
+    background: #fff;
+    color: #111;
+}
+
+#pauseResumeBtn:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 8px 20px rgba(255, 255, 255, 0.2);
+}
+
+#pauseExitBtn {
+    background: rgba(72, 62, 56, 0.88);
+    color: #fff;
+    border: 1px solid rgba(255, 255, 255, 0.18);
+}
+
+#pauseExitBtn:hover {
+    transform: translateY(-2px);
+    background: rgba(88, 76, 68, 0.95);
+}
+
+/* 게임 시작 3·2·1 카운트다운 */
+#gameCountdown {
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    display: none;
+    flex-direction: column;
+    justify-content: center;
+    align-items: center;
+    z-index: 1100;
+    pointer-events: none;
+    background: rgba(0, 0, 0, 0.12);
+}
+
+.game-countdown-inner {
+    text-align: center;
+    color: #fff;
+    user-select: none;
+}
+
+.game-countdown-label {
+    font-size: 1.35rem;
+    font-weight: 500;
+    margin: 0 0 8px;
+    letter-spacing: 0.02em;
+    text-shadow: 0 2px 12px rgba(0, 0, 0, 0.6);
+}
+
+.game-countdown-number {
+    font-size: 6.5rem;
+    font-weight: 800;
+    line-height: 1;
+    margin: 0;
+    text-shadow: 0 4px 24px rgba(0, 0, 0, 0.55);
+    animation: countdownPop 0.35s ease-out;
+}
+
+@keyframes countdownPop {
+    0% { transform: scale(0.85); opacity: 0.5; }
+    100% { transform: scale(1); opacity: 1; }
+}
+
+
+@media screen and (max-width: 768px) {
+/* 모바일: 상단 HUD */
+.status-panel {
+    top: max(32px, calc(env(safe-area-inset-top) + 16px)) !important;
+}
+
+.game-pause-btn {
+    left: max(10px, env(safe-area-inset-left)) !important;
+    top: 0 !important;
+    transform: none !important;
+    width: 44px !important;
+    height: 44px !important;
+}
+
+.game-pause-btn:hover {
+    transform: scale(1.04) !important;
+}
+
+.status-pill {
+    padding: 8px 12px !important;
+    gap: 8px !important;
+}
+
+.status-label {
+    font-size: 0.8rem !important;
+}
+
+.status-value {
+    font-size: 1rem !important;
+}
+
+.status-stats {
+    gap: 8px !important;
+    margin-top: 34px !important;
+}
+
+/* 모바일: 인트로·가이드·일시정지 모달 */
+#startScreen,
+#guideScreen,
+#pauseScreen {
+    padding: 6px 4px !important;
+}
+
+.intro-card,
+.pause-card {
+    width: 100% !important;
+    max-width: 100% !important;
+    border-radius: 22px !important;
+}
+
+#startScreen .intro-card {
+    min-height: auto !important;
+    max-height: min(72vh, 88dvh) !important;
+}
+
+#guideScreen .intro-card {
+    min-height: min(65vh, 85dvh) !important;
+    max-height: min(80vh, 94dvh) !important;
+}
+
+#startScreen .intro-card-banner {
+    height: 34vh !important;
+    min-height: 170px !important;
+    max-height: 260px !important;
+}
+
+#startScreen .intro-card-body {
+    padding: 24px 20px 18px !important;
+}
+
+#startScreen .intro-title {
+    margin-bottom: 12px !important;
+}
+
+#startScreen .intro-desc {
+    margin-bottom: 16px !important;
+}
+
+#guideScreen .intro-card-body {
+    padding: 28px 22px 22px !important;
+}
+
+#guideScreen .guide-step-img {
+    height: 38vh !important;
+    min-height: 200px !important;
+    max-height: 300px !important;
+    flex: 1 1 auto !important;
+}
+
+#guideScreen .guide-steps {
+    margin-bottom: 20px !important;
+}
+
+.intro-title {
+    font-size: 1.85rem !important;
+}
+
+.intro-desc {
+    font-size: 1.05rem !important;
+}
+
+#showGuideBtn,
+#startGameBtn {
+    padding: 18px 24px !important;
+    font-size: 1.15rem !important;
+    min-height: 58px !important;
+    touch-action: manipulation;
+}
+
+.guide-steps {
+    gap: 14px !important;
+    margin-bottom: 24px !important;
+}
+
+#pauseScreen .guide-step-img {
+    height: 42vh !important;
+    min-height: 220px !important;
+    max-height: 320px !important;
+    border-radius: 14px !important;
+    margin-bottom: 14px !important;
+}
+
+.guide-step-text {
+    font-size: 1.05rem !important;
+}
+
+.pause-title {
+    font-size: 1.75rem !important;
+}
+
+.pause-desc {
+    font-size: 0.95rem !important;
+    margin-bottom: 22px !important;
+}
+
+.pause-action-btn {
+    min-height: 52px !important;
+    font-size: 1.05rem !important;
+}
+
+.game-countdown-label {
+    font-size: 1.2rem !important;
+}
+
+.game-countdown-number {
+    font-size: 5.5rem !important;
+}
+}
+
+/* ========== 가로 모드 (PC·앱 공통) ========== */
+@media screen and (orientation: landscape) {
+    .game-wrapper {
+        width: 100vw !important;
+        width: 100dvw !important;
+        height: 100vh !important;
+        height: 100dvh !important;
+        max-width: none !important;
+        max-height: none !important;
+        border-radius: 0 !important;
+    }
+
+    .game-wrapper video,
+    .game-wrapper canvas {
+        top: 0 !important;
+        left: 0 !important;
+        width: 100% !important;
+        height: 100% !important;
+        min-width: 100% !important;
+        min-height: 100% !important;
+        object-fit: cover !important;
+    }
+
+    .game-wrapper video {
+        transform: scaleX(-1) !important;
+        z-index: 1 !important;
+    }
+
+    .game-wrapper canvas {
+        transform: none !important;
+        z-index: 2 !important;
+    }
+
+    .game-wrapper.game-playing .status-panel {
+        top: max(12px, calc(env(safe-area-inset-top) + 10px)) !important;
+        z-index: 100 !important;
+        visibility: visible !important;
+    }
+
+    .game-wrapper.game-playing .game-pause-btn {
+        top: max(10px, env(safe-area-inset-top)) !important;
+        z-index: 101 !important;
+        visibility: visible !important;
+    }
+
+    .game-wrapper.game-playing .status-stats {
+        margin-top: 12px !important;
+    }
+}
+
+/* 가로 모드 · 짧은 화면 (폰·좁은 창) */
+@media screen and (orientation: landscape) and (max-height: 520px) {
+    .game-wrapper {
+        width: 100vw !important;
+        width: 100dvw !important;
+        height: 100vh !important;
+        height: 100dvh !important;
+        min-height: 100vh !important;
+        min-height: 100dvh !important;
+        border-radius: 0 !important;
+    }
+
+    .game-wrapper video,
+    .game-wrapper canvas {
+        top: 0 !important;
+        left: 0 !important;
+        width: 100% !important;
+        height: 100% !important;
+        min-width: 100% !important;
+        min-height: 100% !important;
+        object-fit: cover !important;
+    }
+
+    .game-wrapper video {
+        transform: scaleX(-1) !important;
+    }
+
+    .game-wrapper canvas {
+        transform: none !important;
+    }
+
+    .status-panel {
+        top: max(8px, calc(env(safe-area-inset-top) + 6px)) !important;
+    }
+
+    .game-pause-btn {
+        top: max(6px, env(safe-area-inset-top)) !important;
+        left: max(10px, env(safe-area-inset-left)) !important;
+        width: 42px !important;
+        height: 42px !important;
+    }
+
+    .status-stats {
+        margin-top: 10px !important;
+        gap: 6px !important;
+    }
+
+    .status-pill {
+        padding: 6px 12px !important;
+    }
+
+    .status-label {
+        font-size: 0.75rem !important;
+    }
+
+    .status-value {
+        font-size: 0.95rem !important;
+    }
+
+    #startScreen,
+    #guideScreen,
+    #pauseScreen {
+        padding: 4px 8px !important;
+    }
+
+    #startScreen .intro-card {
+        max-height: min(92dvh, 96vh) !important;
+    }
+
+    #guideScreen .intro-card {
+        min-height: auto !important;
+        max-height: min(94dvh, 98vh) !important;
+    }
+
+    #startScreen .intro-card-banner {
+        height: min(28vh, 180px) !important;
+        min-height: 120px !important;
+    }
+
+    #guideScreen .guide-step-img {
+        height: min(32vh, 200px) !important;
+        min-height: 120px !important;
+        max-height: 200px !important;
+    }
+
+    #pauseScreen .guide-step-img {
+        height: min(36vh, 200px) !important;
+        min-height: 120px !important;
+        max-height: 200px !important;
+    }
+
+    .game-countdown-number {
+        font-size: 4.5rem !important;
+    }
+}

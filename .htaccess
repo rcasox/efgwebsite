@@ -1,0 +1,164 @@
+# EFG 의료진단 시스템 - Apache 서버 설정
+
+# ========================================
+# 보안 설정
+# ========================================
+
+# 디렉토리 브라우징 비활성화
+Options -Indexes
+
+# 서버 정보 숨기기
+ServerTokens Prod
+ServerSignature Off
+
+# 중요 파일 접근 차단
+<Files "*.env">
+    Order allow,deny
+    Deny from all
+</Files>
+
+<Files "*.log">
+    Order allow,deny
+    Deny from all
+</Files>
+
+<Files "firebase.json">
+    Order allow,deny
+    Deny from all
+</Files>
+
+<Files "firestore.rules">
+    Order allow,deny
+    Deny from all
+</Files>
+
+# ========================================
+# 에러 페이지 설정
+# ========================================
+
+ErrorDocument 400 /404.html
+ErrorDocument 401 /404.html
+ErrorDocument 403 /404.html
+ErrorDocument 404 /404.html
+ErrorDocument 500 /404.html
+ErrorDocument 502 /404.html
+ErrorDocument 503 /404.html
+
+# ========================================
+# URL 리라이팅 (SPA 지원)
+# ========================================
+
+RewriteEngine On
+
+# HTTPS 리다이렉트 (프로덕션 환경에서 활성화)
+# 개발 환경(localhost)에서는 주석 처리 권장
+RewriteCond %{HTTPS} off
+# localhost는 제외 (개발 환경)
+RewriteCond %{HTTP_HOST} !^localhost [NC]
+RewriteRule ^(.*)$ https://%{HTTP_HOST}%{REQUEST_URI} [L,R=301]
+
+# www 없이 접근 시 www 추가 (선택사항)
+# RewriteCond %{HTTP_HOST} !^www\. [NC]
+# RewriteRule ^(.*)$ http://www.%{HTTP_HOST}/$1 [R=301,L]
+
+# HTML 확장자 제거
+RewriteCond %{REQUEST_FILENAME} !-d
+RewriteCond %{REQUEST_FILENAME} !-f
+RewriteCond %{REQUEST_URI} !\.
+RewriteRule ^([^\.]+)$ $1.html [NC,L]
+
+# SPA 라우팅 지원 (모든 요청을 index.html로)
+RewriteCond %{REQUEST_FILENAME} !-f
+RewriteCond %{REQUEST_FILENAME} !-d
+RewriteRule . /index.html [L]
+
+# ========================================
+# 캐시 설정
+# ========================================
+
+# 브라우저 캐시 설정
+<IfModule mod_expires.c>
+    ExpiresActive On
+    
+    # 기본 캐시 시간 (1년)
+    ExpiresDefault "access plus 1 year"
+    
+    # HTML 파일 (1시간)
+    ExpiresByType text/html "access plus 1 hour"
+    
+    # CSS, JS 파일 (1개월)
+    ExpiresByType text/css "access plus 1 month"
+    ExpiresByType application/javascript "access plus 1 month"
+    ExpiresByType text/javascript "access plus 1 month"
+    
+    # 이미지 파일 (1년)
+    ExpiresByType image/jpg "access plus 1 year"
+    ExpiresByType image/jpeg "access plus 1 year"
+    ExpiresByType image/png "access plus 1 year"
+    ExpiresByType image/gif "access plus 1 year"
+    ExpiresByType image/svg+xml "access plus 1 year"
+    ExpiresByType image/webp "access plus 1 year"
+    
+    # 폰트 파일 (1년)
+    ExpiresByType font/woff "access plus 1 year"
+    ExpiresByType font/woff2 "access plus 1 year"
+    ExpiresByType application/font-woff "access plus 1 year"
+    ExpiresByType application/font-woff2 "access plus 1 year"
+</IfModule>
+
+# 압축 설정
+<IfModule mod_deflate.c>
+    AddOutputFilterByType DEFLATE text/plain
+    AddOutputFilterByType DEFLATE text/html
+    AddOutputFilterByType DEFLATE text/xml
+    AddOutputFilterByType DEFLATE text/css
+    AddOutputFilterByType DEFLATE application/xml
+    AddOutputFilterByType DEFLATE application/xhtml+xml
+    AddOutputFilterByType DEFLATE application/rss+xml
+    AddOutputFilterByType DEFLATE application/javascript
+    AddOutputFilterByType DEFLATE application/x-javascript
+    AddOutputFilterByType DEFLATE text/javascript
+</IfModule>
+
+# ========================================
+# 헤더 설정
+# ========================================
+
+<IfModule mod_headers.c>
+    # XSS 보호
+    Header always set X-XSS-Protection "1; mode=block"
+    
+    # 클릭재킹 방지
+    Header always set X-Frame-Options "SAMEORIGIN"
+    
+    # MIME 타입 스니핑 방지
+    Header always set X-Content-Type-Options "nosniff"
+    
+    # 참조자 정책
+    Header always set Referrer-Policy "strict-origin-when-cross-origin"
+    
+    # HSTS (HTTP Strict Transport Security) - HTTPS 강제
+    Header always set Strict-Transport-Security "max-age=31536000; includeSubDomains; preload"
+    
+    # Permissions Policy (최신 보안)
+    Header always set Permissions-Policy "geolocation=(), microphone=(self), camera=(self), payment=(), usb=(), magnetometer=(), gyroscope=(), speaker=()"
+    
+    # 보안 정책
+    Header always set Content-Security-Policy "default-src 'self'; script-src 'self' 'unsafe-inline' 'unsafe-eval' https://www.gstatic.com https://www.googleapis.com; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com; img-src 'self' data: https:; connect-src 'self' https://firestore.googleapis.com https://identitytoolkit.googleapis.com;"
+</IfModule>
+
+# ========================================
+# 성능 최적화
+# ========================================
+
+# Keep-Alive 설정
+<IfModule mod_headers.c>
+    Header set Connection keep-alive
+</IfModule>
+
+# 파일 압축
+<IfModule mod_mime.c>
+    AddType application/javascript .js
+    AddType text/css .css
+    AddType image/svg+xml .svg
+</IfModule>

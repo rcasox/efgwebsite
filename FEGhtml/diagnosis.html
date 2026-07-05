@@ -1,0 +1,153 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>파킨슨병 개요</title>
+
+    <!-- ✅ 공통 CSS -->
+    <link rel="stylesheet" href="../FEGcss/header.css" />
+    <link rel="stylesheet" href="../FEGcss/hero.css">
+    <link rel="stylesheet" href="../FEGcss/buttons.css">
+    <link rel="stylesheet" href="../FEGcss/cards.css">
+    <link rel="stylesheet" href="../FEGcss/images.css">
+    <link rel="stylesheet" href="../FEGcss/transitions.css">
+    <link rel="stylesheet" href="../FEGcss/footer.css">
+    <link rel="stylesheet" href="../FEGcss/search.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
+    <script src="../FEGjs/search.js"></script>
+
+    <!-- ✅ 전용 CSS (overview 전용 스타일) -->
+    <style>
+        html {
+          scroll-behavior: smooth;
+        }
+
+        body {
+          font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+          margin: 0;
+          padding: 0;
+          background-color: #fff;
+          color: #333;
+          overflow-x: hidden;
+        }
+
+        .hero-banner {
+          background-image: url('../image/FEG2.jpg');
+          background-size: cover;
+          background-position: center;
+          padding: 80px 10% 80px;
+          color: #fff;
+          text-align: center;
+        }
+
+        .hero-banner h1 {
+          font-size: 48px;
+          margin-bottom: 20px;
+        }
+
+        .content {
+          padding: 60px 5% 20px 5%;
+          line-height: 1.8;
+          background-color: #fff;
+        }
+
+        .content h2 {
+          color: #0056d6;
+          margin-top: 40px;
+        }
+
+        .content ul {
+          margin-left: 20px;
+        }
+
+  
+        @media (max-width: 768px) {
+          header + section.hero-banner {
+            margin-top: 65px;
+          }
+           .hero-banner h1 {
+            font-size: 32px;
+          }
+        }
+
+       
+    </style>
+</head>
+
+<body>
+
+<!-- ✅ 상단 헤더 -->
+
+<header>
+    <div id="header-placeholder"></div>
+    <script>
+        // 캐시 방지를 위한 타임스탬프 추가
+        const timestamp = new Date().getTime();
+        fetch(`header.html?v=${timestamp}`, {
+            cache: 'no-store',
+            headers: {
+                'Cache-Control': 'no-cache',
+                'Pragma': 'no-cache'
+            }
+        })
+          .then(res => res.text())
+          .then(data => {
+            document.getElementById("header-placeholder").innerHTML = data;
+            
+            // header 로드 후 이벤트 발생
+            window.dispatchEvent(new Event('headerLoaded'));
+        });
+    </script>
+    
+    <script src="../FEGjs/search.js" defer></script>
+    <script src="../FEGjs/header2.js" defer></script>
+</header>
+
+<!-- ✅ 히어로 배너 -->
+<section class="hero-banner">
+    <h1>파킨슨병이란?</h1>
+    <p>이해에서 시작되는 건강한 내일</p>
+</section>
+
+<!-- ✅ 본문 콘텐츠 -->
+<section class="content">
+    <p>
+      1817년 영국의 제임스 파킨슨에 의해 붙여진 이름인 ‘파킨슨 병 (Parkinson's disease)’은 신경과에서 다루는 이상 운동 질환의 하나로 증세의 특성은 손발이 떨리고(떨림), 몸이 굳으며(경직), 행동이 느리고(운동완서), 말소리가 잘 안 나오며, 얼굴 표정이 없고, 걸음걸이가 나빠지는(보행장애) 현상을 보입니다.
+    </p>
+    <p>
+      파킨슨병은 파킨슨증(떨림, 경직, 운동완서)을 일으키는 질병입니다. 흔히 주위 사람들로부터 ‘행동이 굼뜨다’, ‘느리다’, ‘멍하다’, ‘힘이 없다’ 등의 지적을 받게 됩니다. 어깨나 등이 짓눌리면서 아프고, 온몸이 굳어 불쾌감이나 통증이 잘 일어나며, 많이 진행된 경우에는 넘어져 다치기도 합니다. 노인들에게서 흔히 발생하는 질병이지만, 간혹 젊은 나이에서도 발생할 수 있는 뇌질환입니다.
+
+    <h2>파킨슨증상? 파킨슨병?</h2>
+    <p>
+      파킨슨증상과 파킨슨병을 혼용해서 쓰거나 혼돈하는 경우가 많이 있습니다. 파킨슨 증상은 떨림, 운동완서, 경직, 걸음걸이장애 등의 증상 자체를 일컫는 용어로서 파킨슨 증상이 있다고 해서 모두 파킨슨병은 아닙니다. 파킨슨병은 파킨슨 증상을 보일 수 있는 여러 가지 질환 중 하나입니다.
+    </p>
+
+    <h2>파킨슨 증상을 일으키는 질환들</h2>
+    <h3>신경퇴행성질환들</h3>
+    <ul>
+        <li>파킨슨병 (Parkinson's disease)</li>
+        <li>다계통위축 (Multiple system atrophy)</li>
+        <li>진행성 핵상마비 (Progressive supranuclear palsy)</li>
+        <li>피질기저핵 변성 (Corticobasal Degeneration)</li>
+        <li>루이체 치매 (Dementia with Lewy bodies)</li>
+    </ul>
+
+    <h3>이차성 파킨슨 증후군</h3>
+    <ul>
+      <li>약물유도성 파킨슨증후군</li>
+      <li>혈관성 파킨슨 증후군</li>
+      <li>정상압뇌수두증</li>
+      <li>독성에 의한 파킨슨증후군</li>
+    </ul>
+</section>
+    <div id="footer-placeholder"></div>
+    <script>
+        fetch("../FEGhtml/footer.html") 
+          .then(res => res.text())
+          .then(data => {
+            document.getElementById("footer-placeholder").innerHTML = data;
+          });
+    </script>
+</body>
+</html>

@@ -1,0 +1,80 @@
+{
+  "firestore": {
+    "rules": "firestore.rules"
+  },
+  "storage": {
+    "rules": "storage.rules"
+  },
+  "functions": {
+    "source": "functions"
+  },
+  "hosting": {
+    "public": ".",
+    "ignore": [
+      "firebase.json",
+      ".firebaserc",
+      "firestore.rules",
+      "storage.rules",
+      "**/.*",
+      "**/node_modules/**",
+      "**/DEPLOYMENT_CHECKLIST.md",
+      "**/README*.md",
+      "**/.git/**",
+      "**/.firebase/**",
+      "**/ai_rehab_server/**",
+      "**/secure_key.*",
+      "**/.htaccess",
+      "**/web.config",
+      "**/pubspec.yaml",
+      "public/**",
+      "**/*.bat",
+      "**/*.sh",
+      "**/*.exe",
+      "**/*.py",
+      "**/*.pkl",
+      "**/*.pth",
+      "**/__pycache__/**",
+      "**/*.ini",
+      "**/*.json",
+      "!manifest.json",
+      "!package.json",
+      "!firebase.json",
+      "deploy_storage.bat",
+      "secure_key.bat",
+      "secure_key.sh"
+    ],
+    "redirects": [
+      {
+        "source": "/gamehtml/puzzle.html",
+        "destination": "/gamehtml/Puzzle.html",
+        "type": 302
+      }
+    ],
+    "rewrites": [
+      {
+        "source": "**",
+        "destination": "/index.html"
+      }
+    ],
+    "headers": [
+      {
+        "source": "**/*.@(jpg|jpeg|gif|png|svg|webp|ico)",
+        "headers": [
+          {
+            "key": "Cache-Control",
+            "value": "max-age=31536000"
+          }
+        ]
+      },
+      {
+        "source": "**/*.@(js|css)",
+        "headers": [
+          {
+            "key": "Cache-Control",
+            "value": "max-age=31536000"
+          }
+        ]
+      }
+    ]
+  }
+}

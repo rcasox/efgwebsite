@@ -1,0 +1,175 @@
+<div class="header-content">
+    <a href="index.html" class="logo-container">
+        <div class="logo-icon">G</div>
+        <div class="logo-text">
+            <h1>EFG</h1>
+            <span>Empowerment through Functional Games</span>
+        </div>
+    </a>
+
+    <!-- 햄버거 메뉴 버튼 -->
+    <button class="menu-toggle" aria-label="메뉴 열기">
+        <span></span>
+        <span></span>
+        <span></span>
+    </button>
+
+    <div class="nav-banner">
+        <div class="nav-banner-item">근감소증 이해
+            <div class="sub-menu">
+                <a href="overview.html">근감소증 개요</a>
+                <a href="diagnosis.html">자가 진단</a>
+            </div>
+        </div>
+        <div class="nav-banner-item">생활 관리
+            <div class="sub-menu">
+                <a href="nutrition.html">영양 관리</a>
+                <a href="exercises.html">근력 운동</a>
+            </div>
+        </div>
+        <div class="nav-banner-item">치료 & 연구
+            <div class="sub-menu">
+                <a href="research.html">최신 연구</a>
+                <a href="tech.html">기술 치료</a>
+            </div>
+        </div>
+        <div class="nav-banner-item">전문가 상담
+            <div class="sub-menu">
+                <a href="consultation.html">의료진 상담</a>
+                <a href="consultation.html">영양사 상담</a>
+            </div>
+        </div>
+        <div class="nav-banner-item">커뮤니티
+            <div class="sub-menu">
+                <a href="community.html">환자 커뮤니티</a>
+                <a href="stories.html">극복 사례</a>
+            </div>
+        </div>
+        <div class="nav-banner-item">재활게임
+            <div class="sub-menu">
+                <a href="../fotal.html">게임하기</a>
+                <a href="exercises.html">근력 운동 게임</a>
+            </div>
+        </div>
+
+        <!-- 통합된 검색창 -->
+        <div class="search">
+            <div class="search-box">
+                <label for="search-input" class="visually-hidden">검색어 입력</label>
+                <input type="search" id="search-input" placeholder="검색어 입력..." autocomplete="off" />
+                <ul id="autocomplete-list" class="autocomplete-items"></ul>
+                <i class="fa fa-search" id="search-btn"></i>
+            </div>
+        </div>
+    </div>
+</div>
+
+<style>
+/* 근감소증 테마 - 연보라색 */
+:root {
+    --theme-primary: #B19CD9;
+    --theme-secondary: #C7B3E8;
+    --theme-hover: #9B7BC7;
+    --theme-shadow: rgba(177, 156, 217, 0.2);
+    --theme-shadow-hover: rgba(177, 156, 217, 0.3);
+}
+
+/* 로고 스타일 */
+.logo-container::after {
+    background: linear-gradient(90deg, transparent, var(--theme-primary), transparent);
+}
+
+.logo-icon {
+    background: linear-gradient(135deg, var(--theme-primary), var(--theme-secondary));
+    box-shadow: 0 4px 15px var(--theme-shadow);
+}
+
+.logo-icon:hover {
+    box-shadow: 0 6px 20px var(--theme-shadow-hover);
+}
+
+.logo-text h1 {
+    background: linear-gradient(135deg, var(--theme-primary), var(--theme-secondary));
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+}
+
+/* 네비게이션 스타일 */
+.nav-banner-item:hover {
+    color: var(--theme-primary);
+}
+
+.sub-menu a::before {
+    background-color: var(--theme-primary);
+}
+
+.sub-menu a::after {
+    background-color: var(--theme-primary);
+}
+
+.sub-menu a:hover {
+    color: var(--theme-primary);
+}
+
+.menu-toggle span {
+    background-color: var(--theme-primary);
+}
+</style>
+
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+    const menuToggle = document.querySelector('.menu-toggle');
+    const navBanner = document.querySelector('.nav-banner');
+    const navItems = document.querySelectorAll('.nav-banner-item');
+
+    // 햄버거 메뉴 토글
+    if (menuToggle) {
+        menuToggle.addEventListener('click', function() {
+            this.classList.toggle('active');
+            navBanner.classList.toggle('active');
+        });
+    }
+
+    // 모바일에서 서브메뉴 토글
+    navItems.forEach(item => {
+        item.addEventListener('click', function(e) {
+            if (window.innerWidth <= 1024) {
+                const subMenu = this.querySelector('.sub-menu');
+                if (subMenu) {
+                    e.preventDefault();
+                    
+                    // 다른 메뉴 항목들 닫기
+                    navItems.forEach(otherItem => {
+                        if (otherItem !== this) {
+                            otherItem.classList.remove('active');
+                        }
+                    });
+                    
+                    this.classList.toggle('active');
+                }
+            }
+        });
+    });
+
+    // 화면 크기 변경 시 메뉴 초기화
+    window.addEventListener('resize', function() {
+        if (window.innerWidth > 1024) {
+            if (menuToggle) menuToggle.classList.remove('active');
+            if (navBanner) navBanner.classList.remove('active');
+            navItems.forEach(item => item.classList.remove('active'));
+        }
+    });
+
+    // 화면 크기 변경 시 검색창 초기화
+    window.addEventListener('resize', function() {
+        const searchBox = document.querySelector('.search');
+        if (searchBox && window.innerWidth > 1024) {
+            searchBox.style.width = '50px';
+        }
+    });
+
+    if (typeof initSearch === 'function') {
+        initSearch();
+    }
+});
+</script>

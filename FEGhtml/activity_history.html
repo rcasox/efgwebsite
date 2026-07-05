@@ -1,0 +1,496 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>활동 기록 - EFG</title>
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+    <script type="module">
+        // Firebase 설정 가져오기
+        import { auth, db } from "../FEGjs/firebase-config.js";
+        
+        // 전역 객체에 할당 (기존 코드와의 호환성)
+        window.firebase = {
+            auth: () => auth,
+            firestore: () => db
+        };
+    </script>
+    <style>
+        body {
+            font-family: 'Pretendard', 'Arial', sans-serif;
+            background: linear-gradient(135deg, #1a1a2e 0%, #16213e 100%);
+            color: white;
+            margin: 0;
+            padding: 40px 20px;
+            min-height: 100vh;
+        }
+
+        .container {
+            max-width: 1000px;
+            margin: 0 auto;
+            padding: 20px;
+        }
+
+        .back-button {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            color: #4facfe;
+            text-decoration: none;
+            padding: 10px 20px;
+            border-radius: 10px;
+            margin-bottom: 20px;
+            background: rgba(79, 172, 254, 0.1);
+            transition: all 0.3s ease;
+        }
+
+        .back-button:hover {
+            background: rgba(79, 172, 254, 0.2);
+            transform: translateX(-5px);
+        }
+
+        .history-section {
+            background: rgba(255, 255, 255, 0.05);
+            border-radius: 20px;
+            padding: 30px;
+            margin-bottom: 30px;
+            backdrop-filter: blur(10px);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+        }
+
+        .filter-bar {
+            display: flex;
+            gap: 15px;
+            margin-bottom: 30px;
+            flex-wrap: wrap;
+        }
+
+        .filter-select {
+            padding: 10px 20px;
+            background: rgba(255, 255, 255, 0.05);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            border-radius: 10px;
+            color: white;
+            font-size: 0.9em;
+        }
+
+        .filter-select option {
+            background: #1a1a2e;
+            color: white;
+        }
+
+        .activity-list {
+            display: flex;
+            flex-direction: column;
+            gap: 15px;
+        }
+
+        .activity-item {
+            background: rgba(255, 255, 255, 0.03);
+            border-radius: 15px;
+            padding: 20px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            transition: all 0.3s ease;
+        }
+
+        .activity-item:hover {
+            background: rgba(255, 255, 255, 0.05);
+            transform: translateX(5px);
+        }
+
+        .activity-info {
+            display: flex;
+            align-items: center;
+            gap: 20px;
+        }
+
+        .game-icon {
+            width: 50px;
+            height: 50px;
+            background: rgba(79, 172, 254, 0.1);
+            border-radius: 10px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 24px;
+            color: #4facfe;
+        }
+
+        .game-details h3 {
+            margin: 0;
+            color: #fff;
+            font-size: 1.2em;
+        }
+
+        .game-details p {
+            margin: 5px 0 0;
+            color: #8a8aa3;
+            font-size: 0.9em;
+        }
+
+        .activity-stats {
+            display: flex;
+            align-items: center;
+            gap: 30px;
+        }
+
+        .stat {
+            text-align: right;
+        }
+
+        .stat-value {
+            color: #4facfe;
+            font-size: 1.2em;
+            font-weight: bold;
+        }
+
+        .stat-label {
+            color: #8a8aa3;
+            font-size: 0.8em;
+        }
+
+        .pagination {
+            display: flex;
+            justify-content: center;
+            gap: 10px;
+            margin-top: 30px;
+        }
+
+        .page-button {
+            background: rgba(79, 172, 254, 0.1);
+            border: none;
+            color: #4facfe;
+            padding: 10px 15px;
+            border-radius: 8px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+
+        .page-button:hover {
+            background: rgba(79, 172, 254, 0.2);
+        }
+
+        .page-button.active {
+            background: #4facfe;
+            color: white;
+        }
+
+        @media (max-width: 768px) {
+            .activity-item {
+                flex-direction: column;
+                gap: 15px;
+            }
+
+            .activity-stats {
+                width: 100%;
+                justify-content: space-around;
+            }
+
+            .stat {
+                text-align: center;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <a href="member.html" class="back-button">
+            <i class="fas fa-arrow-left"></i>
+            뒤로 가기
+        </a>
+
+        <div class="history-section">
+            <h1>활동 기록</h1>
+            
+            <div class="filter-bar">
+                <select class="filter-select">
+                    <option value="all">모든 게임</option>
+                    <option value="planet">행성 부수기</option>
+                    <option value="fruit">과일 잡기</option>
+                    <option value="shape">도형 그리기</option>
+                    <option value="ball">공 피하기</option>
+                </select>
+
+                <select class="filter-select">
+                    <option value="all">전체 기간</option>
+                    <option value="today">오늘</option>
+                    <option value="week">이번 주</option>
+                    <option value="month">이번 달</option>
+                </select>
+
+                <select class="filter-select">
+                    <option value="recent">최신순</option>
+                    <option value="score">점수순</option>
+                    <option value="time">시간순</option>
+                </select>
+            </div>
+
+            <div class="activity-list">
+                <div class="activity-item">
+                    <div class="activity-info">
+                        <div class="game-icon">
+                            <i class="fas fa-gamepad"></i>
+                        </div>
+                        <div class="game-details">
+                            <h3>행성 부수기</h3>
+                            <p>2024.04.12 14:30</p>
+                        </div>
+                    </div>
+                    <div class="activity-stats">
+                        <div class="stat">
+                            <div class="stat-value">92점</div>
+                            <div class="stat-label">점수</div>
+                        </div>
+                        <div class="stat">
+                            <div class="stat-value">15분</div>
+                            <div class="stat-label">플레이 시간</div>
+                        </div>
+                        <div class="stat">
+                            <div class="stat-value">상</div>
+                            <div class="stat-label">난이도</div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="activity-item">
+                    <div class="activity-info">
+                        <div class="game-icon">
+                            <i class="fas fa-hand-paper"></i>
+                        </div>
+                        <div class="game-details">
+                            <h3>과일 잡기</h3>
+                            <p>2024.04.12 13:15</p>
+                        </div>
+                    </div>
+                    <div class="activity-stats">
+                        <div class="stat">
+                            <div class="stat-value">88점</div>
+                            <div class="stat-label">점수</div>
+                        </div>
+                        <div class="stat">
+                            <div class="stat-value">12분</div>
+                            <div class="stat-label">플레이 시간</div>
+                        </div>
+                        <div class="stat">
+                            <div class="stat-value">중</div>
+                            <div class="stat-label">난이도</div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="activity-item">
+                    <div class="activity-info">
+                        <div class="game-icon">
+                            <i class="fas fa-shapes"></i>
+                        </div>
+                        <div class="game-details">
+                            <h3>도형 그리기</h3>
+                            <p>2024.04.12 11:45</p>
+                        </div>
+                    </div>
+                    <div class="activity-stats">
+                        <div class="stat">
+                            <div class="stat-value">95점</div>
+                            <div class="stat-label">점수</div>
+                        </div>
+                        <div class="stat">
+                            <div class="stat-value">20분</div>
+                            <div class="stat-label">플레이 시간</div>
+                        </div>
+                        <div class="stat">
+                            <div class="stat-value">중</div>
+                            <div class="stat-label">난이도</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="pagination">
+                <button class="page-button active">1</button>
+                <button class="page-button">2</button>
+                <button class="page-button">3</button>
+                <button class="page-button">
+                    <i class="fas fa-ellipsis-h"></i>
+                </button>
+                <button class="page-button">10</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // XSS 방지를 위한 HTML 이스케이프 함수
+        function escapeHtml(text) {
+            if (text == null) return '';
+            const div = document.createElement('div');
+            div.textContent = text;
+            return div.innerHTML;
+        }
+
+        let currentPage = 1;
+        const recordsPerPage = 10;
+        let allRecords = [];
+        let filteredRecords = [];
+
+        // 페이지 로드 시 게임 기록 불러오기
+        document.addEventListener('DOMContentLoaded', async function() {
+            try {
+                const user = firebase.auth().currentUser;
+                if (!user) {
+                    window.location.href = 'fotal.html';
+                    return;
+                }
+
+                allRecords = await getGameRecords(user.uid, 100); // 최근 100개 기록
+                filteredRecords = [...allRecords];
+                updateActivityList();
+            } catch (error) {
+                console.error('게임 기록 불러오기 실패:', error);
+            }
+        });
+
+        // 필터링 기능 구현
+        document.querySelectorAll('.filter-select').forEach(select => {
+            select.addEventListener('change', function() {
+                const gameType = document.querySelector('select[name="gameType"]').value;
+                const period = document.querySelector('select[name="period"]').value;
+                const sort = document.querySelector('select[name="sort"]').value;
+
+                filteredRecords = allRecords.filter(record => {
+                    if (gameType !== 'all' && record.gameType !== gameType) return false;
+                    if (period !== 'all') {
+                        const recordDate = new Date(record.timestamp);
+                        const now = new Date();
+                        switch (period) {
+                            case 'today':
+                                return recordDate.toDateString() === now.toDateString();
+                            case 'week':
+                                const weekAgo = new Date(now - 7 * 24 * 60 * 60 * 1000);
+                                return recordDate >= weekAgo;
+                            case 'month':
+                                return recordDate.getMonth() === now.getMonth() &&
+                                       recordDate.getFullYear() === now.getFullYear();
+                        }
+                    }
+                    return true;
+                });
+
+                // 정렬
+                filteredRecords.sort((a, b) => {
+                    switch (sort) {
+                        case 'recent':
+                            return b.timestamp - a.timestamp;
+                        case 'score':
+                            return b.score - a.score;
+                        case 'time':
+                            return b.playTime - a.playTime;
+                    }
+                });
+
+                currentPage = 1;
+                updateActivityList();
+            });
+        });
+
+        // 활동 목록 업데이트
+        function updateActivityList() {
+            const startIndex = (currentPage - 1) * recordsPerPage;
+            const endIndex = startIndex + recordsPerPage;
+            const pageRecords = filteredRecords.slice(startIndex, endIndex);
+
+            const activityList = document.querySelector('.activity-list');
+            // XSS 방지를 위한 이스케이프 처리
+            activityList.innerHTML = pageRecords.map(record => {
+                const safeGameName = escapeHtml(record.gameName || '게임');
+                const safeDifficulty = escapeHtml(record.difficulty || '-');
+                const safeScore = escapeHtml(String(record.score || 0));
+                const safePlayTime = escapeHtml(String(record.playTime || 0));
+                const safeTimestamp = escapeHtml(new Date(record.timestamp).toLocaleString());
+                
+                return `
+                <div class="activity-item">
+                    <div class="activity-info">
+                        <div class="game-icon">
+                            <i class="fas ${getGameIcon(record.gameType)}"></i>
+                        </div>
+                        <div class="game-details">
+                            <h3>${safeGameName}</h3>
+                            <p>${safeTimestamp}</p>
+                        </div>
+                    </div>
+                    <div class="activity-stats">
+                        <div class="stat">
+                            <div class="stat-value">${safeScore}점</div>
+                            <div class="stat-label">점수</div>
+                        </div>
+                        <div class="stat">
+                            <div class="stat-value">${safePlayTime}분</div>
+                            <div class="stat-label">플레이 시간</div>
+                        </div>
+                        <div class="stat">
+                            <div class="stat-value">${safeDifficulty}</div>
+                            <div class="stat-label">난이도</div>
+                        </div>
+                    </div>
+                </div>
+            `;
+            }).join('');
+
+            updatePagination();
+        }
+
+        // 페이지네이션 업데이트
+        function updatePagination() {
+            const totalPages = Math.ceil(filteredRecords.length / recordsPerPage);
+            const pagination = document.querySelector('.pagination');
+            
+            let paginationHTML = '';
+            
+            // 이전 페이지
+            if (currentPage > 1) {
+                paginationHTML += `<button class="page-button" onclick="changePage(${currentPage - 1})">
+                    <i class="fas fa-chevron-left"></i>
+                </button>`;
+            }
+
+            // 페이지 번호
+            for (let i = 1; i <= totalPages; i++) {
+                if (i === currentPage) {
+                    paginationHTML += `<button class="page-button active">${i}</button>`;
+                } else if (i === 1 || i === totalPages || (i >= currentPage - 1 && i <= currentPage + 1)) {
+                    paginationHTML += `<button class="page-button" onclick="changePage(${i})">${i}</button>`;
+                } else if (i === currentPage - 2 || i === currentPage + 2) {
+                    paginationHTML += `<button class="page-button">...</button>`;
+                }
+            }
+
+            // 다음 페이지
+            if (currentPage < totalPages) {
+                paginationHTML += `<button class="page-button" onclick="changePage(${currentPage + 1})">
+                    <i class="fas fa-chevron-right"></i>
+                </button>`;
+            }
+
+            pagination.innerHTML = paginationHTML;
+        }
+
+        // 페이지 변경
+        function changePage(page) {
+            currentPage = page;
+            updateActivityList();
+        }
+
+        // 게임 아이콘 가져오기
+        function getGameIcon(gameType) {
+            switch (gameType) {
+                case 'planet': return 'fa-gamepad';
+                case 'fruit': return 'fa-hand-paper';
+                case 'shape': return 'fa-shapes';
+                case 'ball': return 'fa-circle';
+                default: return 'fa-gamepad';
+            }
+        }
+    </script>
+</body>
+</html> 

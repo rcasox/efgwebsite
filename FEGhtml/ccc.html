@@ -1,0 +1,426 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>파킨슨병 개요</title>
+
+    <!-- ✅ 공통 CSS -->
+    <link rel="stylesheet" href="../FEGcss/header.css" />
+    <link rel="stylesheet" href="../FEGcss/hero.css">
+    <link rel="stylesheet" href="../FEGcss/buttons.css">
+    <link rel="stylesheet" href="../FEGcss/cards.css">
+    <link rel="stylesheet" href="../FEGcss/images.css">
+    <link rel="stylesheet" href="../FEGcss/transitions.css">
+    <link rel="stylesheet" href="../FEGcss/footer.css">
+    <link rel="stylesheet" href="../FEGcss/ccc.css">
+    <link rel="stylesheet" href="../FEGcss/search.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
+    <script src="../FEGjs/search.js"></script>
+
+    <!-- ✅ 전용 CSS (overview 전용 스타일) -->
+    <style>
+        html {
+          scroll-behavior: smooth;
+        }
+
+        body {
+          font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+          margin: 0;
+          padding: 0;
+          
+          color: #333;
+          overflow-x: hidden;
+          background-color: #fff        }
+
+        .hero-banner {
+  background-image: url('../image/test.jpg');
+  background-size: cover;
+  background-position: center center;
+  padding: 80px 10% 80px;
+  color: #000; /* 텍스트 색상을 검정으로 변경 */
+  text-align: center;
+}
+
+        .hero-banner h1 {
+         font-size: 48px;
+  margin-bottom: 20px;
+  color: #000;
+  text-shadow: 1px 1px 3px rgba(255, 255, 255, 0.8); /* 연한 흰색 그림자 */
+        }
+
+        .hero-banner p {
+  color: #111;
+  text-shadow: 1px 1px 2px rgba(255, 255, 255, 0.6); /* 덜 강조된 그림자 */
+}
+
+      
+
+        .content h2 {
+          color: #0056d6;
+          margin-top: 0px;
+          
+        }
+
+        .content ul {
+          margin-left: 20px;
+        }
+
+        /* PC: 헤더와 딱 붙이기 */
+        header + section.hero-banner {
+          margin-top: 0;
+        }
+
+
+           @media (max-width: 768px) {
+          header + section.hero-banner {
+            margin-top: 65px;
+          }
+          .hero-banner{
+            padding: 110px 10% 80px;
+          }
+          .content h2 {
+            font-size: 1.0em;
+          }
+          .content h3 {
+            font-size: 1.1em;
+          }
+
+            .hero-banner h1 {
+            font-size: 32px;
+          }
+          
+        }
+    </style>
+</head>
+
+<body>
+
+<header>
+    <div id="header-placeholder"></div>
+    <script>
+        // 캐시 방지를 위한 타임스탬프 추가
+        const timestamp = new Date().getTime();
+        fetch(`header.html?v=${timestamp}`, {
+            cache: 'no-store',
+            headers: {
+                'Cache-Control': 'no-cache',
+                'Pragma': 'no-cache'
+            }
+        })
+          .then(res => res.text())
+          .then(data => {
+            document.getElementById("header-placeholder").innerHTML = data;
+            
+            // header 로드 후 이벤트 발생
+            window.dispatchEvent(new Event('headerLoaded'));
+        });
+    </script>
+    
+    <script src="../FEGjs/search.js" defer></script>
+    <script src="../FEGjs/header2.js" defer></script>
+</header>
+
+<!-- ✅ 히어로 배너 -->
+<section class="hero-banner">
+    <h1>자가 점검 체크리스트</h1>
+    <p>현재 증상의 정도를 스스로 체크해보세요.</p>
+</section>
+
+<!-- ✅ 본문 콘텐츠 -->
+<section class="content">
+    <form id="updrsForm" >
+        <h2 style="font-size:1.4em;">UPDRS 자가 체크리스트<br/>(총 25문항)</h2>
+
+        <!-- 예시 질문 1~5 -->
+        <div class="question">
+            <label>1. 최근 기억력이나 집중력에 문제가 있었나요?</label>
+            <div class="options">
+                <input type="radio" id="q1_0" name="q1" value="0"><label for="q1_0">전혀 없음</label>
+                <input type="radio" id="q1_1" name="q1" value="1"><label for="q1_1">가끔 있음</label>
+                <input type="radio" id="q1_2" name="q1" value="2"><label for="q1_2">종종 있음</label>
+                <input type="radio" id="q1_3" name="q1" value="3"><label for="q1_3">자주 있음</label>
+                <input type="radio" id="q1_4" name="q1" value="4"><label for="q1_4">매우 심각</label>
+            </div>
+        </div>
+
+        <div class="question">
+            <label>2. 사고 방식이나 판단력이 둔해진 느낌이 있으신가요?</label>
+            <div class="options">
+                <input type="radio" id="q2_0" name="q2" value="0"><label for="q2_0">전혀 없음</label>
+                <input type="radio" id="q2_1" name="q2" value="1"><label for="q2_1">가끔 있음</label>
+                <input type="radio" id="q2_2" name="q2" value="2"><label for="q2_2">종종 있음</label>
+                <input type="radio" id="q2_3" name="q2" value="3"><label for="q2_3">자주 있음</label>
+                <input type="radio" id="q2_4" name="q2" value="4"><label for="q2_4">매우 심각</label>
+            </div>
+        </div>
+
+        <div class="question">
+            <label>3. 기분이 우울하거나 슬픈 감정을 자주 느끼시나요?</label>
+            <div class="options">
+                <input type="radio" id="q3_0" name="q3" value="0"><label for="q3_0">전혀 없음</label>
+                <input type="radio" id="q3_1" name="q3" value="1"><label for="q3_1">가끔 있음</label>
+                <input type="radio" id="q3_2" name="q3" value="2"><label for="q3_2">종종 있음</label>
+                <input type="radio" id="q3_3" name="q3" value="3"><label for="q3_3">자주 있음</label>
+                <input type="radio" id="q3_4" name="q3" value="4"><label for="q3_4">매우 심각</label>
+            </div>
+        </div>
+
+        <div class="question">
+            <label>4. 불안하거나 긴장된 상태를 자주 경험하시나요?</label>
+            <div class="options">
+                <input type="radio" id="q4_0" name="q4" value="0"><label for="q4_0">전혀 없음</label>
+                <input type="radio" id="q4_1" name="q4" value="1"><label for="q4_1">가끔 있음</label>
+                <input type="radio" id="q4_2" name="q4" value="2"><label for="q4_2">종종 있음</label>
+                <input type="radio" id="q4_3" name="q4" value="3"><label for="q4_3">자주 있음</label>
+                <input type="radio" id="q4_4" name="q4" value="4"><label for="q4_4">매우 심각</label>
+            </div>
+        </div>
+
+        <div class="question">
+            <label>5. 수면에 어려움을 겪거나 자주 깨어나시나요?</label>
+            <div class="options">
+                <input type="radio" id="q5_0" name="q5" value="0"><label for="q5_0">전혀 없음</label>
+                <input type="radio" id="q5_1" name="q5" value="1"><label for="q5_1">가끔 있음</label>
+                <input type="radio" id="q5_2" name="q5" value="2"><label for="q5_2">종종 있음</label>
+                <input type="radio" id="q5_3" name="q5" value="3"><label for="q5_3">자주 있음</label>
+                <input type="radio" id="q5_4" name="q5" value="4"><label for="q5_4">매우 심각</label>
+            </div>
+        </div>
+
+        <div class="question">
+            <label>6. 말하는 데 불편함을 느끼시나요?</label>
+            <div class="options">
+                <input type="radio" id="q6_0" name="q6" value="0"><label for="q6_0">전혀 없음</label>
+                <input type="radio" id="q6_1" name="q6" value="1"><label for="q6_1">가끔 있음</label>
+                <input type="radio" id="q6_2" name="q6" value="2"><label for="q6_2">종종 있음</label>
+                <input type="radio" id="q6_3" name="q6" value="3"><label for="q6_3">자주 있음</label>
+                <input type="radio" id="q6_4" name="q6" value="4"><label for="q6_4">매우 심각</label>
+            </div>
+        </div>
+
+        <div class="question">
+            <label>7. 침을 흘리거나 구강 위생에 어려움이 있나요?</label>
+            <div class="options">
+                <input type="radio" id="q7_0" name="q7" value="0"><label for="q7_0">전혀 없음</label>
+                <input type="radio" id="q7_1" name="q7" value="1"><label for="q7_1">가끔 있음</label>
+                <input type="radio" id="q7_2" name="q7" value="2"><label for="q7_2">종종 있음</label>
+                <input type="radio" id="q7_3" name="q7" value="3"><label for="q7_3">자주 있음</label>
+                <input type="radio" id="q7_4" name="q7" value="4"><label for="q7_4">매우 심각</label>
+            </div>
+        </div>
+
+        <div class="question">
+            <label>8. 삼키는 데 불편함을 느끼시나요?</label>
+            <div class="options">
+                <input type="radio" id="q8_0" name="q8" value="0"><label for="q8_0">전혀 없음</label>
+                <input type="radio" id="q8_1" name="q8" value="1"><label for="q8_1">가끔 있음</label>
+                <input type="radio" id="q8_2" name="q8" value="2"><label for="q8_2">종종 있음</label>
+                <input type="radio" id="q8_3" name="q8" value="3"><label for="q8_3">자주 있음</label>
+                <input type="radio" id="q8_4" name="q8" value="4"><label for="q8_4">매우 심각</label>
+            </div>
+        </div>
+
+        <div class="question">
+            <label>9. 글씨 쓰기가 어려워졌나요?</label>
+            <div class="options">
+                <input type="radio" id="q9_0" name="q9" value="0"><label for="q9_0">전혀 없음</label>
+                <input type="radio" id="q9_1" name="q9" value="1"><label for="q9_1">가끔 있음</label>
+                <input type="radio" id="q9_2" name="q9" value="2"><label for="q9_2">종종 있음</label>
+                <input type="radio" id="q9_3" name="q9" value="3"><label for="q9_3">자주 있음</label>
+                <input type="radio" id="q9_4" name="q9" value="4"><label for="q9_4">매우 심각</label>
+            </div>
+        </div>
+
+        <div class="question">
+            <label>10. 도구 사용(숟가락, 포크 등)이 어려워졌나요?</label>
+            <div class="options">
+                <input type="radio" id="q10_0" name="q10" value="0"><label for="q10_0">전혀 없음</label>
+                <input type="radio" id="q10_1" name="q10" value="1"><label for="q10_1">가끔 있음</label>
+                <input type="radio" id="q10_2" name="q10" value="2"><label for="q10_2">종종 있음</label>
+                <input type="radio" id="q10_3" name="q10" value="3"><label for="q10_3">자주 있음</label>
+                <input type="radio" id="q10_4" name="q10" value="4"><label for="q10_4">매우 심각</label>
+            </div>
+        </div>
+
+        <div class="question">
+            <label>11. 옷 입기나 벗기에 시간이 오래 걸리시나요?</label>
+            <div class="options">
+                <input type="radio" id="q11_0" name="q11" value="0"><label for="q11_0">전혀 없음</label>
+                <input type="radio" id="q11_1" name="q11" value="1"><label for="q11_1">가끔 있음</label>
+                <input type="radio" id="q11_2" name="q11" value="2"><label for="q11_2">종종 있음</label>
+                <input type="radio" id="q11_3" name="q11" value="3"><label for="q11_3">자주 있음</label>
+                <input type="radio" id="q11_4" name="q11" value="4"><label for="q11_4">매우 심각</label>
+            </div>
+        </div>
+
+        <div class="question">
+            <label>12. 개인 위생(세수, 양치 등)에 어려움이 있나요?</label>
+            <div class="options">
+                <input type="radio" id="q12_0" name="q12" value="0"><label for="q12_0">전혀 없음</label>
+                <input type="radio" id="q12_1" name="q12" value="1"><label for="q12_1">가끔 있음</label>
+                <input type="radio" id="q12_2" name="q12" value="2"><label for="q12_2">종종 있음</label>
+                <input type="radio" id="q12_3" name="q12" value="3"><label for="q12_3">자주 있음</label>
+                <input type="radio" id="q12_4" name="q12" value="4"><label for="q12_4">매우 심각</label>
+            </div>
+        </div>
+
+        <div class="question">
+            <label>13. 이동 시 낙상의 위험을 자주 느끼시나요?</label>
+            <div class="options">
+                <input type="radio" id="q13_0" name="q13" value="0"><label for="q13_0">전혀 없음</label>
+                <input type="radio" id="q13_1" name="q13" value="1"><label for="q13_1">가끔 있음</label>
+                <input type="radio" id="q13_2" name="q13" value="2"><label for="q13_2">종종 있음</label>
+                <input type="radio" id="q13_3" name="q13" value="3"><label for="q13_3">자주 있음</label>
+                <input type="radio" id="q13_4" name="q13" value="4"><label for="q13_4">매우 심각</label>
+            </div>
+        </div>
+
+        <div class="question">
+            <label>14. 이전보다 에너지가 부족하다고 느끼시나요?</label>
+            <div class="options">
+                <input type="radio" id="q14_0" name="q14" value="0"><label for="q14_0">전혀 없음</label>
+                <input type="radio" id="q14_1" name="q14" value="1"><label for="q14_1">가끔 있음</label>
+                <input type="radio" id="q14_2" name="q14" value="2"><label for="q14_2">종종 있음</label>
+                <input type="radio" id="q14_3" name="q14" value="3"><label for="q14_3">자주 있음</label>
+                <input type="radio" id="q14_4" name="q14" value="4"><label for="q14_4">매우 심각</label>
+            </div>
+        </div>
+
+        <div class="question">
+            <label>15. 침대에서 일어나기 어렵나요?</label>
+            <div class="options">
+                <input type="radio" id="q15_0" name="q15" value="0"><label for="q15_0">전혀 없음</label>
+                <input type="radio" id="q15_1" name="q15" value="1"><label for="q15_1">가끔 있음</label>
+                <input type="radio" id="q15_2" name="q15" value="2"><label for="q15_2">종종 있음</label>
+                <input type="radio" id="q15_3" name="q15" value="3"><label for="q15_3">자주 있음</label>
+                <input type="radio" id="q15_4" name="q15" value="4"><label for="q15_4">매우 심각</label>
+            </div>
+        </div>
+
+        <div class="question">
+            <label>16. 걷는 속도가 느려졌거나 발이 끌리나요?</label>
+            <div class="options">
+                <input type="radio" id="q16_0" name="q16" value="0"><label for="q16_0">전혀 없음</label>
+                <input type="radio" id="q16_1" name="q16" value="1"><label for="q16_1">가끔 있음</label>
+                <input type="radio" id="q16_2" name="q16" value="2"><label for="q16_2">종종 있음</label>
+                <input type="radio" id="q16_3" name="q16" value="3"><label for="q16_3">자주 있음</label>
+                <input type="radio" id="q16_4" name="q16" value="4"><label for="q16_4">매우 심각</label>
+            </div>
+        </div>
+
+        <div class="question">
+            <label>17. 걸을 때 자세가 흔들리거나 균형이 무너지나요?</label>
+            <div class="options">
+                <input type="radio" id="q17_0" name="q17" value="0"><label for="q17_0">전혀 없음</label>
+                <input type="radio" id="q17_1" name="q17" value="1"><label for="q17_1">가끔 있음</label>
+                <input type="radio" id="q17_2" name="q17" value="2"><label for="q17_2">종종 있음</label>
+                <input type="radio" id="q17_3" name="q17" value="3"><label for="q17_3">자주 있음</label>
+                <input type="radio" id="q17_4" name="q17" value="4"><label for="q17_4">매우 심각</label>
+            </div>
+        </div>
+
+        <div class="question">
+            <label>18. 몸이 한쪽으로 기울거나 자세 유지가 어렵나요?</label>
+            <div class="options">
+                <input type="radio" id="q18_0" name="q18" value="0"><label for="q18_0">전혀 없음</label>
+                <input type="radio" id="q18_1" name="q18" value="1"><label for="q18_1">가끔 있음</label>
+                <input type="radio" id="q18_2" name="q18" value="2"><label for="q18_2">종종 있음</label>
+                <input type="radio" id="q18_3" name="q18" value="3"><label for="q18_3">자주 있음</label>
+                <input type="radio" id="q18_4" name="q18" value="4"><label for="q18_4">매우 심각</label>
+            </div>
+        </div>
+
+        <div class="question">
+            <label>19. 얼굴 표정이 무표정하거나 경직되었나요?</label>
+            <div class="options">
+                <input type="radio" id="q19_0" name="q19" value="0"><label for="q19_0">전혀 없음</label>
+                <input type="radio" id="q19_1" name="q19" value="1"><label for="q19_1">가끔 있음</label>
+                <input type="radio" id="q19_2" name="q19" value="2"><label for="q19_2">종종 있음</label>
+                <input type="radio" id="q19_3" name="q19" value="3"><label for="q19_3">자주 있음</label>
+                <input type="radio" id="q19_4" name="q19" value="4"><label for="q19_4">매우 심각</label>
+            </div>
+        </div>
+
+        <div class="question">
+            <label>20. 손이 떨리는 증상이 자주 발생하나요?</label>
+            <div class="options">
+                <input type="radio" id="q20_0" name="q20" value="0"><label for="q20_0">전혀 없음</label>
+                <input type="radio" id="q20_1" name="q20" value="1"><label for="q20_1">가끔 있음</label>
+                <input type="radio" id="q20_2" name="q20" value="2"><label for="q20_2">종종 있음</label>
+                <input type="radio" id="q20_3" name="q20" value="3"><label for="q20_3">자주 있음</label>
+                <input type="radio" id="q20_4" name="q20" value="4"><label for="q20_4">매우 심각</label>
+            </div>
+        </div>
+
+        <div class="question">
+            <label>21. 동작이 느려지거나 굼뜨게 느껴지나요?</label>
+            <div class="options">
+                <input type="radio" id="q21_0" name="q21" value="0"><label for="q21_0">전혀 없음</label>
+                <input type="radio" id="q21_1" name="q21" value="1"><label for="q21_1">가끔 있음</label>
+                <input type="radio" id="q21_2" name="q21" value="2"><label for="q21_2">종종 있음</label>
+                <input type="radio" id="q21_3" name="q21" value="3"><label for="q21_3">자주 있음</label>
+                <input type="radio" id="q21_4" name="q21" value="4"><label for="q21_4">매우 심각</label>
+            </div>
+        </div>
+
+        <div class="question">
+            <label>22. 손이나 팔 움직임이 제한된 느낌이 있나요?</label>
+            <div class="options">
+                <input type="radio" id="q22_0" name="q22" value="0"><label for="q22_0">전혀 없음</label>
+                <input type="radio" id="q22_1" name="q22" value="1"><label for="q22_1">가끔 있음</label>
+                <input type="radio" id="q22_2" name="q22" value="2"><label for="q22_2">종종 있음</label>
+                <input type="radio" id="q22_3" name="q22" value="3"><label for="q22_3">자주 있음</label>
+                <input type="radio" id="q22_4" name="q22" value="4"><label for="q22_4">매우 심각</label>
+            </div>
+        </div>
+
+        <div class="question">
+            <label>23. 팔을 돌리는 동작이 불편하거나 뻣뻣한가요?</label>
+            <div class="options">
+                <input type="radio" id="q23_0" name="q23" value="0"><label for="q23_0">전혀 없음</label>
+                <input type="radio" id="q23_1" name="q23" value="1"><label for="q23_1">가끔 있음</label>
+                <input type="radio" id="q23_2" name="q23" value="2"><label for="q23_2">종종 있음</label>
+                <input type="radio" id="q23_3" name="q23" value="3"><label for="q23_3">자주 있음</label>
+                <input type="radio" id="q23_4" name="q23" value="4"><label for="q23_4">매우 심각</label>
+            </div>
+        </div>
+
+        <div class="question">
+            <label>24. 다리를 움직이기 어려운 느낌이 있나요?</label>
+            <div class="options">
+                <input type="radio" id="q24_0" name="q24" value="0"><label for="q24_0">전혀 없음</label>
+                <input type="radio" id="q24_1" name="q24" value="1"><label for="q24_1">가끔 있음</label>
+                <input type="radio" id="q24_2" name="q24" value="2"><label for="q24_2">종종 있음</label>
+                <input type="radio" id="q24_3" name="q24" value="3"><label for="q24_3">자주 있음</label>
+                <input type="radio" id="q24_4" name="q24" value="4"><label for="q24_4">매우 심각</label>
+            </div>
+        </div>
+
+        <div class="question">
+            <label>25. 앉았다 일어설 때 시간이 오래 걸리나요?</label>
+            <div class="options">
+                <input type="radio" id="q25_0" name="q25" value="0"><label for="q25_0">전혀 없음</label>
+                <input type="radio" id="q25_1" name="q25" value="1"><label for="q25_1">가끔 있음</label>
+                <input type="radio" id="q25_2" name="q25" value="2"><label for="q25_2">종종 있음</label>
+                <input type="radio" id="q25_3" name="q25" value="3"><label for="q25_3">자주 있음</label>
+                <input type="radio" id="q25_4" name="q25" value="4"><label for="q25_4">매우 심각</label>
+            </div>
+        </div>
+
+
+
+        <button type="submit">자가 점검 완료</button>
+    </form>
+</section>
+    <div id="footer-placeholder"></div>
+    <script>
+        fetch("../FEGhtml/footer.html") 
+          .then(res => res.text())
+          .then(data => {
+            document.getElementById("footer-placeholder").innerHTML = data;
+          });
+    </script>
+<script src="../FEGjs/ccc.js"></script>
+</body>
+</html>

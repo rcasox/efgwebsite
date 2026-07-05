@@ -1,0 +1,587 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>얼굴 분석 시스템 - 파킨슨병 관련 특징 감지</title>
+    <script src="https://cdn.jsdelivr.net/npm/@mediapipe/camera_utils/camera_utils.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/@mediapipe/control_utils/control_utils.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/@mediapipe/drawing_utils/drawing_utils.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/@mediapipe/face_mesh/face_mesh.min.js"></script>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: #f8f9fa;
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            padding: 20px;
+            color: #2c3e50;
+            line-height: 1.6;
+        }
+
+        .header {
+            text-align: center;
+            margin-bottom: 40px;
+            color: #2c3e50;
+            background: white;
+            padding: 30px;
+            border-radius: 8px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+            border-top: 4px solid #3498db;
+            max-width: 1200px;
+            width: 100%;
+        }
+
+        .header h1 {
+            font-size: 2.2em;
+            margin-bottom: 8px;
+            font-weight: 600;
+            color: #2c3e50;
+        }
+
+        .header p {
+            color: #7f8c8d;
+            font-size: 1.1em;
+            margin: 0;
+        }
+
+        .disclaimer {
+            background: #fff5f5;
+            padding: 25px;
+            border-radius: 8px;
+            margin-bottom: 30px;
+            max-width: 1200px;
+            width: 100%;
+            border: 1px solid #fed7d7;
+            border-left: 5px solid #e53e3e;
+        }
+
+        .disclaimer h3 {
+            color: #c53030;
+            margin-bottom: 15px;
+            font-size: 1.2em;
+            font-weight: 600;
+        }
+
+        .disclaimer p {
+            line-height: 1.6;
+            margin-bottom: 12px;
+            color: #2d3748;
+            font-size: 0.95em;
+        }
+
+        .main-container {
+            display: flex;
+            flex-direction: column;
+            gap: 30px;
+            max-width: 1200px;
+            width: 100%;
+            align-items: center;
+        }
+
+        .camera-section {
+            background: white;
+            padding: 30px;
+            border-radius: 8px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+            width: 100%;
+            max-width: 1000px;
+            border: 1px solid #e2e8f0;
+        }
+
+        .camera-section h2 {
+            color: #2d3748;
+            margin-bottom: 20px;
+            font-size: 1.4em;
+            font-weight: 600;
+            border-bottom: 2px solid #3498db;
+            padding-bottom: 10px;
+        }
+
+        .analysis-section {
+            background: white;
+            padding: 30px;
+            border-radius: 8px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+            width: 100%;
+            max-width: 1200px;
+            border: 1px solid #e2e8f0;
+        }
+
+        .analysis-section h2 {
+            color: #2d3748;
+            margin-bottom: 25px;
+            font-size: 1.4em;
+            font-weight: 600;
+            border-bottom: 2px solid #3498db;
+            padding-bottom: 10px;
+        }
+
+        .video-container {
+            position: relative;
+            display: flex;
+            justify-content: center;
+            margin-bottom: 20px;
+        }
+
+        #video {
+            width: 800px;
+            height: 600px;
+            border-radius: 8px;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.15);
+            object-fit: cover;
+            border: 2px solid #e2e8f0;
+            transform: scaleX(-1); /* 처음부터 거울 모드 */
+        }
+
+        #canvas {
+            position: absolute;
+            top: 0;
+            left: 50%;
+            transform: translateX(-50%);
+            border-radius: 8px;
+            pointer-events: none;
+            width: 800px;
+            height: 600px;
+        }
+
+        .controls {
+            display: flex;
+            gap: 15px;
+            justify-content: center;
+            margin-bottom: 20px;
+            flex-wrap: wrap;
+        }
+
+        .btn {
+            padding: 12px 24px;
+            border: 2px solid transparent;
+            border-radius: 6px;
+            font-size: 14px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            min-width: 120px;
+            font-family: inherit;
+        }
+
+        .btn-start {
+            background: #27ae60;
+            color: white;
+            border-color: #27ae60;
+        }
+
+        .btn-start:hover {
+            background: #229954;
+            border-color: #229954;
+        }
+
+        .btn-start:disabled {
+            background: #95a5a6;
+            border-color: #95a5a6;
+            cursor: not-allowed;
+        }
+
+        .btn-stop {
+            background: #e74c3c;
+            color: white;
+            border-color: #e74c3c;
+        }
+
+        .btn-stop:hover {
+            background: #c0392b;
+            border-color: #c0392b;
+        }
+
+        .btn-stop:disabled {
+            background: #95a5a6;
+            border-color: #95a5a6;
+            cursor: not-allowed;
+        }
+
+        .btn-reset {
+            background: #3498db;
+            color: white;
+            border-color: #3498db;
+        }
+
+        .btn-reset:hover {
+            background: #2980b9;
+            border-color: #2980b9;
+        }
+
+        .status {
+            text-align: center;
+            padding: 15px;
+            border-radius: 6px;
+            margin-bottom: 20px;
+            font-weight: 500;
+            font-size: 14px;
+        }
+
+        .status.ready {
+            background: #d4edda;
+            color: #155724;
+            border: 1px solid #c3e6cb;
+        }
+
+        .status.analyzing {
+            background: #fff3cd;
+            color: #856404;
+            border: 1px solid #ffeaa7;
+        }
+
+        .indicators {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 20px;
+            margin-bottom: 30px;
+        }
+
+        .indicator-card {
+            background: #f8f9fa;
+            padding: 20px;
+            border-radius: 8px;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+            text-align: center;
+            border: 1px solid #e9ecef;
+            border-left: 4px solid #3498db;
+        }
+
+        .indicator-value {
+            font-size: 2.5em;
+            font-weight: 700;
+            color: #2c3e50;
+            margin-bottom: 8px;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+
+        .indicator-label {
+            font-size: 0.9em;
+            color: #6c757d;
+            margin-bottom: 12px;
+            font-weight: 500;
+        }
+
+        .indicator-bar {
+            width: 100%;
+            height: 6px;
+            background: #dee2e6;
+            border-radius: 3px;
+            overflow: hidden;
+        }
+
+        .indicator-fill {
+            height: 100%;
+            background: #3498db;
+            transition: width 0.3s ease;
+        }
+
+        .indicator-fill.normal {
+            background: #27ae60;
+        }
+
+        .indicator-fill.warning {
+            background: #f39c12;
+        }
+
+        .indicator-fill.danger {
+            background: #e74c3c;
+        }
+
+        .risk-assessment {
+            background: white;
+            padding: 25px;
+            border-radius: 8px;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+            margin-bottom: 20px;
+            border: 1px solid #e2e8f0;
+        }
+
+        .risk-assessment h3 {
+            color: #2d3748;
+            margin-bottom: 20px;
+            font-size: 1.2em;
+            font-weight: 600;
+        }
+
+        .risk-level {
+            text-align: center;
+            padding: 16px 20px;
+            border-radius: 6px;
+            font-size: 1.1em;
+            font-weight: 600;
+            margin-bottom: 15px;
+        }
+
+        .risk-low {
+            background: #d4edda;
+            color: #155724;
+            border: 1px solid #c3e6cb;
+        }
+
+        .risk-medium {
+            background: #fff3cd;
+            color: #856404;
+            border: 1px solid #ffeaa7;
+        }
+
+        .risk-high {
+            background: #f8d7da;
+            color: #721c24;
+            border: 1px solid #f5c6cb;
+        }
+
+        .recommendations {
+            background: white;
+            padding: 25px;
+            border-radius: 8px;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+            border: 1px solid #e2e8f0;
+        }
+
+        .recommendations h3 {
+            color: #2d3748;
+            margin-bottom: 20px;
+            font-size: 1.2em;
+            font-weight: 600;
+        }
+
+        .recommendations ul {
+            list-style-type: none;
+            padding-left: 0;
+        }
+
+        .recommendations li {
+            padding: 12px 0;
+            border-bottom: 1px solid #e2e8f0;
+            color: #4a5568;
+            font-size: 0.95em;
+            line-height: 1.5;
+        }
+
+        .recommendations li:last-child {
+            border-bottom: none;
+        }
+
+        .recommendations li:before {
+            content: "• ";
+            color: #3498db;
+            margin-right: 8px;
+            font-weight: bold;
+        }
+
+        .data-history {
+            background: white;
+            padding: 25px;
+            border-radius: 8px;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+            border: 1px solid #e2e8f0;
+        }
+
+        .data-history h3 {
+            color: #2d3748;
+            margin-bottom: 20px;
+            font-size: 1.2em;
+            font-weight: 600;
+        }
+
+        .chart-container {
+            height: 200px;
+            background: white;
+            border-radius: 6px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: #6c757d;
+            margin-top: 15px;
+            border: 1px solid #e9ecef;
+            font-size: 14px;
+            padding: 10px;
+        }
+
+        #dataChart {
+            max-width: 100%;
+            max-height: 100%;
+        }
+
+        .bottom-section {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 30px;
+            width: 100%;
+        }
+
+        @media (max-width: 1024px) {
+            .indicators {
+                grid-template-columns: repeat(2, 1fr);
+            }
+            
+            .bottom-section {
+                grid-template-columns: 1fr;
+                gap: 20px;
+            }
+        }
+        
+        @media (max-width: 768px) {
+            .header h1 {
+                font-size: 2em;
+            }
+            
+            .indicators {
+                grid-template-columns: 1fr;
+                gap: 15px;
+            }
+            
+            .camera-section, .analysis-section {
+                padding: 20px;
+            }
+            
+            #video, #canvas {
+                width: 100%;
+                max-width: 400px;
+                height: 300px;
+            }
+            
+            .bottom-section {
+                gap: 15px;
+            }
+            
+            .main-container {
+                gap: 20px;
+                max-width: 100%;
+                padding: 0 10px;
+            }
+        }
+
+        @media (max-width: 480px) {
+            #video, #canvas {
+                width: 100%;
+                max-width: 320px;
+                height: 240px;
+            }
+            
+            .camera-section {
+                padding: 15px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="header">
+        <h1>신경학적 얼굴 분석 시스템</h1>
+        <p>파킨슨병 관련 얼굴 특징 감지 및 분석 도구</p>
+    </div>
+
+    <div class="disclaimer">
+        <h3>중요한 안내사항</h3>
+        <p><strong>이 시스템은 연구 및 모니터링 목적으로만 사용됩니다.</strong></p>
+        <p>• 의료진단을 대체할 수 없으며, 정식 의료진단은 신경과 전문의에게 받으시기 바랍니다.</p>
+        <p>• 결과는 참고용으로만 사용하시고, 건강상 우려가 있으시면 반드시 병원에 내원하시기 바랍니다.</p>
+        <p>• 환경 요인(조명, 카메라 품질 등)에 따라 결과가 달라질 수 있습니다.</p>
+    </div>
+
+    <div class="main-container">
+        <div class="camera-section">
+            <h2>얼굴 인식 및 분석</h2>
+            
+            <div class="video-container">
+                <video id="video" autoplay muted playsinline></video>
+                <canvas id="canvas"></canvas>
+            </div>
+
+            <div class="controls">
+                <button id="startBtn" class="btn btn-start">분석 시작</button>
+                <button id="stopBtn" class="btn btn-stop">분석 중단</button>
+                <button id="resetBtn" class="btn btn-reset">데이터 초기화</button>
+            </div>
+
+            <div id="status" class="status ready">
+                시스템 준비 완료 - 분석 시작 버튼을 눌러주세요
+            </div>
+        </div>
+
+        <div class="analysis-section">
+            <h2>분석 결과</h2>
+            
+            <div class="indicators">
+                <div class="indicator-card">
+                    <div id="blinkRate" class="indicator-value">0</div>
+                    <div class="indicator-label">눈 깜빡임/분</div>
+                    <div class="indicator-bar">
+                        <div id="blinkBar" class="indicator-fill" style="width: 0%"></div>
+                    </div>
+                </div>
+
+                <div class="indicator-card">
+                    <div id="expressionVar" class="indicator-value">0</div>
+                    <div class="indicator-label">표정 진폭 (히포미미아)</div>
+                    <div class="indicator-bar">
+                        <div id="expressionBar" class="indicator-fill" style="width: 0%"></div>
+                    </div>
+                </div>
+
+                <div class="indicator-card">
+                    <div id="tremorLevel" class="indicator-value">0</div>
+                    <div class="indicator-label">표정 속도 (얼굴 서동)</div>
+                    <div class="indicator-bar">
+                        <div id="tremorBar" class="indicator-fill" style="width: 0%"></div>
+                    </div>
+                </div>
+
+                <div class="indicator-card">
+                    <div id="symmetryScore" class="indicator-value">100%</div>
+                    <div class="indicator-label">운동 대칭성</div>
+                    <div class="indicator-bar">
+                        <div id="symmetryBar" class="indicator-fill" style="width: 100%"></div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="risk-assessment">
+                <h3>종합 평가</h3>
+                <div id="riskLevel" class="risk-level risk-low">
+                    정상 범위 - 특이사항 없음
+                </div>
+                <p id="riskDescription">
+                    현재 측정된 지표들이 모두 정상 범위 내에 있습니다.
+                </p>
+            </div>
+
+            <div class="risk-assessment" id="predictionSection" style="display:none;">
+                <h3>AI 예측 결과 (7단계)</h3>
+                <div id="predictionLevel" class="risk-level risk-low">-</div>
+                <p id="predictionDescription">측정 저장 후 예측이 표시됩니다.</p>
+            </div>
+
+            <div class="bottom-section">
+                <div class="recommendations">
+                    <h3>권장사항</h3>
+                    <ul id="recommendationsList">
+                        <li>정기적인 건강검진을 받으시기 바랍니다.</li>
+                        <li>균형잡힌 식단과 규칙적인 운동을 유지하세요.</li>
+                        <li>충분한 수면을 취하시기 바랍니다.</li>
+                    </ul>
+                </div>
+
+                <div class="data-history">
+                    <h3>시간별 변화 추이</h3>
+                    <div class="chart-container">
+                        <canvas id="dataChart" width="400" height="180"></canvas>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script src="../FEGjs/표정.js"></script>
+</body>
+</html>

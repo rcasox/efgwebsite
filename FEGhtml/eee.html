@@ -1,0 +1,340 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>파킨슨병 논문 요약</title>
+
+    <!-- ✅ 공통 CSS -->
+    <link rel="stylesheet" href="../FEGcss/header.css" />
+    <link rel="stylesheet" href="../FEGcss/hero.css">
+    <link rel="stylesheet" href="../FEGcss/buttons.css">
+    <link rel="stylesheet" href="../FEGcss/cards.css">
+    <link rel="stylesheet" href="../FEGcss/images.css">
+    <link rel="stylesheet" href="../FEGcss/transitions.css">
+    <link rel="stylesheet" href="../FEGcss/footer.css">
+    <link rel="stylesheet" href="../FEGcss/search.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
+    <script src="../FEGjs/search.js"></script>
+
+    <!-- ✅ 전용 CSS (overview 전용 스타일) -->
+    <style>
+        html {
+          scroll-behavior: smooth;
+        }
+
+        body {
+          font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+          margin: 0;
+          padding: 0;
+          background-color: #fff;
+          color: #333;
+          overflow-x: hidden;
+        }
+
+        .hero-banner {
+          background-image: url('../image/FEG2.jpg');
+          background-size: cover;
+          background-position: center;
+          padding: 80px 10% 80px;
+          color: #fff;
+          text-align: center;
+        }
+
+        .hero-banner h1 {
+          font-size: 48px;
+          margin-bottom: 20px;
+        }
+
+        .content {
+          padding: 30px 5%;
+          line-height: 1.8;
+          background-color: #fff;
+        }
+
+        .content h2 {
+          color: #0056d6;
+          margin-top: 40px;
+        }
+
+        .content ul {
+          margin-left: 20px;
+        }
+
+          /* PC: 헤더와 딱 붙이기 */
+        header + section.hero-banner {
+          margin-top: 0;
+        }
+
+
+           @media (max-width: 768px) {
+          header + section.hero-banner {
+            margin-top: 65px;
+          }
+          .hero-banner{
+            padding: 110px 10% 80px;
+          }
+          .content h2 {
+            font-size: 1.0em;
+          }
+          .content h3 {
+            font-size: 1.1em;
+          }
+
+            .hero-banner h1 {
+            font-size: 32px;
+          }
+          
+        }
+    </style>
+</head>
+
+<body>
+
+<!-- ✅ 상단 헤더 -->
+<header>
+    <div id="header-placeholder"></div>
+    <script>
+        // 캐시 방지를 위한 타임스탬프 추가
+        const timestamp = new Date().getTime();
+        fetch(`header.html?v=${timestamp}`, {
+            cache: 'no-store',
+            headers: {
+                'Cache-Control': 'no-cache',
+                'Pragma': 'no-cache'
+            }
+        })
+          .then(res => res.text())
+          .then(data => {
+            document.getElementById("header-placeholder").innerHTML = data;
+            
+            // header 로드 후 이벤트 발생
+            window.dispatchEvent(new Event('headerLoaded'));
+        });
+    </script>
+    
+    <script src="../FEGjs/search.js" defer></script>
+    <script src="../FEGjs/header2.js" defer></script>
+</header>
+
+<!-- ✅ 히어로 배너 -->
+<section class="hero-banner">
+    <h1>파킨슨병 논문요약</h1>
+    <p>최신 연구로 알아보는 건강한 내일</p>
+</section>
+
+<!-- ✅ 본문 콘텐츠 -->
+<section class="content">
+    <p>
+        1817년 영국의 제임스 파킨슨에 의해 붙여진 이름인 '파킨슨 병 (Parkinson's disease)'은 신경과에서 다루는 이상 운동 질환의 하나로 증세의 특성은 손발이 떨리고(떨림), 몸이 굳으며(경직), 행동이 느리고(운동완서), 말소리가 잘 안 나오며, 얼굴 표정이 없고, 걸음걸이가 나빠지는(보행장애) 현상을 보입니다.
+    </p><br
+    <p>
+        파킨슨병은 파킨슨증(떨림, 경직, 운동완서)을 일으키는 질병입니다. 흔히 주위 사람들로부터 '행동이 굼뜨다', '느리다', '멍하다', '힘이 없다' 등의 지적을 받게 됩니다. 어깨나 등이 짓눌리면서 아프고, 온몸이 굳어 불쾌감이나 통증이 잘 일어나며, 많이 진행된 경우에는 넘어져 다치기도 합니다. 노인들에게서 흔히 발생하는 질병이지만, 간혹 젊은 나이에서도 발생할 수 있는 뇌질환입니다.
+    </p>
+
+    <h2>파킨슨병의 주요 증상</h2>
+    <p>
+        파킨슨병은 운동 증상과 비운동 증상으로 나누어 이해할 수 있습니다. 대표적인 운동 증상으로는 떨림(진전), 경직, 운동완서,
+        자세 불안정이 있으며, 이들 증상이 일상생활 수행 능력을 점차 저하시킵니다.
+    </p>
+
+    <div class="genetics-box">
+        <h3>대표적인 운동 증상</h3>
+        <ul>
+            <li>안정 시 떨림
+                <ul>
+                    <li>손가락을 비비는 듯한 '알약 굴리기(pill-rolling)' 형태</li>
+                    <li>긴장하거나 피로할 때 더 심해지는 경향</li>
+                </ul>
+            </li>
+            <li>경직
+                <ul>
+                    <li>근육이 뻣뻣해지고 관절의 움직임이 둔해짐</li>
+                    <li>수동적 움직임에서 톱니바퀴현상(cogwheel rigidity)이 관찰되기도 함</li>
+                </ul>
+            </li>
+            <li>운동완서 및 자세 불안정
+                <ul>
+                    <li>일상 동작 시작이 느려지고 전반적인 움직임이 느려짐</li>
+                    <li>앞으로 굽은 자세, 짧은 보폭, 종종걸음 보행, 반복되는 넘어짐</li>
+                </ul>
+            </li>
+        </ul>
+    </div>
+
+    <div class="genetics-box">
+        <h3>비운동 증상</h3>
+        <ul>
+            <li>인지 및 정서 변화
+                <ul>
+                    <li>우울, 불안, 무의욕(apathy)</li>
+                    <li>질환이 진행되면 인지 기능 저하 및 치매가 동반될 수 있음</li>
+                </ul>
+            </li>
+            <li>자율신경계 이상
+                <ul>
+                    <li>기립성 저혈압으로 인한 어지러움</li>
+                    <li>변비, 배뇨 장애, 발한 이상</li>
+                </ul>
+            </li>
+            <li>수면 및 감각 이상
+                <ul>
+                    <li>렘수면 행동장애(꿈 내용을 실제 행동으로 옮김)</li>
+                    <li>후각 저하, 통증, 근육통</li>
+                </ul>
+            </li>
+        </ul>
+    </div>
+
+    <div class="molecular-box">
+        <h2>파킨슨병의 원인과 병태생리</h2>
+        <h3>도파민 신경세포 소실</h3>
+        <ul>
+            <li>중뇌 흑질(substantia nigra) 부위 도파민 신경세포의 점진적 손실
+                <ul>
+                    <li>도파민 감소로 기저핵 회로의 균형이 무너져 운동 조절 기능 저하</li>
+                </ul>
+            </li>
+            <li>단백질 항상성 및 미토콘드리아 기능 이상
+                <ul>
+                    <li>α-시누클레인(α-synuclein) 응집과 루이소체(Lewy body) 형성</li>
+                    <li>미토콘드리아 기능 저하와 산화 스트레스 증가</li>
+                </ul>
+            </li>
+        </ul>
+    </div>
+
+    <div class="pathway-box">
+        <h3>진단과 평가</h3>
+        <ul>
+            <li>임상 진단
+                <ul>
+                    <li>떨림, 경직, 운동완서, 자세 불안정 등의 조합을 신경과 전문의가 종합적으로 평가</li>
+                    <li>약물 유발 파킨슨증, 혈관성 파킨슨증 등 2차성 원인과의 감별 중요</li>
+                </ul>
+            </li>
+            <li>영상 및 기능 검사
+                <ul>
+                    <li>뇌 MRI로 구조적 이상 여부 확인</li>
+                    <li>DAT-SPECT 등 도파민 수송체 영상으로 도파민 신경의 기능 평가</li>
+                </ul>
+            </li>
+            <li>기능 평가 도구
+                <ul>
+                    <li>UPDRS(통합 파킨슨병 평가 척도), Hoehn &amp; Yahr 단계</li>
+                    <li>보행, 균형, 일상생활 수행능력 평가</li>
+                </ul>
+            </li>
+        </ul>
+    </div>
+
+    <div class="research-box">
+        <h2>파킨슨병의 치료와 최신 연구</h2>
+        <h3>약물 및 재활 치료</h3>
+        <ul>
+            <li>약물 치료
+                <ul>
+                    <li>레보도파/카비도파를 포함한 도파민 보충 요법</li>
+                    <li>도파민 작용제, MAO-B 억제제, COMT 억제제 등의 병용</li>
+                </ul>
+            </li>
+            <li>재활 및 비약물 치료
+                <ul>
+                    <li>보행·균형 훈련, 근력 및 유산소 운동</li>
+                    <li>언어·연하 재활, 일상생활 동작(ADL) 훈련</li>
+                    <li>약물 효과가 제한적인 경우 심부 뇌 자극술(DBS) 등 수술적 치료 고려</li>
+                </ul>
+            </li>
+        </ul>
+
+        <h3>최신 연구 동향</h3>
+        <ul>
+            <li>α-시누클레인과 루이소체를 표적으로 하는 면역치료 및 유전자 치료 연구</li>
+            <li>질병 진행을 늦추기 위한 신경보호제(neuroprotective agent) 개발</li>
+            <li>장내 미생물과 파킨슨병의 연관성, 장-뇌 축(gut–brain axis)에 대한 연구</li>
+        </ul>
+    </div>
+</section>
+ <div id="footer-placeholder"></div>
+    <script>
+        fetch("../FEGhtml/footer.html") 
+          .then(res => res.text())
+          .then(data => {
+            document.getElementById("footer-placeholder").innerHTML = data;
+          });
+    </script>
+<style>
+    .genetics-box, .molecular-box, .pathway-box, .research-box {
+        background-color: #f8f9fa;
+        border-radius: 8px;
+        padding: 20px;
+        margin: 20px 0;
+        box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+    }
+
+    .content h2 {
+        color: #2c5282;
+        font-size: 2em;
+        border-bottom: 2px solid #4299e1;
+        padding-bottom: 10px;
+        margin-top: 40px;
+    }
+
+    .content h3 {
+        color: #2b6cb0;
+        margin-top: 20px;
+        font-size: 1.5em;
+    }
+
+    .content ul {
+        list-style-type: none;
+        margin-left: 0;
+    }
+
+    .content ul li {
+        margin: 10px 0;
+        padding-left: 20px;
+        position: relative;
+    }
+
+    .content ul li:before {
+        content: "•";
+        color: #4299e1;
+        font-weight: bold;
+        position: absolute;
+        left: 0;
+    }
+
+    .content ul ul {
+        margin-left: 20px;
+        margin-top: 5px;
+    }
+
+    .content ul ul li:before {
+        content: "◦";
+    }
+
+    .hero-banner {
+        background-image: url('../image/Thesis.png');
+        position: relative;
+    }
+
+    .hero-banner::before {
+        content: '';
+        position: absolute;
+        top: 0;
+        left: 0;
+        right: 0;
+        bottom: 0;
+        background: rgba(0,0,0,0.5);
+        z-index: 1;
+    }
+
+    .hero-banner h1, .hero-banner p {
+        position: relative;
+        z-index: 2;
+    }
+</style>
+
+</body>
+</html>
